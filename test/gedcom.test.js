@@ -312,4 +312,22 @@ describe('rôle dans l’acte', () => {
     assert.deepEqual(roles('Pierre'), [['', 'witness'], ['birth', '']]);
     assert.deepEqual(roles('Paul'), [['', 'father']]);
   });
+
+  test('frère ou sœur : ROLE (Sibling), relu tel quel ; FRÈRE et SŒUR aussi', () => {
+    loadTree([
+      person('p', { given: 'Pierre', sex: 'M', citations: [{ id: 'c1', source: 'S1', fact: 'death' }] }),
+      person('j', { given: 'Jean', sex: 'M', citations: [{ id: 'c2', source: 'S1', fact: '', role: 'sibling' }] }),
+    ]);
+    S.sources = new Map([['S1', { kind: 'death', title: 'Décès de Pierre', ref: 'n°11' }]]);
+    const ged = buildGedcom();
+    assert.match(ged, /1 SOUR @S\d+@\r\n2 PAGE n°11\r\n2 EVEN\r\n3 ROLE \(Sibling\)/);
+    const { people, sources } = parseGedcom(ged);
+    const docs = new Map(sources.map((x) => [x.id, x.data]));
+    assert.deepEqual(sourcesOf(people.find((x) => x.data.given === 'Jean').data, docs).map((x) => x.role), ['sibling']);
+    for (const word of ['Frère', 'Sœur', 'SOEUR']) {
+      const back = parseGedcom(ged.replace('(Sibling)', word));
+      const jean = back.people.find((x) => x.data.given === 'Jean').data;
+      assert.equal(jean.citations[0].role, 'sibling', word);
+    }
+  });
 });
