@@ -529,6 +529,7 @@ export const EN = {
   'role.father': 'Father',
   'role.mother': 'Mother',
   'role.spouse': 'Spouse',
+  'role.sibling': 'Sibling',
   'role.witness': 'Witness',
   'f.medTag': 'Identify the people',
   'f.medTagHint': 'No one is identified on this image yet.',

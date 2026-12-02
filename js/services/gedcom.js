@@ -10,13 +10,14 @@ import { dateParts } from '../utils/dates.js';
 import { P, byBirth, maiden, SITUATIONS, SOURCE_KINDS, UNION_TYPES, UNION_ENDS, unionType, unionTypeLabel, eventsOf, factLabel } from '../model/people.js';
 import { t } from '../i18n.js';
 
-// A person's part in a document (model/sources.js) and its GEDCOM ROLE; a witness has no code of its own
-const ROLE_TO_GEDCOM = { father: 'FATH', mother: 'MOTH', spouse: 'SPOU', witness: '(Witness)' };
+// A person's part in a document (model/sources.js) and its GEDCOM ROLE; a sibling or a witness has no code of its own
+const ROLE_TO_GEDCOM = { father: 'FATH', mother: 'MOTH', spouse: 'SPOU', sibling: '(Sibling)', witness: '(Witness)' };
 function roleFromGedcom(v) {
   const r = String(v || '').trim().toUpperCase();
   if (r === 'FATH') return 'father';
   if (r === 'MOTH') return 'mother';
   if (['SPOU', 'HUSB', 'WIFE'].includes(r)) return 'spouse';
+  if (/SIBL|FR[ÈE]RE|S(Œ|OE)UR/.test(r)) return 'sibling';
   if (/WIT|TÉMOIN|TEMOIN/.test(r)) return 'witness';
   return '';
 }

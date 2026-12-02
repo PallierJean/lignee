@@ -14,8 +14,8 @@
 import { S } from '../state.js';
 import { rid } from '../utils/helpers.js';
 
-/** A person's part in a document: the one it is about, a parent, the spouse, a witness. */
-export const CITATION_ROLES = ['subject', 'father', 'mother', 'spouse', 'witness'];
+/** A person's part in a document: the one it is about, a parent, the spouse, a brother or sister, a witness. */
+export const CITATION_ROLES = ['subject', 'father', 'mother', 'spouse', 'sibling', 'witness'];
 const roleOf = (r) => (CITATION_ROLES.includes(r) && r !== 'subject' ? r : '');
 
 /** Fields that name a document converted from version 1 (documentId): unchanged, so are the ids. */

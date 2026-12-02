@@ -551,6 +551,7 @@ export const FR = {
   'role.father': 'Père',
   'role.mother': 'Mère',
   'role.spouse': 'Conjoint',
+  'role.sibling': 'Frère ou sœur',
   'role.witness': 'Témoin',
   'f.medTag': 'Identifier les personnes',
   'f.medTagHint': 'Personne n’est encore identifié sur cette image.',
