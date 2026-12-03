@@ -9,8 +9,6 @@ import { P, fullName } from '../model/people.js';
 
 let next = null; // what to do once the input is discarded
 
-export const leaveOpen = () => !$('#leaveDlg').hidden;
-
 /**
  * Asks before leaving the record being edited for person `id`, to show them or, with `edit`,
  * to edit them; `go` runs if the user discards the input.
