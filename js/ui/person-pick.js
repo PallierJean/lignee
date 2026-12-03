@@ -103,8 +103,3 @@ export function onPickKey(ev, id, onPick) {
   }
   return false;
 }
-
-// The union field, as before
-export const onSpouseInput = () => onPickInput('f-spouse');
-export const closeSpouse = () => closePick('f-spouse');
-export const onSpouseKey = (ev, onPick) => onPickKey(ev, 'f-spouse', onPick);

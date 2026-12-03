@@ -31,9 +31,6 @@ export function personFolder(p, people, id = null) {
   return twin && year ? `${base}_${year}` : base;
 }
 
-/** Folder of a photo reference ("photos/DUPONT_Jean/x.jpg" → "DUPONT_Jean"), '' for one not filed. */
-export const folderOfRef = (ref) => (/^photos\/([^/]+)\//.exec(String(ref || '')) || [])[1] || '';
-
 // A file Lignée named: "<label>-<uuid>.<ext>"
 const NAMED_FILE = /-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:jpg|png|webp|gif))$/;
 

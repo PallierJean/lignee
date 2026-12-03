@@ -17,8 +17,10 @@ function fakeIndexedDB() {
   const stores = new Map();
   const fake = { stores, full: false, blocked: false, opens: 0 };
   const later = (fn) => setTimeout(fn, 0);
-  const request = (run) => {
+  // `tx`: the transaction the request belongs to; it commits only once its requests are done
+  const request = (run, tx) => {
     const req = {};
+    if (tx) tx.pending++;
     later(() => {
       try {
         req.result = run();
@@ -27,6 +29,7 @@ function fakeIndexedDB() {
         req.error = e;
         if (req.onerror) req.onerror();
       }
+      if (tx) tx.pending--;
     });
     return req;
   };
@@ -34,7 +37,7 @@ function fakeIndexedDB() {
     transaction(name, mode) {
       const data = stores.get(name);
       const staged = new Map(data);
-      const tx = { error: null };
+      const tx = { error: null, pending: 0 };
       let failed = false;
       const write = (fn) => request(() => {
         if (mode !== 'readwrite') throw new Error('read-only transaction');
@@ -44,19 +47,24 @@ function fakeIndexedDB() {
           throw tx.error;
         }
         return fn();
-      });
+      }, tx);
       tx.objectStore = () => ({
         put: (value, key) => write(() => { staged.set(key, structuredClone(value)); return key; }),
         delete: (key) => write(() => { staged.delete(key); }),
-        getAll: () => request(() => [...data.values()].map((v) => structuredClone(v))),
-        getAllKeys: () => request(() => [...data.keys()]),
+        getAll: () => request(() => [...data.values()].map((v) => structuredClone(v)), tx),
+        getAllKeys: () => request(() => [...data.keys()], tx),
       });
-      setTimeout(() => {
+      // As a real database: the transaction ends after its last request, never before
+      // (a fixed delay failed now and then on a busy computer)
+      const finish = () => {
+        if (tx.pending) return later(finish);
         if (failed) return tx.onabort && tx.onabort();
         data.clear();
         for (const [k, v] of staged) data.set(k, v);
         if (tx.oncomplete) tx.oncomplete();
-      }, 5);
+        return undefined;
+      };
+      setTimeout(finish, 5);
       return tx;
     },
   };
