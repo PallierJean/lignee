@@ -56,7 +56,7 @@ export function renderReading() {
     text = `<p class="hint">${t('htr.about', lines.length, doubt)}</p>`
       + `<ol class="rd-lines">${lines.map((l, i) => {
         const cls = l.ok ? 'ok' : l.conf < DOUBT ? 'doubt' : '';
-        return `<li data-line="${i}"${cls ? ` class="${cls}"` : ''}><input type="text" data-rd-line="${i}" value="${esc(l.text)}" aria-label="${esc(t('htr.line', i + 1))}"${S.canWrite ? '' : ' readonly'} spellcheck="false"></li>`;
+        return `<li data-line="${i}"${cls ? ` class="${cls}"` : ''}><textarea rows="1" data-rd-line="${i}" aria-label="${esc(t('htr.line', i + 1))}"${S.canWrite ? '' : ' readonly'} spellcheck="false">${esc(l.text)}</textarea></li>`;
       }).join('')}</ol>`
       + (reader ? `<p class="rd-again"><button class="link" type="button" data-act="read-run">${t('htr.again')}</button></p>` : '');
   } else if (reader) {
@@ -72,6 +72,17 @@ export function renderReading() {
     + `<button class="icon-btn" type="button" data-act="read-close" aria-label="${t('close')}">×</button></div>`
     + `<div class="rd-body"><div class="rd-pic"><img src="${esc(photoSrc(ref))}" alt="${esc(title)}">${boxes}</div>`
     + `<div class="rd-text">${text}</div></div>`);
+  for (const line of document.querySelectorAll('#readCard [data-rd-line]')) fitLine(line);
+}
+
+/**
+ * A line read as tall as its text, wrapped rather than cut off at the right. CSS does it
+ * (field-sizing); where it can't, its height follows the text.
+ */
+export function fitLine(el) {
+  if (!el || !el.style || (typeof CSS !== 'undefined' && CSS.supports && CSS.supports('field-sizing', 'content'))) return;
+  el.style.height = 'auto';
+  el.style.height = el.scrollHeight + 'px';
 }
 
 /** Opens the reading of source `sid`, on its front (or its back if `back`). */
