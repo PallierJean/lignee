@@ -78,9 +78,12 @@ function chip(id, extra, label) {
   const q = P(id);
   if (!q) return '';
   const sub = [label, extra].filter(Boolean).join(' · ');
+  // A row: their portrait in a circle, the whole name, what links them; the years on the right
+  const face = photoOf(q) || avatarOf(q.sex);
   return `<button class="chip" type="button" data-act="focus" data-id="${esc(id)}">`
-    + `<span class="cn">${esc(fullName(q))}</span><span class="cy">${esc(lifeYears(q))}</span>`
-    + `${sub ? `<span class="cx">${esc(sub)}</span>` : ''}</button>`;
+    + `<img class="cav" src="${esc(face)}" alt="" loading="lazy">`
+    + `<span class="cbody"><span class="cn">${esc(fullName(q))}</span>${sub ? `<span class="cx">${esc(sub)}</span>` : ''}</span>`
+    + `<span class="cy">${esc(lifeYears(q))}</span></button>`;
 }
 
 /** "+ Add…" button, only if the user can edit the tree. */

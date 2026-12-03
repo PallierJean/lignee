@@ -26,15 +26,16 @@
   height: 105px;
   object-fit: cover;
   object-position: 50% 18%; /* portrait: the face is at the top */
-  border-radius: 6px;
-  border: 1px solid var(--line);
+  border-radius: 14px;
   background: var(--paper);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .12);
 }
 
 /* Default avatar: the image already has its oval frame */
 .photo.avatar {
   border: 0;
   background: transparent;
+  box-shadow: none;
 }
 
 .eyebrow {
@@ -81,25 +82,29 @@
   color: var(--muted);
 }
 
-/* Birth, death, age */
+/* Birth, death, age: one soft block, no rules between the lines */
 .facts {
-  margin: 16px 0 0;
-  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
 }
 
 .facts > div {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
-  gap: 10px;
-  padding: 9px 0;
-  border-bottom: 1px solid var(--line);
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
 }
 
 .facts dt {
-  font-family: var(--f-mono);
-  font-size: .75rem;
+  font-size: .6875rem;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
   color: var(--muted);
-  padding-top: 2px;
 }
 
 .facts dd {
@@ -137,35 +142,52 @@
 .chips {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
 }
 
+/* A relative: a row, no frame; their portrait in a circle, the name whole */
 .chip {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 1px 10px;
-  width: 100%;
-  text-align: left;
-  font: inherit;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 12px;
+  margin: 0 -8px;
+  width: calc(100% + 16px);
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
   color: var(--ink);
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 8px 10px;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
+  transition: background .15s;
 }
 
-.chip:hover {
-  border-color: var(--accent);
+.chip:hover,
+.chip:focus-visible {
+  background: var(--accent-soft);
+}
+
+.chip .cav {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  background: var(--paper);
+}
+
+.chip .cbody {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .chip .cn {
   font-weight: 700;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .chip .cy {
@@ -176,26 +198,30 @@
 }
 
 .chip .cx {
-  grid-column: 1 / -1;
-  font-size: .7812rem;
+  font-size: .8125rem;
   color: var(--muted);
+  line-height: 1.35;
 }
 
+/* "+ Add…": a quiet link, not a box */
 .addline {
+  display: inline-block;
+  align-self: flex-start;
+  margin: 2px 0 0 -8px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
   font: inherit;
   font-size: .875rem;
   text-align: left;
-  width: 100%;
-  padding: 8px 10px;
-  border: 1.5px dashed var(--line);
-  border-radius: 6px;
-  background: transparent;
-  color: var(--muted);
   cursor: pointer;
 }
 
-.addline:hover {
-  border-color: var(--accent);
+.addline:hover,
+.addline:focus-visible {
+  background: var(--accent-soft);
   color: var(--accent);
 }
 
