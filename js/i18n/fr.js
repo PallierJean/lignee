@@ -1208,4 +1208,10 @@ export const FR = {
   'an.gImages': 'Images',
   'cmd.badge': 'Commande',
   'cmd.analysis': (view) => `Analyse › ${view}`,
+  // Reading aloud (ui/listen.js)
+  'listen.record': 'Écouter la fiche',
+  'listen.recordKey': 'Écouter la fiche (L)',
+  'listen.source': 'Écouter',
+  'listen.stop': 'Arrêter la lecture',
+  'listen.noVoice': 'Aucune voix n’est installée sur cet appareil pour lire à voix haute. Ajoutez-en une dans les réglages du système (synthèse vocale).',
 };

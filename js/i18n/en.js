@@ -1173,4 +1173,10 @@ export const EN = {
   'an.gImages': 'Images',
   'cmd.badge': 'Command',
   'cmd.analysis': (view) => `Analysis › ${view}`,
+  // Reading aloud (ui/listen.js)
+  'listen.record': 'Listen to the record',
+  'listen.recordKey': 'Listen to the record (L)',
+  'listen.source': 'Listen',
+  'listen.stop': 'Stop reading',
+  'listen.noVoice': 'No voice is installed on this device to read aloud. Add one in the system settings (text-to-speech).',
 };

@@ -7,8 +7,9 @@ import {
   P, given, surname, maiden, fullName, photoOf, photoSrc, avatarOf, lifeYears, ageInfo,
   partnersOf, childrenOf, siblingsOf, isMinor, UNION_AGE, situationText, eventsOf, sourcesOf, eventLabel, factLabel, SOURCE_KINDS, mediaOf, mediaLabel, unionTypeLabel, unionCauseText, unionEndText,
 } from '../model/people.js';
-import { sourcesOfPerson, inLifeOrder } from '../model/sources.js';
+import { sourcesOfPerson, inLifeOrder, modernText } from '../model/sources.js';
 import { readLink } from './reading.js';
+import { listenButton } from './listen.js';
 import { occupationLabel } from '../model/occupations.js';
 import { parsePlace } from '../model/places.js';
 import { loadCommunes, placeDepartment } from '../model/communes.js';
@@ -46,9 +47,16 @@ export function addMediaTile(who = '') {
     + `<span class="plus" aria-hidden="true">+</span><small>${t('med.add')}</small></label>`;
 }
 
+/** A source as read aloud: what it is, where, then its modern French text if any, its note otherwise. */
+function sourceSpeech(s, kind, fact, where) {
+  const modern = modernText(s) || modernText(S.sources.get(s.source));
+  const head = [s.title || kind, fact, where].filter(Boolean).join('. ') + '.';
+  return [head, modern || s.note || ''].filter(Boolean).join(' ');
+}
+
 /** A person's sources: certificate, supported fact, reference, note and document. */
 export function sourcesHTML(id) {
-  const items = inLifeOrder(sourcesOfPerson(id)).map((s) => {
+  const items = inLifeOrder(sourcesOfPerson(id)).map((s, i) => {
     const img = photoSrc(s.photo);
     const back = photoSrc(s.back); // second side: a marriage contract, a two-sided certificate
     const kind = t('src.' + (SOURCE_KINDS.includes(s.kind) ? s.kind : 'other'));
@@ -59,7 +67,8 @@ export function sourcesHTML(id) {
       + (img ? `<img class="src-doc zoomable" src="${esc(img)}" alt="${esc(s.title || kind)}${back ? ' (' + t('med.front') + ')' : ''}" data-act="photo-zoom"${back ? ` data-pair="${esc(s.id)}" data-side="0"` : ''}>` : '')
       + (img && back ? `<img class="src-doc zoomable" src="${esc(back)}" alt="${esc(s.title || kind)} (${t('med.back')})" data-act="photo-zoom" data-pair="${esc(s.id)}" data-side="1">` : '')
       + `<div><b>${esc(s.title || kind)}</b>${fact ? ` <span class="src-fact">${esc(fact)}</span>` : ''}`
-      + (where ? `<small>${esc(where)}</small>` : '') + (s.note ? `<p>${esc(s.note)}</p>` : '') + readLink(s.source, S.sources.get(s.source)) + '</div></li>';
+      + (where ? `<small>${esc(where)}</small>` : '') + (s.note ? `<p>${esc(s.note)}</p>` : '')
+      + `<div class="src-acts">${readLink(s.source, S.sources.get(s.source))}${listenButton('src:' + id + ':' + i, sourceSpeech(s, kind, fact, where))}</div></div></li>`;
   });
   return items.length ? `<ul class="srcs">${items.join('')}</ul>` : '';
 }

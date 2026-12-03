@@ -8,6 +8,7 @@ import { yearOf } from '../utils/dates.js';
 import { P, surname, fullName, lifeYears, ancestorDepth, descendantDepth } from '../model/people.js';
 import { t } from '../i18n.js';
 import { canUndo, canRedo } from '../services/history.js';
+import { canListen, listening } from '../services/read-aloud.js';
 
 const UP_MIN = 2; // at least: the "add a parent" slots go up to there
 const DOWN_MIN = 1; // at least: the "add a child" slot is in the first generation
@@ -84,6 +85,14 @@ function renderSpaces() {
       else style.removeProperty(name);
     }
   }
+  // Listen to the record: the person at the centre, when this browser can speak
+  const listenBtn = $('#btnListen');
+  listenBtn.hidden = !canListen() || S.tab !== 'record' || !!S.edit || !P(S.focus);
+  listenBtn.dataset.key = 'rec:' + (S.focus || '');
+  const reading = listening() === listenBtn.dataset.key;
+  listenBtn.setAttribute('aria-pressed', String(reading));
+  listenBtn.title = t(reading ? 'listen.stop' : 'listen.recordKey');
+  listenBtn.setAttribute('aria-label', listenBtn.title);
   $('#btnWide').setAttribute('aria-pressed', String(S.recordWide));
   $('#btnWide').hidden = S.tab !== 'record';
 }

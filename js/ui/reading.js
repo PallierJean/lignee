@@ -9,6 +9,7 @@ import { $, esc, setHTML } from '../utils/dom.js';
 import { t } from '../i18n.js';
 import { photoSrc, SOURCE_KINDS } from '../model/people.js';
 import { readingOf, modernText } from '../model/sources.js';
+import { listenButton } from './listen.js';
 import { opUpdate, beginAction, commitAction } from '../services/storage.js';
 import { checkHtr, canRead, readPhoto } from '../services/htr.js';
 import { emit } from '../services/notify.js';
@@ -66,7 +67,7 @@ export function renderReading() {
   }
   // The translation (from the note), above the text read: what one reads first beside the image
   const modern = modernText(src);
-  if (modern) text = `<section class="rd-modern"><h3>${t('htr.modern')}</h3><p>${esc(modern)}</p></section>`
+  if (modern) text = `<section class="rd-modern"><h3>${t('htr.modern')}</h3><p>${esc(modern)}</p>${listenButton('modern:' + cur.sid + ':' + Number(cur.back), modern)}</section>`
     + (reading || cur.busy || reader ? `<h3 class="rd-sub">${t('htr.show')}</h3>${text}` : '');
   setHTML($('#readCard'), `<div class="sheet-head"><h2 id="rdTitle">${esc(title)}</h2>${sides}`
     + `<button class="icon-btn" type="button" data-act="read-close" aria-label="${t('close')}">×</button></div>`

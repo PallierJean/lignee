@@ -5,6 +5,7 @@
 import { S, space } from './state.js';
 import { narrow } from './config.js';
 import { SPACES } from './ui/header.js';
+import { toggleListen, toggleRecordListen, stopListening, listening } from './ui/listen.js';
 import { $ } from './utils/dom.js';
 import { t } from './i18n.js';
 import { avatarOf, birthSurname, longName, DATED_SITUATIONS, situationOfUnion } from './model/people.js';
@@ -204,6 +205,7 @@ const CLICK_ACTIONS = {
   focus: (el) => A.setFocus(el.dataset.id, !!el.closest('#reglist')),
   tab: (el) => A.setTab(el.dataset.tab),
   space: (el) => A.setSpace(el.dataset.space),
+  listen: (el) => toggleListen(el),
   'side-wide': () => A.toggleRecordWide(),
   peek: () => A.setTab('record'),
   'rec-jump': (el) => {
@@ -482,6 +484,7 @@ function commandList() {
     { id: 'print', label: t('ctl.print'), key: '', run: () => openPrint() },
     { id: 'panel', label: t('ctl.panelTitle').replace(/\s*\(.*\)$/, ''), key: mod + 'B', run: () => A.togglePanel() },
     { id: 'wide', label: t('side.wide'), key: '', run: () => A.toggleRecordWide() },
+    { id: 'listen', label: t('listen.record'), key: 'L', run: () => toggleRecordListen() },
     { id: 'export', label: t('btn.export'), key: '', run: () => openTransfer('export') },
     { id: 'theme', label: t('menu.title'), key: '', run: () => openMenu('appearance') },
     { id: 'lang', label: t('menu.lang'), key: '', run: () => A.toggleLang() },
@@ -828,6 +831,12 @@ export function bindEvents() {
       A.setSpace(SPACES[+ev.key - 1][0]);
       return;
     }
+    // L: the record read aloud, or the reading stopped
+    if (key === 'l' && !typing(ev.target) && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !blocked) {
+      ev.preventDefault();
+      toggleRecordListen();
+      return;
+    }
     // M: speak a command (when this device can listen)
     if (key === 'm' && !typing(ev.target) && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !blocked) {
       ev.preventDefault();
@@ -841,6 +850,11 @@ export function bindEvents() {
       return;
     }
     if (ev.key !== 'Escape') return;
+    // Escape first stops a reading aloud
+    if (listening()) {
+      stopListening();
+      return;
+    }
     if (voiceOpen()) {
       closeVoice();
       return;

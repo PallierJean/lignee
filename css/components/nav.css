@@ -621,3 +621,41 @@ body.resizing .side-grip::after {
     display: none;
   }
 }
+
+/* ---------- Reading aloud (ui/listen.js) ---------- */
+
+/* The speaker while silent, a stop square while it reads */
+.ls-ico .ls-stop,
+[aria-pressed="true"] > .ls-ico .ls-wave {
+  display: none;
+}
+
+[aria-pressed="true"] > .ls-ico .ls-stop {
+  display: inline;
+}
+
+.ls-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+
+/* A source's buttons: read and translated text, listen */
+.src-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.src-acts:empty {
+  display: none;
+}
+
+.rd-modern .ls-btn {
+  margin-top: 8px;
+}
+
+.src-acts .rd-link {
+  margin-top: 0;
+}
