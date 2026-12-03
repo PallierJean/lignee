@@ -21,7 +21,7 @@ import {
   openMedia, openArchive, archiveToGallery, askArchiveDelete, closeMedia, stepMedia, showMediaSide, placePin, cancelPin, addTag, removeTag, highlightTag, editCaption, saveCaption, openDraftMedia, askMediaDelete, askMediaArchive, archiveMedia, deleteMedia, cropMedia, addGalleryPhotos, onTagFind, pickFirstTag, setMediaBack, acceptGuesses, dismissGuess, pickFace } from './ui/media.js';
 import { closeCropFree, resetCropFree, cropFreeDrag, cropFreeOpen } from './ui/crop-free.js';
 import { openFaces, closeFaces, facesOpen, onFacesFind, pickFirstFace, dropFace, skipGroup, skipPortrait, nameGroup, choosePortrait } from './ui/faces.js';
-import { openReading, closeReading, readingSide, runReading, lightLine, editLine, readAll, stopBatch, readingOpen } from './ui/reading.js';
+import { openReading, closeReading, readingSide, runReading, lightLine, editLine, readAll, stopBatch, readingOpen, fitLine } from './ui/reading.js';
 import { openPersonDlg, closePersonDlg } from './ui/person-dlg.js';
 import { fanHover, fanMove, fanClick, fanRecenter, fanBack } from './ui/fan-hover.js';
 import { mapZoom, mapFit, mapPick, mapWheel, mapDrag, mapPlay, setMapYear } from './ui/places.js';
@@ -589,6 +589,7 @@ export function bindEvents() {
 
   document.addEventListener('input', (ev) => {
     if (ev.target.id === 'cropZoom') cropZoomInput(ev.target.value);
+    if (ev.target.dataset && ev.target.dataset.rdLine !== undefined) fitLine(ev.target);
     if (ev.target.id === 'find') onFindInput();
     if (isPersonPick(ev.target.id)) onPickInput(ev.target.id);
     if (ev.target.id.endsWith('-dept')) {
