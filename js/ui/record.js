@@ -170,9 +170,10 @@ export function recordHTML(id) {
   const avatar = photo ? '' : avatarOf(p.sex);
   // Summary at the top of the record, kept in view: a tap goes to that part
   const parts = [['facts', t('rj.facts')], ['family', t('rj.family')],
-    ...(mediaOf(id).length || S.canWrite ? [['media', t('media')]] : []),
     ...(sourcesOfPerson(id).length ? [['sources', t('sources')]] : []),
-    ...(p.notes ? [['notes', t('notes')]] : [])];
+    ...(p.notes ? [['notes', t('notes')]] : []),
+    // The gallery last: the photos below what the records say
+    ...(mediaOf(id).length || S.canWrite ? [['media', t('media')]] : [])];
   const jump = `<nav class="rec-jump" aria-label="${t('rj.label')}">`
     + parts.map(([to, label]) => `<button type="button" data-act="rec-jump" data-to="${to}">${esc(label)}</button>`).join('') + '</nav>';
 
@@ -229,12 +230,12 @@ export function recordHTML(id) {
       </div>
     </section>` : ''}
 
-    ${mediaOf(id).length || S.canWrite ? `<section class="rel" data-rj="media"><h3>${t('media')} <span class="n">${mediaOf(id).length || ''}</span></h3>${mediaGrid(mediaOf(id), 'person:' + id, addMediaTile(id))}`
-      + `${S.canWrite ? `<p class="hint">${t('med.galleryHint')}</p>` : ''}</section>` : ''}
-
     ${sourcesOfPerson(id).length ? `<section class="rel" data-rj="sources"><h3>${t('sources')} <span class="n">${sourcesOfPerson(id).length}</span></h3>${sourcesHTML(id)}</section>` : ''}
 
     ${p.notes ? `<section class="rel" data-rj="notes"><h3>${t('notes')}</h3><p class="notes">${esc(p.notes)}</p></section>` : ''}
+
+    ${mediaOf(id).length || S.canWrite ? `<section class="rel" data-rj="media"><h3>${t('media')} <span class="n">${mediaOf(id).length || ''}</span></h3>${mediaGrid(mediaOf(id), 'person:' + id, addMediaTile(id))}`
+      + `${S.canWrite ? `<p class="hint">${t('med.galleryHint')}</p>` : ''}</section>` : ''}
 
     <div class="record-tools"><button class="link" type="button" data-act="family-book" data-id="${esc(id)}">${t('fb.open')}</button>`
     + `<button class="link" type="button" data-act="kin-open" data-id="${esc(id)}">${t('kin.ask')}</button></div>`;
