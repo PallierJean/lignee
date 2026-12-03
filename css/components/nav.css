@@ -1,0 +1,623 @@
+/* ==========================================================
+   Navigation between the spaces, side panel header, menus over the page
+   ========================================================== */
+
+/* ---------- Navigation: a column on a computer ---------- */
+
+.spaces {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 78px;
+  padding: 8px 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.nav-it {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 9px 4px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: .75rem;
+  line-height: 1.15;
+  cursor: pointer;
+  text-align: center;
+}
+
+.nav-it svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nav-it:hover {
+  color: var(--ink);
+  background: var(--accent-soft);
+}
+
+.nav-it[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 700;
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.nav-it[aria-current="page"] svg {
+  stroke: var(--accent);
+}
+
+/* Its key (1 to 7), shown on hover */
+.nav-it kbd {
+  position: absolute;
+  top: 3px;
+  left: 6px;
+  font-family: var(--f-mono);
+  font-size: .625rem;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity .15s;
+}
+
+.nav-it:hover kbd,
+.nav-it:focus-visible kbd {
+  opacity: 1;
+}
+
+/* Number of points to check, on the Analysis icon */
+.nav-it .n {
+  position: absolute;
+  top: 4px;
+  left: calc(50% + 7px);
+  min-width: 18px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--warn);
+  color: var(--surface);
+  font-family: var(--f-mono);
+  font-size: .625rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.nav-it .n:empty {
+  display: none;
+}
+
+/* ---------- Navigation: a bar at the bottom of a phone ---------- */
+
+@media (max-width: 900px) {
+  .spaces {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 35;
+    flex-direction: row;
+    width: auto;
+    gap: 0;
+    padding: 6px max(6px, env(safe-area-inset-left, 0px)) calc(6px + env(safe-area-inset-bottom, 0px));
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, .06);
+  }
+
+  /* Sources and gallery: from the Analysis space on a phone, five places fit the thumb */
+  .nav-it.wide-only {
+    display: none;
+  }
+
+  .nav-it {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 6px 2px 4px;
+    font-size: .75rem;
+  }
+
+  .nav-it svg {
+    width: 26px;
+    height: 26px;
+    padding: 2px 14px;
+    box-sizing: content-box;
+    border-radius: 999px;
+  }
+
+  .nav-it:hover {
+    background: transparent;
+  }
+
+  /* The current space: a pill behind its icon */
+  .nav-it[aria-current="page"] {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .nav-it[aria-current="page"] svg {
+    background: var(--accent-soft);
+  }
+
+  .nav-it kbd {
+    display: none;
+  }
+
+  .nav-it .n {
+    top: 2px;
+    left: calc(50% + 10px);
+  }
+}
+
+/* ---------- Side panel: header and grip ---------- */
+
+.side-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 8px 10px 8px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.main .side-head .side-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--f-body);
+  font-size: .9375rem;
+  font-weight: 700;
+}
+
+.side-title .n {
+  margin-left: 8px;
+  font-family: var(--f-mono);
+  font-size: .75rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.side-head .icon-btn[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Drag the left edge to widen or narrow the panel */
+.side-grip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.side-grip::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 3px;
+  height: 44px;
+  margin-top: -22px;
+  border-radius: 3px;
+  background: var(--line);
+  transition: background .15s, height .15s, margin .15s;
+}
+
+.side-grip:hover::after,
+.side-grip:focus-visible::after,
+body.resizing .side-grip::after {
+  height: 88px;
+  margin-top: -44px;
+  background: var(--accent);
+}
+
+@media (max-width: 900px) {
+  .side-grip,
+  .side-head .side-wide,
+  .side-head .side-hide {
+    display: none;
+  }
+}
+
+/* ---------- Record: summary kept in view, two columns when wide ---------- */
+
+.rec-jump {
+  position: sticky;
+  top: -18px; /* the pane's top padding */
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  margin: 14px -18px 6px;
+  padding: 8px 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.rec-jump button {
+  flex: none;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: .8125rem;
+  cursor: pointer;
+}
+
+.rec-jump button:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.record [data-rj] {
+  scroll-margin-top: 52px;
+}
+
+@container side (min-width: 720px) {
+  .record {
+    columns: 2;
+    column-gap: 36px;
+  }
+
+  .record > * {
+    break-inside: avoid;
+  }
+
+  .record > .record-head,
+  .record > .rec-jump,
+  .record > .actions {
+    column-span: all;
+  }
+
+  /* Both columns in view: no need to jump */
+  .record > .rec-jump {
+    display: none;
+  }
+}
+
+/* ---------- Analysis: the views, grouped ---------- */
+
+.an-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.an-grp {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.an-gl {
+  flex: none;
+  width: 6.5rem;
+  color: var(--muted);
+  font-size: .6875rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.an-items {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.an-items button {
+  flex: none;
+  padding: 7px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: .875rem;
+  cursor: pointer;
+}
+
+.an-items button:hover {
+  border-color: var(--accent);
+}
+
+.an-items button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+/* Wide panel: the views in a column on the left, the content beside them */
+@container side (min-width: 720px) {
+  .an-layout {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  .an-nav {
+    position: sticky;
+    top: 0;
+    gap: 16px;
+    margin: 0;
+  }
+
+  .an-grp {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .an-gl {
+    width: auto;
+    padding: 0 12px;
+  }
+
+  .an-items {
+    flex-direction: column;
+    gap: 2px;
+    overflow: visible;
+  }
+
+  .an-items button {
+    padding: 8px 12px;
+    border-color: transparent;
+    border-radius: 8px;
+    background: transparent;
+    font-size: .9375rem;
+    text-align: left;
+  }
+
+  .an-items button:hover {
+    border-color: transparent;
+    background: var(--accent-soft);
+  }
+
+  .an-items button[aria-pressed="true"] {
+    background: var(--accent-soft);
+    border-color: transparent;
+    color: var(--ink);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+}
+
+/* ---------- Tree toolbar: well-known icons alone, the room left to the words ---------- */
+
+/* First step when the room is short (ui/header.js): the generation labels become arrows */
+.stage-bar.short-lbl .lbl .ico {
+  display: inline-block;
+  font-size: .9375rem;
+}
+
+.stage-bar.short-lbl .lbl .txt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.stage-bar.short-lbl {
+  gap: 10px 14px;
+}
+
+.stage-bar .icon-only .ico {
+  display: inline-block;
+}
+
+.stage-bar .icon-only .txt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Menus over the page: tree filters ---------- */
+
+.pop > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.pop > summary::-webkit-details-marker {
+  display: none;
+}
+
+.pop[open] > summary {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.pop > summary .n {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--f-mono);
+  font-size: .6875rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.pop > summary .n:empty {
+  display: none;
+}
+
+/* Placed under its button by events.js: the toolbar it is in would cut it off */
+.pop-menu {
+  position: fixed;
+  z-index: 50;
+  display: grid;
+  gap: 6px;
+  min-width: 250px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+}
+
+.stage-bar .pop-menu .btn {
+  justify-content: flex-start;
+  width: 100%;
+  font-size: .875rem;
+  padding: 8px 12px;
+}
+
+/* In the menu: the icon and the text, whatever room the toolbar has */
+.stage-bar .pop-menu .ico,
+.stage-bar.short .pop-menu .ico {
+  display: inline-block;
+  order: -1;
+}
+
+.stage-bar.short .pop-menu .has-ico .txt {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
+
+/* Settings menu: language, import and export under the display */
+.menu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: .875rem;
+}
+
+.menu-acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.menu-acts .btn {
+  justify-content: center;
+}
+
+.appearance > summary svg {
+  display: block;
+}
+
+/* ---------- Search: the commands ---------- */
+
+.find-cmd .fc-ico {
+  flex: none;
+  width: 14px;
+  color: var(--accent);
+  font-weight: 700;
+  text-align: center;
+}
+
+.find-opt kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-family: var(--f-mono);
+  font-size: .6875rem;
+  color: var(--muted);
+}
+
+/* ---------- Map, sources or gallery in place of the tree: no tree tools ---------- */
+
+.main.over-tree .stage-bar,
+.main.over-tree .legend {
+  display: none;
+}
+
+/* Phone: the copyright on one line above the navigation bar */
+@media (max-width: 900px) {
+  .foot {
+    overflow: hidden;
+    font-size: .6875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Phone: the person at the centre, under the tree ---------- */
+
+.peek {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .peek:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+    min-height: 50px;
+    padding: 8px 14px;
+    border: 0;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .peek .pk-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .peek .pk-years {
+    flex: none;
+    font-family: var(--f-mono);
+    font-size: .8125rem;
+    color: var(--muted);
+  }
+
+  .peek .pk-open {
+    flex: none;
+    color: var(--accent);
+    font-size: .8125rem;
+    font-weight: 700;
+  }
+
+  /* The legend gives way to the person at the centre */
+  .peek:not([hidden]) ~ .legend {
+    display: none;
+  }
+}

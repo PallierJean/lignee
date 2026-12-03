@@ -1,6 +1,6 @@
 /** Display actions: focus person, tabs, generations, zoom, panel, theme, language, undo / redo. */
 import { ZOOMS, narrow } from '../config.js';
-import { S, savePrefs } from '../state.js';
+import { S, savePrefs, space } from '../state.js';
 import { $ } from '../utils/dom.js';
 import { undoAction, redoAction } from '../services/storage.js';
 import { renderTree, scrollToFocus, treeMargins } from '../tree/render.js';
@@ -60,13 +60,82 @@ export function setFocus(id, fromList) {
 }
 
 export function setTab(tab) {
-  S.tab = tab;
-  if (narrow()) showSide();
-  else if (!S.panel) togglePanel();
+  if (tab === 'record') {
+    setSpace(S.stage || 'tree');
+    if (narrow()) showSide();
+    else if (!S.panel) togglePanel();
+    return undefined;
+  }
+  return setSpace(tab === 'analysis' && S.analysis === 'acts' ? 'acts' : tab);
+}
+
+/** Views of the Analysis tab other than the certificates, the last one seen: the "Analysis" space reopens it. */
+let lastAnalysis = 'kin';
+
+/**
+ * Goes to a space of the navigation ('tree', 'register', 'acts', 'analysis', 'sources', 'gallery',
+ * 'map'). On a computer, the register and the analysis open in a wide panel beside the tree; on a
+ * phone, in place of the tree, and the Back button comes back to the tree. `fromHistory`: the Back
+ * button already went back.
+ */
+export function setSpace(name, fromHistory) {
+  const before = space();
+  if (S.tab === 'analysis' && S.analysis !== 'acts') lastAnalysis = S.analysis;
+  if (name === 'register') S.tab = 'register';
+  else if (name === 'acts') {
+    S.tab = 'analysis';
+    S.analysis = 'acts';
+  } else if (name === 'analysis') {
+    S.tab = 'analysis';
+    if (S.analysis === 'acts') S.analysis = lastAnalysis;
+  } else {
+    S.tab = 'record';
+    S.stage = name === 'tree' ? '' : name;
+  }
+  if (narrow()) {
+    if (S.sheet && S.tab !== 'record') closeSheet();
+    // Back from a space comes back to the tree, as in a phone app
+    const away = space() !== 'tree';
+    const marked = history.state && history.state.space;
+    if (away && !marked && !fromHistory) history.pushState({ space: true }, '');
+    else if (!away && marked && !fromHistory) history.back();
+  } else if (S.tab !== 'record' && !S.panel) {
+    S.panel = true;
+    savePrefs();
+  }
+  renderControls();
+  renderTree(); // its margins follow the width left by the panel
+  renderStageGallery();
   renderSide();
-  if (tab === 'register' && !narrow()) {
+  if (S.tab === 'register' && !narrow()) {
     const search = $('#q');
     if (search) search.focus({ preventScroll: true });
+  }
+  if (before !== space() && S.tab === 'record' && !S.stage) requestAnimationFrame(recenter);
+}
+
+/** Computer: the record in a wide panel (two columns), or back to its usual width. */
+export function toggleRecordWide() {
+  S.recordWide = !S.recordWide;
+  savePrefs();
+  renderControls();
+  renderTree();
+  requestAnimationFrame(recenter);
+}
+
+/** Width of the side panel dragged with its grip (px, null for the default): the panel being shown, wide or not. `done`: the drag is over. */
+export function setPanelWidth(px, done) {
+  const main = $('#main');
+  const room = main.clientWidth || 1200;
+  // null: back to the default width (css/layout.css)
+  const w = px === null ? 0 : Math.round(Math.max(300, Math.min(px, room - 360)));
+  if (S.tab !== 'record' || S.recordWide) S.wideW = w;
+  else S.sideW = w;
+  renderControls();
+  if (done) {
+    savePrefs();
+    renderTree();
+    if (S.stage === 'map') renderStageGallery();
   }
 }
 
@@ -111,9 +180,7 @@ export function toggleFull() {
 /** Switches between the tree and the fan chart. */
 /** Shows `what` ('gallery', 'sources' or 'map') in place of the tree, or the tree again. */
 export function toggleStage(what) {
-  S.stage = S.stage === what ? '' : what;
-  renderControls();
-  renderStageGallery();
+  setSpace(S.stage === what ? 'tree' : what);
 }
 
 /** Shows the whole gallery in place of the tree, or the tree again. */
@@ -166,6 +233,7 @@ export function togglePanel() {
     else showSide();
     return;
   }
+  if (S.panel && S.tab !== 'record') return setSpace(S.stage || 'tree');
   S.panel = !S.panel;
   savePrefs();
   renderControls();

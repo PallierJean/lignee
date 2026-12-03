@@ -246,7 +246,7 @@ describe('galerie à la place de l’arbre', () => {
     A.toggleStageGallery();
     assert.equal(el('stageGallery').hidden, false);
     assert.equal(el('canvas').hidden, true, 'l’arbre reste dessous, caché');
-    assert.equal(el('btnGallery').getAttribute('aria-pressed'), 'true');
+    assert.equal(el('btnGallery').getAttribute('aria-current'), 'page');
     assert.match(el('stageGallery').innerHTML, /Galerie <span class="n">2<\/span>/);
     assert.match(el('stageGallery').innerHTML, /data-group="stage"/);
     assert.match(el('stageGallery').innerHTML, /Revenir à l’arbre/);
@@ -272,8 +272,8 @@ describe('galerie à la place de l’arbre', () => {
     const el = (id) => document.getElementById(id);
     A.toggleStageGallery();
     A.toggleStageSources();
-    assert.equal(el('btnGallery').getAttribute('aria-pressed'), 'false', 'la galerie laisse la place');
-    assert.equal(el('btnSources').getAttribute('aria-pressed'), 'true');
+    assert.equal(el('btnGallery').getAttribute('aria-current'), null, 'la galerie laisse la place');
+    assert.equal(el('btnSources').getAttribute('aria-current'), 'page');
     assert.equal(el('canvas').hidden, true);
     const out = el('stageGallery').innerHTML;
     assert.match(out, /Sources <span class="n">2<\/span>/);
@@ -301,8 +301,8 @@ describe('galerie à la place de l’arbre', () => {
     renderAll();
     const el = (id) => document.getElementById(id);
     A.toggleStageMap();
-    assert.equal(el('btnMap').getAttribute('aria-pressed'), 'true');
-    assert.equal(el('btnSources').getAttribute('aria-pressed'), 'false');
+    assert.equal(el('btnMap').getAttribute('aria-current'), 'page');
+    assert.equal(el('btnSources').getAttribute('aria-current'), null);
     assert.equal(el('canvas').hidden, true);
     const out = el('stageGallery').innerHTML;
     assert.match(out, /<h2>Carte<\/h2>/);

@@ -26,6 +26,9 @@ export const S = {
   stage: '',             // shown in place of the tree: '' (the tree), 'gallery' or 'sources'
   filter: '',            // tree filter: '' | 'living' | 'certificate' (other cards faded)
   panel: true,           // record/register panel shown
+  sideW: 0,              // computer: width chosen for the side panel (px), 0 = the default
+  wideW: 0,              // computer: width chosen for the wide panel (register, analysis, wide record)
+  recordWide: false,     // computer: the record in a wide panel, in two columns
   sheet: false,          // phone: record/register panel open over the tree
   closed: {},            // closed banners: ex (example family), local (local mode)
   theme: 'auto',         // colour theme: see THEMES in config.js
@@ -71,6 +74,20 @@ export const cardEls = new Map();
 
 export const isLoading = () => S.mode === 'loading';
 
+/**
+ * The space shown (navigation column, or bar at the bottom of a phone): 'tree', 'register',
+ * 'acts' (the Analysis tab on the certificates), 'analysis', or 'sources' / 'gallery' / 'map'
+ * (shown in place of the tree).
+ */
+export function space() {
+  if (S.tab === 'register') return 'register';
+  if (S.tab === 'analysis') return S.analysis === 'acts' ? 'acts' : 'analysis';
+  return S.stage || 'tree';
+}
+
+/** The side panel is wide: register, analysis, or the record when asked to. */
+export const widePanel = () => S.tab !== 'record' || S.recordWide;
+
 /** Name of the open tree. */
 export const treeName = () => (S.trees.get(S.tree) || {}).name || '';
 
@@ -89,6 +106,9 @@ export function loadPrefs() {
     S.photos = v.photos === true;
     S.filter = TREE_FILTERS.includes(v.filter) ? v.filter : '';
     S.panel = v.panel !== false;
+    if (Number.isFinite(v.sideW) && v.sideW >= 0) S.sideW = v.sideW;
+    if (Number.isFinite(v.wideW) && v.wideW >= 0) S.wideW = v.wideW;
+    S.recordWide = v.recordWide === true;
     if (v.closed && typeof v.closed === 'object') S.closed = v.closed;
     if (THEMES.includes(v.theme)) S.theme = v.theme;
     if (TEXT_SIZES.includes(v.textSize)) S.textSize = v.textSize;
@@ -102,7 +122,7 @@ export function savePrefs() {
   try {
     if (S.focus) S.foci[S.tree] = S.focus;
     else delete S.foci[S.tree];
-    localStorage.setItem(PREF_KEY, JSON.stringify({ up: S.up, down: S.down, zoom: S.zoom, full: S.full, fan: S.fan, line: S.line, photos: S.photos, filter: S.filter, panel: S.panel, closed: S.closed, tree: S.tree, foci: S.foci, theme: S.theme, textSize: S.textSize, voiceReply: S.voiceReply }));
+    localStorage.setItem(PREF_KEY, JSON.stringify({ up: S.up, down: S.down, zoom: S.zoom, full: S.full, fan: S.fan, line: S.line, photos: S.photos, filter: S.filter, panel: S.panel, sideW: S.sideW, wideW: S.wideW, recordWide: S.recordWide, closed: S.closed, tree: S.tree, foci: S.foci, theme: S.theme, textSize: S.textSize, voiceReply: S.voiceReply }));
   } catch (e) {
     /* storage unavailable: preferences not remembered */
   }

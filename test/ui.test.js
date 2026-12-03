@@ -40,7 +40,8 @@ describe('rendu général', () => {
   test('en-tête, arbre et registre reflètent les données', () => {
     assert.match(el('summary').textContent, /16 personnes/);
     assert.ok(html('reglist').includes('Camille'));
-    assert.equal(el('tab-record').getAttribute('aria-selected'), 'true');
+    assert.equal(el('sideTitle').textContent, 'Fiche');
+    assert.equal(el('navTree').getAttribute('aria-current'), 'page');
     assert.ok(el('banner').innerHTML.includes('Famille d’exemple'));
   });
 

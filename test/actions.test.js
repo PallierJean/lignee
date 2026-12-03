@@ -3,7 +3,7 @@ import { sourcesOf } from '../js/model/sources.js';
 import { sourcesOfPerson } from '../js/model/sources.js';
 import { test, describe, beforeEach } from 'node:test';
 import { fire, FakeElement } from './setup.js';
-import { S, cardEls } from '../js/state.js';
+import { S, cardEls, loadPrefs } from '../js/state.js';
 import * as A from '../js/actions.js';
 import { bindEvents } from '../js/events.js';
 import { afterData, renderAll, renderSide } from '../js/ui/render.js';
@@ -190,9 +190,10 @@ describe('navigation et affichage', () => {
     assert.equal(S.panel, false);
     assert.equal(el('main').className, 'main side-off');
     assert.equal(el('btnPanel').attrs['aria-pressed'], 'false');
-    A.setTab('register'); // un onglet demandé rouvre le panneau
+    A.setTab('register'); // un onglet demandé rouvre le panneau, en large à côté de l'arbre
     assert.equal(S.panel, true);
-    assert.equal(el('main').className, 'main');
+    assert.equal(el('main').className, 'main wide space-register');
+    assert.equal(el('navRegister').getAttribute('aria-current'), 'page');
     A.setTab('record');
     A.toggleLang();
     assert.equal(el('btnLang').textContent, 'FR');
@@ -913,8 +914,15 @@ describe('événements de la page', () => {
   test('phone: the side panel opens over the tree, the Back button closes it', () => {
     globalThis.matchMedia = () => ({ matches: true });
     try {
-      click({ act: 'tab', tab: 'register' });
-      assert.equal(S.sheet, true);
+      click({ act: 'space', space: 'register' });
+      assert.equal(S.sheet, false, 'the register takes the place of the tree, the navigation stays');
+      assert.match(el('main').className, /\bspace-register\b/);
+      assert.deepEqual(history.state, { space: true });
+      history.back();
+      assert.equal(S.tab, 'record', 'Back comes back to the tree');
+      assert.equal(history.state, null);
+      click({ act: 'peek' });
+      assert.equal(S.sheet, true, 'the person under the tree opens their record');
       assert.match(el('main').className, /\bsheet\b/);
       assert.deepEqual(history.state, { sheet: true });
       click({ act: 'sheet-close' });
@@ -933,6 +941,73 @@ describe('événements de la page', () => {
     } finally {
       delete globalThis.matchMedia;
     }
+  });
+
+  test('navigation: the spaces, their keys 1 to 7, the analysis view kept apart from the certificates', () => {
+    S.panel = false;
+    click({ act: 'space', space: 'acts' });
+    assert.deepEqual([S.tab, S.analysis, S.panel], ['analysis', 'acts', true], 'the certificates: the analysis, opened in its panel');
+    assert.equal(el('navActs').getAttribute('aria-current'), 'page');
+    assert.equal(el('navAnalysis').getAttribute('aria-current'), null);
+    A.setAnalysisView('time');
+    assert.equal(el('navAnalysis').getAttribute('aria-current'), 'page', 'another view: the Analysis space');
+    key('3');
+    assert.equal(S.analysis, 'acts');
+    key('7');
+    assert.equal(S.analysis, 'time', 'the Analysis space reopens the last view seen');
+    key('6');
+    assert.deepEqual([S.tab, S.stage], ['record', 'map']);
+    assert.match(el('main').className, /\bover-tree\b/, 'no tree tools over the map');
+    key('1');
+    assert.deepEqual([S.tab, S.stage], ['record', '']);
+    const typing = key('2', { target: target({}, 'q', 'input') });
+    assert.equal(typing.prevented, undefined, 'a digit typed in a field stays in the field');
+    assert.equal(S.tab, 'record');
+    A.startNew();
+    key('2');
+    assert.equal(S.tab, 'record', 'not while a record is being edited');
+    A.cancelEdit();
+  });
+
+  test('side panel: wide record and width dragged, kept in the preferences', () => {
+    A.setSpace('tree');
+    click({ act: 'side-wide' });
+    assert.equal(S.recordWide, true);
+    assert.match(el('main').className, /\bwide\b/);
+    A.setPanelWidth(10, true);
+    assert.equal(S.wideW, 300, 'never narrower than 300 px');
+    click({ act: 'side-wide' });
+    A.setPanelWidth(420, true);
+    assert.deepEqual([S.sideW, S.wideW], [420, 300], 'each width its own');
+    S.sideW = 0;
+    S.recordWide = true;
+    loadPrefs();
+    assert.deepEqual([S.sideW, S.recordWide], [420, false]);
+    A.setPanelWidth(null, true);
+    assert.equal(S.sideW, 0, 'double-click: back to the default width');
+  });
+
+  test('search field: commands before the people, ">" for the commands alone', () => {
+    const find = el('find');
+    document.activeElement = find;
+    find.value = 'carte';
+    fire('input', { target: find });
+    assert.match(el('findList').innerHTML, /data-act="find-cmd" data-cmd="space-map"/);
+    assert.match(el('findList').innerHTML, /data-cmd="an-map"/, 'the map of the analysis too');
+    key('Enter', { target: find });
+    assert.equal(S.stage, 'map', 'Enter runs the first command');
+    A.setSpace('tree');
+    document.activeElement = find;
+    find.value = 'cam';
+    fire('input', { target: find });
+    assert.doesNotMatch(el('findList').innerHTML, /find-cmd/, 'no command with that name');
+    assert.match(el('findList').innerHTML, /data-act="find-pick"/);
+    key('?');
+    assert.equal(find.value, '>');
+    assert.equal((el('findList').innerHTML.match(/find-cmd/g) || []).length > 15, true, 'every command');
+    click({ act: 'find-cmd', cmd: 'space-register' });
+    assert.equal(S.tab, 'register');
+    A.setSpace('tree');
   });
 
   test('pinching the tree with two fingers zooms one step at a time', () => {

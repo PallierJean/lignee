@@ -156,6 +156,13 @@ export function recordHTML(id) {
 
   const photo = photoOf(p);
   const avatar = photo ? '' : avatarOf(p.sex);
+  // Summary at the top of the record, kept in view: a tap goes to that part
+  const parts = [['facts', t('rj.facts')], ['family', t('rj.family')],
+    ...(mediaOf(id).length || S.canWrite ? [['media', t('media')]] : []),
+    ...(sourcesOfPerson(id).length ? [['sources', t('sources')]] : []),
+    ...(p.notes ? [['notes', t('notes')]] : [])];
+  const jump = `<nav class="rec-jump" aria-label="${t('rj.label')}">`
+    + parts.map(([to, label]) => `<button type="button" data-act="rec-jump" data-to="${to}">${esc(label)}</button>`).join('') + '</nav>';
 
   let html = `<article class="record">
     <div class="record-head">
@@ -168,7 +175,8 @@ export function recordHTML(id) {
         ${p.occupation ? `<p class="occ">${esc(occupationLabel(p))}</p>` : ''}
       </div>
     </div>
-    <dl class="facts">
+    ${jump}
+    <dl class="facts" data-rj="facts">
       <div><dt>° ${t('birth')}</dt><dd>${fact(p.birthDate, p.birthPlace)}</dd></div>
       <div><dt>† ${t('death')}</dt><dd>${death}</dd></div>
       ${eventsOf(p).map((e) => `<div><dt>${esc(eventLabel(e))}</dt><dd>${fact(e.date, e.place)}${e.note ? `<small class="ev-note">${esc(e.note)}</small>` : ''}</dd></div>`).join('')}
@@ -176,7 +184,7 @@ export function recordHTML(id) {
       ${situationText(p, id) ? `<div><dt>${t('situation')}</dt><dd>${esc(situationText(p, id))}</dd></div>` : ''}
     </dl>
 
-    <section class="rel">
+    <section class="rel" data-rj="family">
       <h3>${t('parents')}</h3>
       <div class="chips">${parentLine('father', p.fatherId, t('father'))}${parentLine('mother', p.motherId, t('mother'))}${stepChips}</div>
     </section>
@@ -209,12 +217,12 @@ export function recordHTML(id) {
       </div>
     </section>` : ''}
 
-    ${mediaOf(id).length || S.canWrite ? `<section class="rel"><h3>${t('media')} <span class="n">${mediaOf(id).length || ''}</span></h3>${mediaGrid(mediaOf(id), 'person:' + id, addMediaTile(id))}`
+    ${mediaOf(id).length || S.canWrite ? `<section class="rel" data-rj="media"><h3>${t('media')} <span class="n">${mediaOf(id).length || ''}</span></h3>${mediaGrid(mediaOf(id), 'person:' + id, addMediaTile(id))}`
       + `${S.canWrite ? `<p class="hint">${t('med.galleryHint')}</p>` : ''}</section>` : ''}
 
-    ${sourcesOfPerson(id).length ? `<section class="rel"><h3>${t('sources')} <span class="n">${sourcesOfPerson(id).length}</span></h3>${sourcesHTML(id)}</section>` : ''}
+    ${sourcesOfPerson(id).length ? `<section class="rel" data-rj="sources"><h3>${t('sources')} <span class="n">${sourcesOfPerson(id).length}</span></h3>${sourcesHTML(id)}</section>` : ''}
 
-    ${p.notes ? `<section class="rel"><h3>${t('notes')}</h3><p class="notes">${esc(p.notes)}</p></section>` : ''}
+    ${p.notes ? `<section class="rel" data-rj="notes"><h3>${t('notes')}</h3><p class="notes">${esc(p.notes)}</p></section>` : ''}
 
     <div class="record-tools"><button class="link" type="button" data-act="family-book" data-id="${esc(id)}">${t('fb.open')}</button>`
     + `<button class="link" type="button" data-act="kin-open" data-id="${esc(id)}">${t('kin.ask')}</button></div>`;

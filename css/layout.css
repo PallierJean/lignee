@@ -18,13 +18,19 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  /* The side panel follows the screen: narrower on a laptop, the tree keeps its room */
-  grid-template-columns: minmax(0, 1fr) clamp(300px, 26vw, 390px);
+  /* Navigation column, tree, side panel. The panel follows the screen, or the width chosen with
+     its grip (--side-w, set by ui/header.js); the register, the analysis and the wide record
+     take more room (--wide-w), the tree stays beside them */
+  grid-template-columns: auto minmax(0, 1fr) var(--side-w, clamp(340px, 30vw, 460px));
   gap: 12px;
 }
 
+.main.wide {
+  grid-template-columns: auto minmax(0, 1fr) var(--wide-w, clamp(560px, 56vw, 1040px));
+}
+
 .main.side-off {
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
 }
 
 .main.side-off .side {
@@ -56,6 +62,18 @@
   overflow: hidden;
 }
 
+/* The side panel: its grip on the left edge, its two-column record when wide */
+.side {
+  position: relative;
+  container: side / inline-size;
+}
+
+/* While dragging the grip: no text selected, the resize cursor everywhere */
+body.resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
 /* Close button of the side panel: only when it opens over the tree (phone) */
 .sheet-close {
   display: none;
@@ -69,6 +87,8 @@
     height: 100dvh;
     padding-block: 10px;
     gap: 8px;
+    /* Room for the navigation bar, fixed at the bottom of the screen */
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
   }
 
   .main {
@@ -91,6 +111,19 @@
     display: none;
   }
 
+  /* Register and analysis: in place of the tree, the navigation bar stays */
+  .main.space-register .stage,
+  .main.space-analysis .stage {
+    display: none;
+  }
+
+  .main.space-register .side,
+  .main.space-analysis .side {
+    display: flex;
+    flex: 1;
+  }
+
+  /* The record: over everything, like a page of its own (the Back button closes it) */
   .main.sheet .side {
     display: flex;
     position: fixed;
@@ -102,7 +135,7 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
-  .main.sheet .tabs {
+  .main.sheet .side-head {
     padding-right: 52px;
   }
 
@@ -113,6 +146,6 @@
     position: absolute;
     top: calc(env(safe-area-inset-top, 0px) + 6px);
     right: 8px;
-    z-index: 1;
+    z-index: 3;
   }
 }

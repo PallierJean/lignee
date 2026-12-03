@@ -1,40 +1,6 @@
 /* ==========================================================
-   Side panel: tabs and person record
+   Side panel: panes and person record
    ========================================================== */
-
-/* Record / Register tabs */
-.tabs {
-  display: flex;
-  border-bottom: 1px solid var(--line);
-  flex: none;
-}
-
-.tabs button {
-  flex: 1;
-  font: inherit;
-  font-size: .875rem;
-  padding: 11px 12px;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-}
-
-.tabs button[aria-selected="true"] {
-  color: var(--ink);
-  border-bottom-color: var(--accent);
-  font-weight: 700;
-}
-
-.tabs .n {
-  font-family: var(--f-mono);
-  font-size: .75rem;
-  color: var(--muted);
-  font-weight: 400;
-  margin-left: 5px;
-}
 
 .pane {
   flex: 1;

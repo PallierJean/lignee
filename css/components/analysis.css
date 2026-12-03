@@ -2,19 +2,6 @@
    Analysis tab, sources and events of the record
    ========================================================== */
 
-.seg.an-views {
-  display: flex;
-  margin-bottom: 14px;
-}
-
-.an-views button {
-  flex: 1 1 0;
-  min-width: 0;
-  padding: 6px 2px;
-  font-family: var(--f-body);
-  font-size: .7812rem;
-}
-
 .an-form {
   display: flex;
   flex-direction: column;
@@ -309,21 +296,6 @@
 .edges path.kin {
   stroke: var(--accent);
   stroke-width: 3;
-}
-
-/* Eight views: two equal rows */
-.seg.an-views {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.an-views button + button {
-  border-left: 0;
-}
-
-.an-views button {
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
 }
 
 .seg.an-scope button {

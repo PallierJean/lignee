@@ -38,11 +38,15 @@ import {
 } from '../services/insee.js';
 import { sourcesOfPerson } from '../model/sources.js';
 
-// Four per row: checking the tree, then the documents, then time and places, then the images
-const VIEWS = [['kin', 'an.kin'], ['checks', 'an.checks'], ['dups', 'an.dups'], ['stats', 'an.stats'],
-  ['insee', 'an.insee'], ['acts', 'an.acts'], ['sources', 'an.sources'], ['archives', 'an.archives'],
-  ['cal', 'an.cal'], ['time', 'an.time'], ['places', 'an.places'], ['map', 'an.map'],
-  ['gallery', 'an.gallery']];
+// The views, in four groups: checking the tree, the documents, time and places, the images
+const GROUPS = [
+  ['an.gCheck', [['kin', 'an.kin'], ['checks', 'an.checks'], ['dups', 'an.dups'], ['stats', 'an.stats']]],
+  ['an.gDocs', [['acts', 'an.acts'], ['insee', 'an.insee'], ['sources', 'an.sources'], ['archives', 'an.archives']]],
+  ['an.gTime', [['cal', 'an.cal'], ['time', 'an.time'], ['places', 'an.places'], ['map', 'an.map']]],
+  ['an.gImages', [['gallery', 'an.gallery']]],
+];
+/** Every view of the Analysis tab: [view, label key]. */
+export const VIEWS = GROUPS.flatMap(([, views]) => views);
 
 const name = (id) => esc(fullName(P(id)));
 const decimal = (x) => t('decimal', x.toFixed(1));
@@ -1085,9 +1089,13 @@ export function renderAnalysis() {
     return;
   }
   if (!S.kinA && P(S.focus)) S.kinA = S.focus;
-  const seg = VIEWS.map(([view, label]) => `<button type="button" data-act="analysis-view" data-view="${view}" aria-pressed="${S.analysis === view}">${t(label)}</button>`).join('');
+  // A column of the views beside the content when the panel is wide, rows of buttons otherwise
+  const nav = GROUPS.map(([group, views]) => `<div class="an-grp"><span class="an-gl">${t(group)}</span><div class="an-items">`
+    + views.map(([view, label]) => `<button type="button" data-act="analysis-view" data-view="${view}" aria-pressed="${S.analysis === view}">${t(label)}</button>`).join('')
+    + '</div></div>').join('');
   const body = {
     kin: kinView, checks: checksView, places: placesView, dups: dupsView, insee: inseeView, acts: actsView, stats: statsView, cal: calView, time: timeView, map: () => (S.stage === 'map' ? `<p class="nofocus">${t('map.onStage')}</p>` : mapView()), gallery: galleryView, sources: () => sourcesView(), archives: () => sourcesView(true),
   }[S.analysis]();
-  setHTML($('#paneAnalysis'), `<div class="seg an-views" role="group" aria-label="${t('an.views')}" lang="${getLang()}">${seg}</div>${body}`);
+  setHTML($('#paneAnalysis'), `<div class="an-layout"><nav class="an-nav" aria-label="${t('an.views')}" lang="${getLang()}">${nav}</nav>`
+    + `<div class="an-body">${body}</div></div>`);
 }
