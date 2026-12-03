@@ -102,8 +102,10 @@ test('gallery: the back of an image is added, changed, saved and removed', async
   await A.submitEdit();
   const [saved] = [...S.media.values()];
   assert.equal(saved.back, 'data:image/jpeg;base64,IMG', 'saved with its front');
-  assert.deepEqual(saved.tags, [{ id: 'a' }], 'in the tree’s gallery, showing the person, without a marker');
+  assert.deepEqual(saved.tags, [], 'in the tree’s gallery, no one identified on it by default');
   assert.equal('media' in S.people.get('a'), false, 'nothing kept in the record');
+  // Once the person is identified on it, the image is in their gallery, and in their form
+  saved.tags = [{ id: 'a' }];
   A.startEdit('a');
   assert.equal(S.edit.media[0].back, 'data:image/jpeg;base64,IMG', 'back in the form again');
   A.removeDraftMediaBack(0);
@@ -254,8 +256,9 @@ test('identifier les personnes dès l’ajout, depuis le formulaire : enregistr�
   assert.match(document.getElementById('paneRecord').innerHTML, /Paul ROUX/, 'le formulaire montre qui est identifié');
   assert.equal(mediaLabel(S.edit.media[0]), 'Paul ROUX · 1985', 'sans intitulé : les personnes et la date');
   await A.submitEdit();
-  assert.deepEqual(S.media.get('m1').tags, [{ id: 'a' }, { id: 'b', x: 25, y: 40 }], 'la fiche et la personne identifiée');
-  // Retirée du formulaire : elle quitte la galerie de la personne, pas celle de l’arbre
+  assert.deepEqual(S.media.get('m1').tags, [{ id: 'b', x: 25, y: 40 }], 'la personne identifiée seule, pas la fiche d’office');
+  // Identifiée ensuite sur l'image puis retirée du formulaire : elle quitte la galerie de la personne, pas celle de l’arbre
+  S.media.get('m1').tags.unshift({ id: 'a' });
   A.startEdit('a');
   A.removeDraftMedia(0);
   document.getElementById('f-given').value = 'Anne';

@@ -540,7 +540,6 @@ export const EN = {
   'fcrop.all': 'Whole image',
   'med.crop': 'Crop',
   'med.add': 'Add photos',
-  'med.addTo': (name) => `Add photos to ${name}’s gallery`,
   'med.addTree': 'Add photos to the tree’s gallery',
   'med.added': (n) => `${n} image${sEn(n)} added: click the faces to identify the people`,
   'med.whoSearch': 'Search for the person (name, place, year)…',

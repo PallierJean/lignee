@@ -281,8 +281,9 @@ sans repère sur son visage (encore).
 ```
 
 Une image apparaît dans la galerie de l'arbre, et sur la fiche de chaque personne identifiée.
-Ajoutée depuis une fiche, elle identifie la personne (sans repère) ; ajoutée depuis la galerie de
-l'arbre, personne. Retirée du formulaire d'une fiche, elle ne montre plus la personne mais reste
+Ajoutée, depuis une fiche comme depuis la galerie de l'arbre, elle n'identifie personne d'office :
+une photo ajoutée depuis la fiche de quelqu'un ne le montre pas toujours, on l'y identifie dans la
+visionneuse. Retirée du formulaire d'une fiche, elle ne montre plus la personne mais reste
 dans la galerie ; supprimer une personne la retire des images, qui restent. Les fichiers des
 images de la galerie s'appellent `galerie-<uuid>`.
 

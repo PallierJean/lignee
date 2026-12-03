@@ -86,7 +86,7 @@ describe('ajouter des photos depuis la galerie', () => {
     S.focus = 'a';
     const grid = mediaGrid(allMedia(), 'all', addMediaTile());
     assert.match(grid, /^<div class="meds"><label class="med med-add" title="Ajouter des photos à la galerie de l’arbre"><input type="file" accept="image\/\*" multiple class="sr" data-gal-add="">/);
-    assert.match(addMediaTile('a'), /title="Ajouter des photos à la galerie de Anne ROUX".*data-gal-add="a"/);
+    assert.match(addMediaTile('a'), /title="Ajouter des photos à la galerie de l’arbre".*data-gal-add="a"/, 'depuis une fiche aussi : personne n’y est identifié d’office');
     S.canWrite = false;
     assert.equal(addMediaTile('a'), '', 'lecture seule : pas d’ajout');
     assert.equal(addMediaTile(), '');
