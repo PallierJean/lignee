@@ -21,6 +21,16 @@ before(async () => {
   await writeFile(py, `#!/bin/sh
 if [ "$1" = "-c" ]; then exit 0; fi
 echo '{"ready": true}'
+case "$1" in
+  *piper-worker.py)
+    while read -r line; do
+      case "$line" in
+        *casse*) echo '{"error": "bad text"}' ;;
+        *) out=$(printf '%s' "$line" | sed 's/.*"out": *"\\([^"]*\\)".*/\\1/'); printf 'RIFFlu' > "$out"; echo '{"ok": true}' ;;
+      esac
+    done
+    exit 0 ;;
+esac
 while read -r line; do
   case "$line" in
     *casse*) echo '{"error": "bad audio"}' ;;
@@ -40,6 +50,8 @@ done
   });
   await new Promise((r) => ollama.listen(0, '127.0.0.1', r));
   process.env.LIGNEE_WHISPER = py;
+  process.env.LIGNEE_PIPER_VOICE = path.join(dir, 'fr_FR-test.onnx');
+  await writeFile(process.env.LIGNEE_PIPER_VOICE, 'voix');
   process.env.LIGNEE_OLLAMA = `http://127.0.0.1:${ollama.address().port}/`;
   voice = await import('../voice.js');
 });
@@ -52,7 +64,10 @@ after(async () => {
 
 describe('voix : moteurs de l’ordinateur', () => {
   test('état, écoute (texte nettoyé, erreur de Whisper), compréhension par Ollama, préchauffage', async () => {
-    assert.deepEqual(await voice.voiceStatus(), { listen: true, understand: true, whisper: 'small', llm: 'qwen2.5:7b' });
+    assert.deepEqual(await voice.voiceStatus(), { listen: true, understand: true, speak: true, whisper: 'small', llm: 'qwen2.5:7b', piper: 'fr_FR-test' });
+    assert.equal((await voice.speak('Née le 11 novembre 1926.')).toString(), 'RIFFlu', 'Piper : un enregistrement');
+    await assert.rejects(voice.speak('casse'), /piper : bad text/);
+    assert.equal((await voice.speak('Encore.')).toString(), 'RIFFlu', 'Piper continue après une erreur');
     assert.deepEqual(await voice.transcribe(Buffer.from('RIFF....WAVE'), { lang: 'fr', hint: 'Maury' }), { text: 'Ouvre la fiche de Jean' });
     await assert.rejects(voice.transcribe(Buffer.from('RIFF....WAVE'), { hint: 'casse' }), /whisper : bad audio/);
     assert.deepEqual((await voice.transcribe(Buffer.from('RIFF....WAVE'))).text, 'Ouvre la fiche de Jean', 'le programme continue après une erreur');

@@ -1,12 +1,15 @@
 /**
- * Voice commands on this computer, for server.js: listening (Whisper) and understanding (Ollama).
+ * Voice on this computer, for server.js: listening (Whisper), understanding (Ollama) and reading
+ * aloud (Piper).
  *
  * - Whisper (faster-whisper, free software) turns the recording into text. It runs in a Python
  *   program (scripts/whisper-worker.py) started at the first sentence, which keeps the model loaded
  *   and stops after a quarter of an hour without use.
  * - Ollama (free software) runs a language model, Qwen by default, which turns the sentence into a
  *   command (js/model/voice.js).
- * Everything runs here, nothing leaves the computer. Both are installed apart (docs/features/voice.md);
+ * - Piper (free software) reads a record or a document aloud with a natural voice, in a Python
+ *   program (scripts/piper-worker.py) that keeps the voice loaded, like Whisper's.
+ * Everything runs here, nothing leaves the computer. They are installed apart (docs/features/voice.md);
  * without them, the page falls back on its own means.
  *
  * - LIGNEE_WHISPER: Python of faster-whisper's environment (default ~/lignee-voice/bin/python);
@@ -17,6 +20,8 @@
  * - LIGNEE_LLM_MODEL: Ollama model (default: qwen2.5:7b);
  * - LIGNEE_LLM_KEEP: how long Ollama keeps the model loaded after the last sentence (default 4h):
  *   loading it again takes about a minute on a processor, and it only takes ~5 GB of memory.
+ * - LIGNEE_PIPER_VOICE: Piper's voice, an .onnx file with its .onnx.json beside it (default
+ *   ~/lignee-voice/piper/fr_FR-siwis-medium.onnx), in the same Python environment as Whisper.
  */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
@@ -32,6 +37,8 @@ const OLLAMA = (process.env.LIGNEE_OLLAMA || 'http://127.0.0.1:11434').replace(/
 const LLM_MODEL = process.env.LIGNEE_LLM_MODEL || 'qwen2.5:7b';
 const LLM_KEEP = process.env.LIGNEE_LLM_KEEP || '4h';
 const WORKER = path.join(path.dirname(fileURLToPath(import.meta.url)), 'scripts', 'whisper-worker.py');
+const PIPER_WORKER = path.join(path.dirname(fileURLToPath(import.meta.url)), 'scripts', 'piper-worker.py');
+const PIPER_VOICE = process.env.LIGNEE_PIPER_VOICE || path.join(HOME, 'lignee-voice', 'piper', 'fr_FR-siwis-medium.onnx');
 const IDLE = 15 * 60 * 1000;     // the model leaves memory after a quarter of an hour without use
 const LOADING = 5 * 60 * 1000;   // first use: the model may be downloaded (~500 MB)
 const SENTENCE = 2 * 60 * 1000;  // a sentence takes a few seconds; beyond two minutes, it's stuck
@@ -123,10 +130,85 @@ export function transcribe(wav, { lang = 'fr', hint = '' } = {}) {
   return job;
 }
 
-/** Stops Whisper's program now (it would stop by itself after a quarter of an hour). */
+/** Stops Whisper's and Piper's programs now (they would stop by themselves after a quarter of an hour). */
 export function stopVoice() {
   if (worker) worker.child.kill();
   worker = null;
+  if (piper) piper.child.kill();
+  piper = null;
+}
+
+/* ---------- Piper ---------- */
+
+let canSpeak = null; // Promise<boolean>, asked once
+
+/** Is Piper installed, with its voice? */
+function piperReady() {
+  if (!canSpeak) {
+    canSpeak = fs.access(PIPER_VOICE).then(() => new Promise((resolve) => {
+      const child = spawn(PYTHON, ['-c', 'import piper'], { stdio: 'ignore' });
+      child.on('error', () => resolve(false));
+      child.on('close', (code) => resolve(code === 0));
+    }), () => false);
+  }
+  return canSpeak;
+}
+
+let piper = null; // like worker, for Piper
+
+function startPiper() {
+  const child = spawn(PYTHON, [PIPER_WORKER, PIPER_VOICE], { stdio: ['pipe', 'pipe', 'pipe'] });
+  const w = { child, waiting: [], timer: null, err: '' };
+  let buf = '';
+  child.stdout.setEncoding('utf8');
+  child.stdout.on('data', (d) => {
+    buf += d;
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i);
+      buf = buf.slice(i + 1);
+      const next = w.waiting.shift();
+      if (next) next.resolve(line);
+    }
+  });
+  child.stderr.on('data', (d) => { w.err = (w.err + d).slice(-2000); });
+  const stop = () => {
+    if (piper === w) piper = null;
+    const msg = 'piper : ' + (w.err.trim().split('\n').pop() || 'arrêté');
+    for (const x of w.waiting.splice(0)) x.reject(new Error(msg));
+  };
+  child.on('error', stop);
+  child.on('close', stop);
+  w.ready = nextLine(w, LOADING);
+  return w;
+}
+
+let speaking = Promise.resolve(); // one piece at a time
+
+/** `text` read aloud by Piper: a WAV file's bytes. */
+export function speak(text) {
+  const job = speaking.then(async () => {
+    if (!(await piperReady())) throw unavailable('Piper');
+    if (!piper) piper = startPiper();
+    const w = piper;
+    clearTimeout(w.timer);
+    await w.ready;
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'lignee-speak-'));
+    try {
+      const file = path.join(dir, 'lecture.wav');
+      const answer = nextLine(w, SENTENCE);
+      w.child.stdin.write(JSON.stringify({ text: String(text).slice(0, 2000), out: file }) + '\n');
+      const res = await answer;
+      if (res.error) throw new Error('piper : ' + res.error);
+      return await fs.readFile(file);
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+      w.timer = setTimeout(() => w.child.kill(), IDLE);
+      w.timer.unref();
+    }
+  });
+  speaking = job.catch(() => {});
+  return job;
 }
 
 /* ---------- Ollama ---------- */
@@ -181,8 +263,11 @@ export async function warmUp() {
   }
 }
 
-/** What this computer can do: { listen, understand, whisper, llm } (model names). */
+/** What this computer can do: { listen, understand, speak, whisper, llm, piper } (model names). */
 export async function voiceStatus() {
-  const [listen, llm] = await Promise.all([whisperReady(), ollamaReady()]);
-  return { listen, understand: llm, whisper: listen ? WHISPER_MODEL : '', llm: llm ? LLM_MODEL : '' };
+  const [listen, llm, reads] = await Promise.all([whisperReady(), ollamaReady(), piperReady()]);
+  return {
+    listen, understand: llm, speak: reads,
+    whisper: listen ? WHISPER_MODEL : '', llm: llm ? LLM_MODEL : '', piper: reads ? path.basename(PIPER_VOICE, '.onnx') : '',
+  };
 }

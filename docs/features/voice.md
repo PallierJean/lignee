@@ -158,6 +158,28 @@ Relancer ensuite `npm start` : le micro apparaît. Réglages :
 Sans Whisper, le serveur ne propose pas le micro. Sans Ollama, seules les phrases connues sont
 comprises.
 
+### Lecture à voix haute avec une voix naturelle
+
+Le bouton 🔊 de la fiche, « Écouter » sous une source et dans une traduction lisent le texte à voix
+haute, pour une personne malvoyante (touche L, Échap pour arrêter). Avec **Piper**
+([piper1-gpl](https://github.com/OHF-voice/piper1-gpl), logiciel libre) installé dans le même
+environnement que Whisper, le serveur fabrique une voix naturelle, sur l'ordinateur :
+
+```sh
+~/lignee-voice/bin/pip install piper-tts
+mkdir -p ~/lignee-voice/piper
+~/lignee-voice/bin/python -m piper.download_voices fr_FR-siwis-medium --data-dir ~/lignee-voice/piper
+```
+
+La voix (environ 60 Mo) se charge à la première lecture (environ 2 secondes), puis une phrase se
+fabrique en une demi-seconde sur le processeur ; la page prépare le morceau suivant pendant qu'elle
+lit le précédent. `LIGNEE_PIPER_VOICE` choisit une autre voix (un fichier `.onnx` avec son
+`.onnx.json` à côté), par exemple `fr_FR-tom-medium` pour une voix d'homme.
+
+Sans Piper, ou sans le serveur (téléphone, GitHub Pages), la page lit avec une voix installée sur
+l'appareil, jamais une voix en ligne. **Chrome sous Linux** ne voit ces voix (speech-dispatcher)
+que lancé avec l'option `--enable-speech-dispatcher` ; Firefox les voit sans réglage.
+
 ## Fonctionnement
 
 | Fichier | Rôle |

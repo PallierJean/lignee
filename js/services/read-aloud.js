@@ -1,18 +1,22 @@
 /**
  * Reading aloud, for a reader who sees poorly: a record, a source, a translation.
- * Only with a voice installed on this device (see localVoice): the names and dates are never
- * sent to an online voice. The text goes in short pieces, a sentence or two each: some browsers
- * stop a long utterance after a few seconds.
+ * - With Lignée's server and Piper installed (voice.js): a natural voice, made on this computer;
+ *   the next piece is made while the current one plays, so the reading flows.
+ * - Otherwise a voice installed on this device (see localVoice), never an online voice: the names
+ *   and dates stay here. The text goes in short pieces: some browsers stop a long utterance.
  */
-import { localVoice } from './voice.js';
+import { localVoice, voiceEngines } from './voice.js';
 
 const MAX = 220; // characters per piece
 
 let current = ''; // key of what is being read ('' : nothing)
+let run = 0;      // number of the reading: a stopped or replaced one leaves at its next step
+let audio = null; // Piper: { el, done } of the piece playing
 let onChange = () => {};
 
 /** This browser can speak (a voice may still be missing, see listen). */
-export const canListen = () => !!(globalThis.speechSynthesis && typeof globalThis.SpeechSynthesisUtterance === 'function');
+export const canListen = () => !!((globalThis.speechSynthesis && typeof globalThis.SpeechSynthesisUtterance === 'function')
+  || typeof globalThis.Audio === 'function');
 
 /** Key of what is being read, or ''. */
 export const listening = () => current;
@@ -87,12 +91,15 @@ export const linuxChrome = () => {
  * voice for `lang` installed: nothing is said.
  */
 export async function listen(key, text, lang = 'fr') {
+  const engines = lang === 'fr' && typeof globalThis.Audio === 'function' ? await voiceEngines() : {};
+  if (engines.speak === 'server' && (await piperListen(key, text))) return true;
   const synth = globalThis.speechSynthesis;
-  if (!canListen()) return false;
+  if (!synth || typeof globalThis.SpeechSynthesisUtterance !== 'function') return false;
   const voice = localVoice(await voicesReady(), lang);
   if (!voice) return false;
   const parts = pieces(speakable(text));
   if (!parts.length) return true;
+  stopPlaying();
   current = ''; // the pieces of the previous reading, cancelled, must not end this one
   synth.cancel();
   current = key;
@@ -122,10 +129,87 @@ export async function listen(key, text, lang = 'fr') {
   return true;
 }
 
+/** Piper's recording of `text`, made by Lignée's server. */
+async function piperPiece(text) {
+  const r = await fetch('api/voice/speak', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
+  if (!r.ok) throw new Error('piper ' + r.status);
+  return r.blob();
+}
+
+/** Plays a recording; resolves when it ends, fails or is stopped. */
+function play(blob) {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(blob);
+    const el = new globalThis.Audio(url);
+    const done = () => {
+      if (audio && audio.el === el) audio = null;
+      URL.revokeObjectURL(url);
+      resolve();
+    };
+    audio = { el, done };
+    el.onended = done;
+    el.onerror = done;
+    const started = el.play();
+    if (started && started.catch) started.catch(done);
+  });
+}
+
+/** Stops the Piper recording playing, if any. */
+function stopPlaying() {
+  run += 1;
+  if (!audio) return;
+  const { el, done } = audio;
+  el.pause();
+  done();
+}
+
+/**
+ * Reads with Piper, through Lignée's server. The first piece is one sentence, to start soon;
+ * the next ones are longer, made while the current one plays. Resolves to false if the server
+ * could not make the first one: the browser's voice takes over.
+ */
+async function piperListen(key, text) {
+  const parts = pieces(speakable(text), 400);
+  if (!parts.length) return true;
+  const [first, ...rest] = parts[0].length > 160 ? pieces(parts[0], 160).concat(parts.slice(1)) : parts;
+  const queue = [first, ...rest];
+  if (globalThis.speechSynthesis) globalThis.speechSynthesis.cancel();
+  stopPlaying();
+  const mine = run;
+  let blob;
+  try {
+    blob = await piperPiece(queue[0]);
+  } catch (e) {
+    return false;
+  }
+  if (mine !== run) return true; // another reading began meanwhile
+  current = key;
+  onChange();
+  (async () => {
+    for (let i = 0; i < queue.length && mine === run; i += 1) {
+      const next = i + 1 < queue.length ? piperPiece(queue[i + 1]) : null;
+      if (next) next.catch(() => {});
+      await play(blob);
+      if (!next || mine !== run) break;
+      try {
+        blob = await next;
+      } catch (e) {
+        break;
+      }
+    }
+    if (mine === run && current === key) {
+      current = '';
+      onChange();
+    }
+  })();
+  return true;
+}
+
 /** Stops the reading under way. */
 export function stopListening() {
   if (!current) return;
   current = '';
+  stopPlaying();
   if (globalThis.speechSynthesis) globalThis.speechSynthesis.cancel();
   onChange();
 }
