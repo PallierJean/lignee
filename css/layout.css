@@ -19,14 +19,18 @@
   min-height: 0;
   display: grid;
   /* Navigation column, tree, side panel. The panel follows the screen, or the width chosen with
-     its grip (--side-w, set by ui/header.js); the register, the analysis and the wide record
-     take more room (--wide-w), the tree stays beside them */
+     its grip (--side-w, set by ui/header.js) */
   grid-template-columns: auto minmax(0, 1fr) var(--side-w, clamp(340px, 30vw, 460px));
   gap: 12px;
 }
 
+/* Register, analysis, wide record: the panel takes the tree's place, the navigation brings it back */
 .main.wide {
-  grid-template-columns: auto minmax(0, 1fr) var(--wide-w, clamp(560px, 56vw, 1040px));
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.main.wide .stage {
+  display: none;
 }
 
 .main.side-off {

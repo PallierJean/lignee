@@ -1214,4 +1214,5 @@ export const FR = {
   'listen.source': 'Écouter',
   'listen.stop': 'Arrêter la lecture',
   'listen.noVoice': 'Aucune voix n’est installée sur cet appareil pour lire à voix haute. Ajoutez-en une dans les réglages du système (synthèse vocale).',
+  'legend.title': 'Légende',
 };

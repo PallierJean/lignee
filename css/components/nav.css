@@ -274,8 +274,9 @@ body.resizing .side-grip::after {
 }
 
 @container side (min-width: 720px) {
+  /* As many columns as fit, three at most: the full width stays readable */
   .record {
-    columns: 2;
+    columns: 3 380px;
     column-gap: 36px;
   }
 
@@ -556,7 +557,7 @@ body.resizing .side-grip::after {
 /* ---------- Map, sources or gallery in place of the tree: no tree tools ---------- */
 
 .main.over-tree .stage-bar,
-.main.over-tree .legend {
+.main.over-tree .legend-box {
   display: none;
 }
 
@@ -617,7 +618,7 @@ body.resizing .side-grip::after {
   }
 
   /* The legend gives way to the person at the centre */
-  .peek:not([hidden]) ~ .legend {
+  .peek:not([hidden]) ~ .legend-box {
     display: none;
   }
 }
@@ -658,4 +659,37 @@ body.resizing .side-grip::after {
 
 .src-acts .rd-link {
   margin-top: 0;
+}
+
+/* ---------- Wide panel: the grip has nothing to share, the register keeps readable lines ---------- */
+
+.main.wide .side-grip {
+  display: none;
+}
+
+.main.space-register #paneRegister > * {
+  max-width: 980px;
+  margin-inline: auto;
+}
+
+/* ---------- Tree legend, folded under the tree ---------- */
+
+.legend-box {
+  flex: none;
+  border-top: 1px solid var(--line);
+}
+
+.legend-box > summary {
+  padding: 5px 12px;
+  color: var(--muted);
+  font-size: .75rem;
+  cursor: pointer;
+}
+
+.legend-box[open] > summary {
+  padding-bottom: 0;
+}
+
+.legend-box .legend {
+  border-top: 0;
 }

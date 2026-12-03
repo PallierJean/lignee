@@ -976,7 +976,9 @@ describe('événements de la page', () => {
     assert.match(el('main').className, /\bwide\b/);
     A.setPanelWidth(10, true);
     assert.equal(S.wideW, 300, 'never narrower than 300 px');
-    click({ act: 'side-wide' });
+    click({ act: 'space', space: 'tree' });
+    assert.equal(S.recordWide, false, 'the Tree button brings the tree back');
+    assert.doesNotMatch(el('main').className, /\bwide\b/);
     A.setPanelWidth(420, true);
     assert.deepEqual([S.sideW, S.wideW], [420, 300], 'each width its own');
     S.sideW = 0;

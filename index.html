@@ -212,18 +212,22 @@
         </div>
         <div class="stage-gallery" id="stageGallery" hidden></div>
         <button class="peek" type="button" id="peek" data-act="peek" hidden></button>
-        <p class="legend">
-          <span data-i18n-html="legend.birth"><b>°</b> naissance</span>
-          <span data-i18n-html="legend.union"><b>×</b> union</span>
-          <span data-i18n-html="legend.married"><b>⚭</b> personne mariée</span>
-          <span data-i18n-html="legend.death"><b>†</b> décès</span>
-          <span data-i18n-html="legend.male"><i class="sx M"></i> homme</span>
-          <span data-i18n-html="legend.female"><i class="sx F"></i> femme</span>
-          <span data-i18n-html="legend.unknown"><i class="sx U"></i> non précisé</span>
-          <span data-i18n-html="legend.sosa"><b class="sosa">6</b> numéro Sosa : personne centrale = 1, père = 2n, mère = 2n + 1</span>
-          <span data-i18n-html="legend.line"><i class="halo-key"></i> lignée directe de la personne centrale</span>
-          <span data-i18n="legend.partner">Fiche sans numéro à côté d’un ancêtre : autre conjoint (remariage, veuvage…)</span>
-        </p>
+        <!-- Legend: folded, the tree keeps its height -->
+        <details class="legend-box">
+          <summary data-i18n="legend.title">Légende</summary>
+          <p class="legend">
+            <span data-i18n-html="legend.birth"><b>°</b> naissance</span>
+            <span data-i18n-html="legend.union"><b>×</b> union</span>
+            <span data-i18n-html="legend.married"><b>⚭</b> personne mariée</span>
+            <span data-i18n-html="legend.death"><b>†</b> décès</span>
+            <span data-i18n-html="legend.male"><i class="sx M"></i> homme</span>
+            <span data-i18n-html="legend.female"><i class="sx F"></i> femme</span>
+            <span data-i18n-html="legend.unknown"><i class="sx U"></i> non précisé</span>
+            <span data-i18n-html="legend.sosa"><b class="sosa">6</b> numéro Sosa : personne centrale = 1, père = 2n, mère = 2n + 1</span>
+            <span data-i18n-html="legend.line"><i class="halo-key"></i> lignée directe de la personne centrale</span>
+            <span data-i18n="legend.partner">Fiche sans numéro à côté d’un ancêtre : autre conjoint (remariage, veuvage…)</span>
+          </p>
+        </details>
       </section>
 
       <!-- Record and register -->

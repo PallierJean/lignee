@@ -204,7 +204,7 @@ const CLICK_ACTIONS = {
   // Tree and navigation
   focus: (el) => A.setFocus(el.dataset.id, !!el.closest('#reglist')),
   tab: (el) => A.setTab(el.dataset.tab),
-  space: (el) => A.setSpace(el.dataset.space),
+  space: (el) => A.goSpace(el.dataset.space),
   listen: (el) => toggleListen(el),
   'side-wide': () => A.toggleRecordWide(),
   peek: () => A.setTab('record'),
@@ -470,7 +470,7 @@ const DIALOGS = () => [
  */
 function commandList() {
   const mod = /Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘' : 'Ctrl+';
-  const list = SPACES.map(([name, , label], i) => ({ id: 'space-' + name, label: t(label), key: String(i + 1), run: () => A.setSpace(name) }));
+  const list = SPACES.map(([name, , label], i) => ({ id: 'space-' + name, label: t(label), key: String(i + 1), run: () => A.goSpace(name) }));
   for (const [view, label] of VIEWS) {
     if (view === 'acts') continue;
     list.push({ id: 'an-' + view, label: t('cmd.analysis', t(label)), key: '', run: () => {
@@ -828,7 +828,7 @@ export function bindEvents() {
     // 1 to 7: the spaces of the navigation
     if (/^[1-7]$/.test(ev.key) && !typing(ev.target) && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !blocked && !S.edit) {
       ev.preventDefault();
-      A.setSpace(SPACES[+ev.key - 1][0]);
+      A.goSpace(SPACES[+ev.key - 1][0]);
       return;
     }
     // L: the record read aloud, or the reading stopped

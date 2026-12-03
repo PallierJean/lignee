@@ -114,7 +114,19 @@ export function setSpace(name, fromHistory) {
   if (before !== space() && S.tab === 'record' && !S.stage) requestAnimationFrame(recenter);
 }
 
-/** Computer: the record in a wide panel (two columns), or back to its usual width. */
+/**
+ * Navigation (button, key, command): like setSpace, and the tree or what replaces it (map,
+ * sources, gallery) is shown again even if the record was wide, since a wide panel hides it.
+ */
+export function goSpace(name) {
+  if (S.recordWide && ['tree', 'sources', 'gallery', 'map'].includes(name)) {
+    S.recordWide = false;
+    savePrefs();
+  }
+  setSpace(name);
+}
+
+/** Computer: the record in the whole width, in columns, in place of the tree; or back beside it. */
 export function toggleRecordWide() {
   S.recordWide = !S.recordWide;
   savePrefs();

@@ -19,7 +19,6 @@ import { captureDraft } from '../ui/form.js';
 import { toast, reportError } from '../ui/toast.js';
 import { t } from '../i18n.js';
 import { setSpace } from './view.js';
-import { narrow } from '../config.js';
 
 /* ---------- Analysis ---------- */
 
@@ -62,8 +61,8 @@ export function showKin() {
   S.kinShow = true;
   S.full = true;
   S.fan = false;
-  // Phone: the analysis is in place of the tree, the path is shown in the tree
-  if (narrow()) setSpace('tree');
+  // The analysis takes the place of the tree: the path is shown in the tree
+  setSpace('tree');
   renderControls();
   renderTree();
   renderSide();
