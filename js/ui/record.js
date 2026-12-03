@@ -41,7 +41,8 @@ export function mediaGrid(items, group = '', lead = '') {
  */
 export function addMediaTile(who = '') {
   if (!S.canWrite || (who && !P(who))) return '';
-  const title = who ? t('med.addTo', fullName(P(who))) : t('med.addTree');
+  // From a record too, the photos go to the tree's gallery: no one is identified on them by default
+  const title = t('med.addTree');
   return `<label class="med med-add" title="${esc(title)}"><input type="file" accept="image/*" multiple class="sr" data-gal-add="${esc(who)}">`
     + `<span class="plus" aria-hidden="true">+</span><small>${t('med.add')}</small></label>`;
 }

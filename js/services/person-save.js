@@ -104,9 +104,10 @@ async function recordData(e, id, previous) {
 const listOf = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
 
 /**
- * The form's gallery, in the tree's gallery (model/media.js): each image kept shows the person
- * (identified on it, with a marker or not); an image removed from the form no longer shows them,
- * but stays in the tree's gallery.
+ * The form's gallery, in the tree's gallery (model/media.js): an image added in the form goes to
+ * the tree's gallery with no one identified on it (it does not always show the person: they are
+ * identified on it in the viewer); an image removed from the form no longer shows them, but stays
+ * in the tree's gallery.
  */
 async function saveGallery(e, id) {
   for (const { removed, id: mid, ...x } of e.media) {
@@ -118,7 +119,6 @@ async function saveGallery(e, id) {
       continue;
     }
     const tags = listOf(x.tags);
-    if (!tags.some((tag) => tag.id === id)) tags.unshift({ id });
     const m = {
       ...(before || { createdAt: Date.now() }), ...x, tags,
       title: x.title.trim(), date: tidyDate(x.date), note: x.note.trim(), photo: await storePhoto(x.photo, GALLERY_LABEL),

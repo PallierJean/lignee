@@ -297,8 +297,9 @@ export async function cropMedia() {
 
 /**
  * Adds image files to the gallery, as one undoable action: a single image can be cropped first.
- * From a person's record (`who`), they show that person; from the tree's gallery, no one yet.
- * The first one added opens in the viewer, to identify the people on it.
+ * No one is identified on them, even when added from a person's record (`who`): a photo added
+ * there does not always show that person. The first one opens in the viewer, to identify the
+ * people on it.
  */
 export async function addGalleryPhotos(who, files) {
   const list = [...(files || [])];
@@ -316,7 +317,7 @@ export async function addGalleryPhotos(who, files) {
         if (!res) return; // cancelled: nothing added
         photo = res.photo;
       }
-      added.push({ id: rid('m'), photo: await storePhoto(photo, GALLERY_LABEL), title: '', date: '', note: '', tags: who ? [{ id: who }] : [], createdAt: Date.now() });
+      added.push({ id: rid('m'), photo: await storePhoto(photo, GALLERY_LABEL), title: '', date: '', note: '', tags: [], createdAt: Date.now() });
     } catch (e) {
       toast(e.message, true);
     }
