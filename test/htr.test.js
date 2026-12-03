@@ -111,7 +111,7 @@ describe('lecture : fenêtre du document', () => {
     assert.equal(r.model, 'ManuMcFrenchV3');
     assert.equal(r.lines.length, 2);
     assert.match(card(), /2 lignes lues, dont 1 à vérifier/);
-    assert.match(card(), /<li data-line="1" class="doubt"><input type="text" data-rd-line="1" value="huit cnet"/);
+    assert.match(card(), /<li data-line="1" class="doubt"><textarea rows="1" data-rd-line="1"[^>]*>huit cnet<\/textarea>/);
     assert.match(card(), /class="rd-box" data-line="0"/);
     assert.match(reading.readLink('S1', S.sources.get('S1')), />Texte lu</);
 
