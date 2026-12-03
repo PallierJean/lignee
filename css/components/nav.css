@@ -760,10 +760,18 @@ body.resizing .side-grip::after {
   border-radius: 999px;
 }
 
-/* The sources in the whole width: cards side by side, as many columns as fit */
+/* The sources in the whole width, or in a wide panel (analysis: sources, archives): cards side
+   by side, three at most on a line, never narrower than 300 px */
 .sg-sources .lib-list {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 300px), calc((100% - 24px) / 3)), 1fr));
   gap: 12px;
+}
+
+@container side (min-width: 720px) {
+  .lib-list {
+    grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 300px), calc((100% - 24px) / 3)), 1fr));
+    gap: 12px;
+  }
 }
 
 .sg-sources .lib-filters {
