@@ -693,3 +693,91 @@ body.resizing .side-grip::after {
 .legend-box .legend {
   border-top: 0;
 }
+
+/* ---------- Sources: soft cards rather than ruled lines (screen and Analysis view) ---------- */
+
+/* A family: its name in small capitals and its count, no rule */
+.lib-family h4 {
+  margin: 22px 0 8px;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lib-family h4::after {
+  display: none;
+}
+
+.lib-family:first-child h4 {
+  margin-top: 6px;
+}
+
+.lib-list {
+  display: grid;
+  gap: 8px;
+}
+
+/* A document: a rounded card, its picture beside what it is and who cites it */
+.lib-item,
+.lib-item:first-child {
+  gap: 14px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  transition: background .15s;
+}
+
+.lib-item:hover {
+  background: var(--surface);
+}
+
+.lib-pic {
+  width: 64px;
+  height: 64px;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, .12);
+}
+
+.lib-what {
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.lib-who {
+  margin-top: 4px;
+  line-height: 1.6;
+}
+
+.lib-item .rd-link {
+  margin-top: 8px;
+  border-radius: 999px;
+}
+
+/* The sources in the whole width: cards side by side, as many columns as fit */
+.sg-sources .lib-list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+  gap: 12px;
+}
+
+.sg-sources .lib-filters {
+  max-width: 900px;
+}
+
+.sg-sources .lib-family h4 {
+  margin-top: 28px;
+}
+
+/* The screen's header: title and back button, a quiet page under them */
+.stage-gallery .sg-head h2 {
+  font-family: var(--f-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+
+.stage-gallery {
+  padding: 18px 24px 24px;
+}

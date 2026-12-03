@@ -33,8 +33,14 @@
   display: none;
 }
 
-.main.side-off {
+.main.side-off,
+.main.full-stage {
   grid-template-columns: auto minmax(0, 1fr);
+}
+
+/* Sources, gallery, map in place of the tree: the whole width, the record is not beside them */
+.main.full-stage .side {
+  display: none;
 }
 
 .main.side-off .side {

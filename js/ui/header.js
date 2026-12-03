@@ -76,7 +76,9 @@ function renderSpaces() {
   });
   const wide = S.panel && widePanel();
   $('#main').className = 'main' + (S.panel ? '' : ' side-off') + (S.sheet ? ' sheet' : '')
-    + (wide ? ' wide' : '') + (S.tab === 'record' ? '' : ' space-' + S.tab) + (S.stage ? ' over-tree' : '');
+    + (wide ? ' wide' : '') + (S.tab === 'record' ? '' : ' space-' + S.tab) + (S.stage ? ' over-tree' : '')
+    // Sources, gallery, map: the whole width, without the record beside them
+    + (S.stage && S.tab === 'record' ? ' full-stage' : '');
   // Widths chosen with the grip; the defaults otherwise (css/layout.css)
   const style = $('#main').style;
   if (style.setProperty) {
