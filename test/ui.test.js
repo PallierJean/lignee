@@ -8,7 +8,7 @@ import { openPersonDlg, closePersonDlg } from '../js/ui/person-dlg.js';
 import {
   openMedia, renderMedia, closeMedia, stepMedia, showMediaSide, placePin, addTag, removeTag, cancelPin, highlightTag, editCaption, saveCaption, onTagFind } from '../js/ui/media.js';
 import { onFindInput, onFindKey, pickFind, showAllFind, closeFind, refreshFind } from '../js/ui/search.js';
-import { onSpouseInput, onSpouseKey, closeSpouse, onPickInput, onPickKey, closePick } from '../js/ui/person-pick.js';
+import { onPickInput, onPickKey, closePick } from '../js/ui/person-pick.js';
 import { resetHistory } from '../js/services/history.js';
 import { setLang } from '../js/i18n.js';
 import { mapZoom, mapFit, mapPick, mapDrag, mapPlay, setMapYear, tilesSVG } from '../js/ui/places.js';
@@ -612,28 +612,28 @@ describe('choix d’un conjoint', () => {
     S.edit = { id: S.focus, unions: [], draft: {} };
     input.value = 'mi';
     document.activeElement = input;
-    onSpouseInput();
+    onPickInput('f-spouse');
   });
 
   test('suggestions, clavier, Échap', () => {
     assert.ok(html('f-spouseList').includes('role="option"'));
-    assert.equal(onSpouseKey({ key: 'ArrowDown' }, () => {}), true);
+    assert.equal(onPickKey({ key: 'ArrowDown' }, 'f-spouse', () => {}), true);
     let picked = null;
-    assert.equal(onSpouseKey({ key: 'Enter' }, (id) => { picked = id; }), true);
+    assert.equal(onPickKey({ key: 'Enter' }, 'f-spouse', (id) => { picked = id; }), true);
     assert.ok(picked);
-    assert.equal(onSpouseKey({ key: 'Escape' }, () => {}), true);
+    assert.equal(onPickKey({ key: 'Escape' }, 'f-spouse', () => {}), true);
     assert.equal(input.value, '');
-    assert.equal(onSpouseKey({ key: 'x' }, () => {}), false);
-    closeSpouse();
+    assert.equal(onPickKey({ key: 'x' }, 'f-spouse', () => {}), false);
+    closePick('f-spouse');
   });
 
   test('aucun résultat, liste longue', () => {
     input.value = 'zzz';
-    onSpouseInput();
+    onPickInput('f-spouse');
     assert.ok(html('f-spouseList').includes('Aucune personne'));
     loadTree(Array.from({ length: 15 }, (_, i) => person('p' + i, { given: 'Jean', surname: 'Martin' })));
     input.value = 'martin';
-    onSpouseInput();
+    onPickInput('f-spouse');
     assert.ok(html('f-spouseList').includes('autres') || html('f-spouseList').includes('3 autre'));
   });
 });

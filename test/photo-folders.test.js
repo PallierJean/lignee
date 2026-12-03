@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { nameFolder, personFolder, photoFolders, folderOfRef, filedRef } from '../js/model/photo-folders.js';
+import { nameFolder, personFolder, photoFolders, filedRef } from '../js/model/photo-folders.js';
 
 test('dossier d’une personne : NOM_Prénom, l’année de naissance pour deux homonymes', () => {
   assert.equal(nameFolder({ surname: 'Dupont', given: 'Jean Pierre' }), 'DUPONT_Jean-Pierre');
@@ -50,11 +50,6 @@ test('acte de mariage : l’union l’emporte sur une fiche qui le cite, un seul
   const f = photoFolders({ people, unions, sources: new Map([['m', {}], ['n', {}]]) });
   assert.equal(f.source('m'), 'BLANC_Jules_X_NOIR_Lise');
   assert.equal(f.source('n'), 'BLANC_Jules', 'conjoint absent de l’arbre : chez l’autre seul');
-});
-
-test('dossier d’un chemin de photo', () => {
-  assert.equal(folderOfRef('photos/DUPONT_Jean/x.jpg'), 'DUPONT_Jean');
-  assert.equal(folderOfRef('photos/x.jpg'), '');
 });
 
 test('nom du fichier : celui de la personne du dossier, renommé avec elle', () => {
