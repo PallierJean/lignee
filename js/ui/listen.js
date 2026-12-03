@@ -7,7 +7,7 @@ import { esc } from '../utils/dom.js';
 import { t, getLang } from '../i18n.js';
 import { P, fullName } from '../model/people.js';
 import { personStory } from '../model/narrative.js';
-import { canListen, listening, listen, stopListening, onListenChange } from '../services/read-aloud.js';
+import { canListen, listening, listen, stopListening, onListenChange, linuxChrome } from '../services/read-aloud.js';
 import { toast } from './toast.js';
 
 const SPEAKER = '<svg class="ls-ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>'
@@ -32,25 +32,28 @@ export function listenButton(key, text, label = 'listen.source') {
     + `${SPEAKER}<span class="ls-txt">${t(on ? 'listen.stop' : label)}</span></button>`;
 }
 
+/** No voice: why, and what to do. */
+const noVoice = () => toast(t(linuxChrome() ? 'listen.noVoiceLinux' : 'listen.noVoice'));
+
 /** Reads what the button names, or stops if it is already being read. */
-export function toggleListen(el) {
+export async function toggleListen(el) {
   const key = el.dataset.key;
   if (listening() === key) {
     stopListening();
     return;
   }
   const text = key.startsWith('rec:') ? recordText(key.slice(4)) : el.dataset.text;
-  if (!listen(key, text, getLang())) toast(t('listen.noVoice'));
+  if (!(await listen(key, text, getLang()))) noVoice();
 }
 
 /** L: the record of the person at the centre, read aloud or stopped. */
-export function toggleRecordListen() {
+export async function toggleRecordListen() {
   if (listening()) {
     stopListening();
     return;
   }
   if (!P(S.focus)) return;
-  if (!listen('rec:' + S.focus, recordText(S.focus), getLang())) toast(t('listen.noVoice'));
+  if (!(await listen('rec:' + S.focus, recordText(S.focus), getLang()))) noVoice();
 }
 
 /** Every "Listen" button shows whether its text is being read. */

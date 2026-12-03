@@ -55,13 +55,41 @@ export function pieces(text, max = MAX) {
 }
 
 /**
- * Reads `text` aloud, `key` naming what is read. Returns false when this device has no voice
- * for `lang` installed: nothing is said.
+ * The browser's voices. Some list them only a moment after the first call (Chrome, Android):
+ * an empty list waits for them, a second and a half at most.
  */
-export function listen(key, text, lang = 'fr') {
+export function voicesReady(wait = 1500) {
+  const synth = globalThis.speechSynthesis;
+  const now = synth.getVoices();
+  if (now.length) return Promise.resolve(now);
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      if (synth.removeEventListener) synth.removeEventListener('voiceschanged', done);
+      resolve(synth.getVoices());
+    };
+    const timer = setTimeout(done, wait);
+    if (synth.addEventListener) synth.addEventListener('voiceschanged', done);
+  });
+}
+
+/**
+ * Chrome on Linux sees the voices installed (speech-dispatcher) only when started with
+ * --enable-speech-dispatcher: otherwise only its online voices, never used here.
+ */
+export const linuxChrome = () => {
+  const ua = String((globalThis.navigator && globalThis.navigator.userAgent) || '');
+  return /Linux/.test(ua) && !/Android/.test(ua) && /Chrome\//.test(ua) && !/Firefox\//.test(ua);
+};
+
+/**
+ * Reads `text` aloud, `key` naming what is read. Resolves to false when this device has no
+ * voice for `lang` installed: nothing is said.
+ */
+export async function listen(key, text, lang = 'fr') {
   const synth = globalThis.speechSynthesis;
   if (!canListen()) return false;
-  const voice = localVoice(synth.getVoices(), lang);
+  const voice = localVoice(await voicesReady(), lang);
   if (!voice) return false;
   const parts = pieces(speakable(text));
   if (!parts.length) return true;

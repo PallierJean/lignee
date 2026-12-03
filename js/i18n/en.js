@@ -1180,4 +1180,5 @@ export const EN = {
   'listen.stop': 'Stop reading',
   'listen.noVoice': 'No voice is installed on this device to read aloud. Add one in the system settings (text-to-speech).',
   'legend.title': 'Legend',
+  'listen.noVoiceLinux': 'Chrome on Linux does not see the voices installed on the computer: start it with the --enable-speech-dispatcher option, or open Lignée in Firefox.',
 };

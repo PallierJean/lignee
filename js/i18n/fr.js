@@ -1215,4 +1215,5 @@ export const FR = {
   'listen.stop': 'Arrêter la lecture',
   'listen.noVoice': 'Aucune voix n’est installée sur cet appareil pour lire à voix haute. Ajoutez-en une dans les réglages du système (synthèse vocale).',
   'legend.title': 'Légende',
+  'listen.noVoiceLinux': 'Chrome sous Linux ne voit pas les voix installées sur l’ordinateur : lancez-le avec l’option --enable-speech-dispatcher, ou ouvrez Lignée dans Firefox.',
 };
