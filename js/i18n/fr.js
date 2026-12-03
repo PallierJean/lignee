@@ -562,7 +562,6 @@ export const FR = {
   'fcrop.all': 'Toute l’image',
   'med.crop': 'Recadrer',
   'med.add': 'Ajouter des photos',
-  'med.addTo': (name) => `Ajouter des photos à la galerie de ${name}`,
   'med.addTree': 'Ajouter des photos à la galerie de l’arbre',
   'med.added': (n) => `${n} image${s(n)} ajoutée${s(n)} : cliquez sur les visages pour identifier les personnes`,
   'med.whoSearch': 'Rechercher la personne (nom, lieu, année)…',

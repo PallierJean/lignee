@@ -457,16 +457,15 @@ describe('formulaire', () => {
     assert.equal(p.sources, undefined, 'format 2 : des citations sur la fiche');
     assert.equal(S.sources.get(p.citations[0].source).title, 'Acte', 'le document dans les sources partagées');
     assert.equal(S.media.get('m1').title, 'Noce', 'dans la galerie de l’arbre');
-    assert.deepEqual(S.media.get('m1').tags, [{ id: camille }], 'la personne y est identifiée');
+    assert.deepEqual(S.media.get('m1').tags, [], 'personne n’y est identifié d’office, pas même la fiche');
     assert.equal(p.media, undefined, 'rien dans la fiche');
     A.startEdit(camille);
-    assert.equal(S.edit.media.length, 1);
+    assert.equal(S.edit.media.length, 0, 'pas dans sa galerie tant qu’elle n’y est pas identifiée');
     A.removeDraftEvent(0);
-    A.removeDraftMedia(0);
     fill({});
     await A.submitEdit();
     assert.equal(sourcesOf(S.people.get(camille))[0].fact, '', 'source gardée pour la fiche entière');
-    assert.deepEqual(S.media.get('m1').tags, [], 'retirée de sa galerie, l’image reste dans celle de l’arbre');
+    assert.equal(S.media.get('m1').title, 'Noce', 'l’image reste dans la galerie de l’arbre');
   });
 
   test('unions du formulaire : ajout, modification, retrait', async () => {
