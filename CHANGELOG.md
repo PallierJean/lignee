@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.15.0](https://github.com/PallierJean/lignee/compare/v4.14.0...v4.15.0) (2026-12-04)
+
+### Features
+
+* Let the app use the whole width of the screen ([95e2794](https://github.com/PallierJean/lignee/commit/95e27946252d1f20dd16a6c90f72045bbe4710b6))
+
+---
+
+### Nouveautés
+
+* Lignée occupe toute la largeur de l'écran : l'arbre a plus de place sur un grand écran. ([95e2794](https://github.com/PallierJean/lignee/commit/95e27946252d1f20dd16a6c90f72045bbe4710b6))
+
 ## [4.14.0](https://github.com/PallierJean/lignee/compare/v4.13.0...v4.14.0) (2026-12-04)
 
 ### Features
