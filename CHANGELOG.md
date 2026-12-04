@@ -1,5 +1,53 @@
 # Changelog
 
+## [4.14.0](https://github.com/PallierJean/lignee/compare/v4.13.0...v4.14.0) (2026-12-04)
+
+### Features
+
+* Show the documents three to a line when there is room ([8a9964d](https://github.com/PallierJean/lignee/commit/8a9964d4d959bf2f66ffbba8b14272bc9cb85727))
+* Give the sources, gallery and map the whole width, in soft cards ([98d676d](https://github.com/PallierJean/lignee/commit/98d676df45008167503449dd380401dfc68d3263))
+* Read aloud with Piper's natural voice through Lignée's server ([df20bae](https://github.com/PallierJean/lignee/commit/df20bae5feea1408add2237a516410bcac5f8fc8))
+* Show a person's gallery at the end of their record ([15a7e6f](https://github.com/PallierJean/lignee/commit/15a7e6fba84531fa9c5d680267bd01befed85e6e))
+* Give the record a softer, less boxed look ([a6b226d](https://github.com/PallierJean/lignee/commit/a6b226d4b844d742584d93c9e1b54f9bd328fb9a))
+* Give a wide panel the whole width and fold the tree legend ([58dbafe](https://github.com/PallierJean/lignee/commit/58dbafe483ca31e6e377665b57aa923419844c23))
+* Read a record, a source or a translation aloud ([8598421](https://github.com/PallierJean/lignee/commit/85984217b5dbe4b5b703e046a1c8bd224b334814))
+* Redesign the navigation around spaces, for a laptop and a phone ([598c63f](https://github.com/PallierJean/lignee/commit/598c63f2226e9371c4396577a17e36b37d35e919))
+
+### Bug Fixes
+
+* Stop identifying a person on every photo added from their record ([a8b330b](https://github.com/PallierJean/lignee/commit/a8b330b5b25d041a8f930dec2ec96e8b6b131e48))
+* Keep the navigation's labels inside its column ([ae217d4](https://github.com/PallierJean/lignee/commit/ae217d45952dfbfb6cefbb12e26e632e5937dc3f))
+* Wait for the browser's voices and explain Chrome on Linux ([c8b0906](https://github.com/PallierJean/lignee/commit/c8b0906af5a3829e8b6be956a87aec91e5c83c25))
+* Wrap long lines of a document read instead of cutting them off ([d9c84e4](https://github.com/PallierJean/lignee/commit/d9c84e4c5da8e92064c5054c454408f40b719106))
+
+### Code Refactoring
+
+* Remove code only the tests used, and steady a flaky test ([98a002d](https://github.com/PallierJean/lignee/commit/98a002de3dce9e8131fdd8183676070b516a1f67))
+
+---
+
+### Nouveautés
+
+* Afficher les documents par trois au plus sur une ligne dans les sources et les archives. ([8a9964d](https://github.com/PallierJean/lignee/commit/8a9964d4d959bf2f66ffbba8b14272bc9cb85727))
+* Donner toute la largeur aux sources, à la galerie et à la carte, et présenter les sources en cartes arrondies. ([98d676d](https://github.com/PallierJean/lignee/commit/98d676df45008167503449dd380401dfc68d3263))
+* Lire à voix haute avec la voix naturelle de Piper, fabriquée sur l’ordinateur par le serveur Lignée. ([df20bae](https://github.com/PallierJean/lignee/commit/df20bae5feea1408add2237a516410bcac5f8fc8))
+* Afficher la galerie d’une personne en bas de sa fiche, après les sources et les notes. ([15a7e6f](https://github.com/PallierJean/lignee/commit/15a7e6fba84531fa9c5d680267bd01befed85e6e))
+* Donner à la fiche un style plus doux et moins carré : proches en lignes avec leur portrait rond, nom en entier, ajouts en simples liens. ([a6b226d](https://github.com/PallierJean/lignee/commit/a6b226d4b844d742584d93c9e1b54f9bd328fb9a))
+* Donner toute la largeur au registre, à l’analyse et à la fiche en grand, et replier la légende de l’arbre. ([58dbafe](https://github.com/PallierJean/lignee/commit/58dbafe483ca31e6e377665b57aa923419844c23))
+* Lire à voix haute une fiche, une source ou une traduction, pour une personne malvoyante. ([8598421](https://github.com/PallierJean/lignee/commit/85984217b5dbe4b5b703e046a1c8bd224b334814))
+* Repenser la navigation autour d’espaces (Arbre, Registre, Actes, Sources, Galerie, Carte, Analyse), pour un ordinateur portable et un téléphone. ([598c63f](https://github.com/PallierJean/lignee/commit/598c63f2226e9371c4396577a17e36b37d35e919))
+
+### Corrections
+
+* Ne plus identifier d'office la personne sur chaque photo ajoutée depuis sa fiche. ([a8b330b](https://github.com/PallierJean/lignee/commit/a8b330b5b25d041a8f930dec2ec96e8b6b131e48))
+* Garder les libellés du menu dans sa colonne, même quand un espace est sélectionné ou que le texte est agrandi. ([ae217d4](https://github.com/PallierJean/lignee/commit/ae217d45952dfbfb6cefbb12e26e632e5937dc3f))
+* Attendre les voix du navigateur avant de lire à voix haute, et expliquer comment les activer dans Chrome sous Linux. ([c8b0906](https://github.com/PallierJean/lignee/commit/c8b0906af5a3829e8b6be956a87aec91e5c83c25))
+* Afficher en entier les longues lignes d’un document lu, au lieu de les couper à droite. ([d9c84e4](https://github.com/PallierJean/lignee/commit/d9c84e4c5da8e92064c5054c454408f40b719106))
+
+### Refontes
+
+* Retirer le code que seuls les tests utilisaient et stabiliser un test qui échouait parfois. ([98a002d](https://github.com/PallierJean/lignee/commit/98a002de3dce9e8131fdd8183676070b516a1f67))
+
 ## [4.13.0](https://github.com/PallierJean/lignee/compare/v4.12.0...v4.13.0) (2026-12-02)
 
 ### Features
