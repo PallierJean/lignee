@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.13.0](https://github.com/PallierJean/lignee/compare/v4.12.0...v4.13.0) (2026-12-02)
+
+### Features
+
+* Add a "sibling" role for a person named in someone else's record ([accd2ab](https://github.com/PallierJean/lignee/commit/accd2ab6bc3c341995204eeb4233f25c58db3ca5))
+
+---
+
+### Nouveautés
+
+* Ajouter le rôle « Frère ou sœur » pour une personne citée dans l’acte d’un autre. ([accd2ab](https://github.com/PallierJean/lignee/commit/accd2ab6bc3c341995204eeb4233f25c58db3ca5))
+
 ## [4.12.0](https://github.com/PallierJean/lignee/compare/v4.11.0...v4.12.0) (2026-11-24)
 
 ### Features
