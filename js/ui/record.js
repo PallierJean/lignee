@@ -7,8 +7,9 @@ import {
   P, given, surname, maiden, fullName, photoOf, photoSrc, avatarOf, lifeYears, ageInfo,
   partnersOf, childrenOf, siblingsOf, isMinor, UNION_AGE, situationText, eventsOf, sourcesOf, eventLabel, factLabel, SOURCE_KINDS, mediaOf, mediaLabel, unionTypeLabel, unionCauseText, unionEndText,
 } from '../model/people.js';
-import { sourcesOfPerson, inLifeOrder } from '../model/sources.js';
+import { sourcesOfPerson, inLifeOrder, modernText } from '../model/sources.js';
 import { readLink } from './reading.js';
+import { listenButton } from './listen.js';
 import { occupationLabel } from '../model/occupations.js';
 import { parsePlace } from '../model/places.js';
 import { loadCommunes, placeDepartment } from '../model/communes.js';
@@ -47,9 +48,16 @@ export function addMediaTile(who = '') {
     + `<span class="plus" aria-hidden="true">+</span><small>${t('med.add')}</small></label>`;
 }
 
+/** A source as read aloud: what it is, where, then its modern French text if any, its note otherwise. */
+function sourceSpeech(s, kind, fact, where) {
+  const modern = modernText(s) || modernText(S.sources.get(s.source));
+  const head = [s.title || kind, fact, where].filter(Boolean).join('. ') + '.';
+  return [head, modern || s.note || ''].filter(Boolean).join(' ');
+}
+
 /** A person's sources: certificate, supported fact, reference, note and document. */
 export function sourcesHTML(id) {
-  const items = inLifeOrder(sourcesOfPerson(id)).map((s) => {
+  const items = inLifeOrder(sourcesOfPerson(id)).map((s, i) => {
     const img = photoSrc(s.photo);
     const back = photoSrc(s.back); // second side: a marriage contract, a two-sided certificate
     const kind = t('src.' + (SOURCE_KINDS.includes(s.kind) ? s.kind : 'other'));
@@ -60,7 +68,8 @@ export function sourcesHTML(id) {
       + (img ? `<img class="src-doc zoomable" src="${esc(img)}" alt="${esc(s.title || kind)}${back ? ' (' + t('med.front') + ')' : ''}" data-act="photo-zoom"${back ? ` data-pair="${esc(s.id)}" data-side="0"` : ''}>` : '')
       + (img && back ? `<img class="src-doc zoomable" src="${esc(back)}" alt="${esc(s.title || kind)} (${t('med.back')})" data-act="photo-zoom" data-pair="${esc(s.id)}" data-side="1">` : '')
       + `<div><b>${esc(s.title || kind)}</b>${fact ? ` <span class="src-fact">${esc(fact)}</span>` : ''}`
-      + (where ? `<small>${esc(where)}</small>` : '') + (s.note ? `<p>${esc(s.note)}</p>` : '') + readLink(s.source, S.sources.get(s.source)) + '</div></li>';
+      + (where ? `<small>${esc(where)}</small>` : '') + (s.note ? `<p>${esc(s.note)}</p>` : '')
+      + `<div class="src-acts">${readLink(s.source, S.sources.get(s.source))}${listenButton('src:' + id + ':' + i, sourceSpeech(s, kind, fact, where))}</div></div></li>`;
   });
   return items.length ? `<ul class="srcs">${items.join('')}</ul>` : '';
 }
@@ -70,9 +79,12 @@ function chip(id, extra, label) {
   const q = P(id);
   if (!q) return '';
   const sub = [label, extra].filter(Boolean).join(' · ');
+  // A row: their portrait in a circle, the whole name, what links them; the years on the right
+  const face = photoOf(q) || avatarOf(q.sex);
   return `<button class="chip" type="button" data-act="focus" data-id="${esc(id)}">`
-    + `<span class="cn">${esc(fullName(q))}</span><span class="cy">${esc(lifeYears(q))}</span>`
-    + `${sub ? `<span class="cx">${esc(sub)}</span>` : ''}</button>`;
+    + `<img class="cav" src="${esc(face)}" alt="" loading="lazy">`
+    + `<span class="cbody"><span class="cn">${esc(fullName(q))}</span>${sub ? `<span class="cx">${esc(sub)}</span>` : ''}</span>`
+    + `<span class="cy">${esc(lifeYears(q))}</span></button>`;
 }
 
 /** "+ Add…" button, only if the user can edit the tree. */
@@ -157,6 +169,14 @@ export function recordHTML(id) {
 
   const photo = photoOf(p);
   const avatar = photo ? '' : avatarOf(p.sex);
+  // Summary at the top of the record, kept in view: a tap goes to that part
+  const parts = [['facts', t('rj.facts')], ['family', t('rj.family')],
+    ...(sourcesOfPerson(id).length ? [['sources', t('sources')]] : []),
+    ...(p.notes ? [['notes', t('notes')]] : []),
+    // The gallery last: the photos below what the records say
+    ...(mediaOf(id).length || S.canWrite ? [['media', t('media')]] : [])];
+  const jump = `<nav class="rec-jump" aria-label="${t('rj.label')}">`
+    + parts.map(([to, label]) => `<button type="button" data-act="rec-jump" data-to="${to}">${esc(label)}</button>`).join('') + '</nav>';
 
   let html = `<article class="record">
     <div class="record-head">
@@ -169,7 +189,8 @@ export function recordHTML(id) {
         ${p.occupation ? `<p class="occ">${esc(occupationLabel(p))}</p>` : ''}
       </div>
     </div>
-    <dl class="facts">
+    ${jump}
+    <dl class="facts" data-rj="facts">
       <div><dt>° ${t('birth')}</dt><dd>${fact(p.birthDate, p.birthPlace)}</dd></div>
       <div><dt>† ${t('death')}</dt><dd>${death}</dd></div>
       ${eventsOf(p).map((e) => `<div><dt>${esc(eventLabel(e))}</dt><dd>${fact(e.date, e.place)}${e.note ? `<small class="ev-note">${esc(e.note)}</small>` : ''}</dd></div>`).join('')}
@@ -177,7 +198,7 @@ export function recordHTML(id) {
       ${situationText(p, id) ? `<div><dt>${t('situation')}</dt><dd>${esc(situationText(p, id))}</dd></div>` : ''}
     </dl>
 
-    <section class="rel">
+    <section class="rel" data-rj="family">
       <h3>${t('parents')}</h3>
       <div class="chips">${parentLine('father', p.fatherId, t('father'))}${parentLine('mother', p.motherId, t('mother'))}${stepChips}</div>
     </section>
@@ -210,12 +231,12 @@ export function recordHTML(id) {
       </div>
     </section>` : ''}
 
-    ${mediaOf(id).length || S.canWrite ? `<section class="rel"><h3>${t('media')} <span class="n">${mediaOf(id).length || ''}</span></h3>${mediaGrid(mediaOf(id), 'person:' + id, addMediaTile(id))}`
+    ${sourcesOfPerson(id).length ? `<section class="rel" data-rj="sources"><h3>${t('sources')} <span class="n">${sourcesOfPerson(id).length}</span></h3>${sourcesHTML(id)}</section>` : ''}
+
+    ${p.notes ? `<section class="rel" data-rj="notes"><h3>${t('notes')}</h3><p class="notes">${esc(p.notes)}</p></section>` : ''}
+
+    ${mediaOf(id).length || S.canWrite ? `<section class="rel" data-rj="media"><h3>${t('media')} <span class="n">${mediaOf(id).length || ''}</span></h3>${mediaGrid(mediaOf(id), 'person:' + id, addMediaTile(id))}`
       + `${S.canWrite ? `<p class="hint">${t('med.galleryHint')}</p>` : ''}</section>` : ''}
-
-    ${sourcesOfPerson(id).length ? `<section class="rel"><h3>${t('sources')} <span class="n">${sourcesOfPerson(id).length}</span></h3>${sourcesHTML(id)}</section>` : ''}
-
-    ${p.notes ? `<section class="rel"><h3>${t('notes')}</h3><p class="notes">${esc(p.notes)}</p></section>` : ''}
 
     <div class="record-tools"><button class="link" type="button" data-act="family-book" data-id="${esc(id)}">${t('fb.open')}</button>`
     + `<button class="link" type="button" data-act="kin-open" data-id="${esc(id)}">${t('kin.ask')}</button></div>`;

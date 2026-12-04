@@ -2,12 +2,13 @@
 import { renderRepoBanner, savedRepo } from './repo-link.js';
 import { lastExport } from '../services/exported.js';
 import { EXPORT_STALE, BANNER_SNOOZE, narrow } from '../config.js';
-import { S, isLoading, treeName } from '../state.js';
-import { $ } from '../utils/dom.js';
+import { S, isLoading, treeName, space, widePanel } from '../state.js';
+import { $, esc } from '../utils/dom.js';
 import { yearOf } from '../utils/dates.js';
-import { P, surname, ancestorDepth, descendantDepth } from '../model/people.js';
+import { P, surname, fullName, lifeYears, ancestorDepth, descendantDepth } from '../model/people.js';
 import { t } from '../i18n.js';
 import { canUndo, canRedo } from '../services/history.js';
+import { canListen, listening } from '../services/read-aloud.js';
 
 const UP_MIN = 2; // at least: the "add a parent" slots go up to there
 const DOWN_MIN = 1; // at least: the "add a child" slot is in the first generation
@@ -44,18 +45,73 @@ export function renderControls() {
   $('#btnLine').disabled = S.fan;
   $('#btnLine').title = t(S.fan ? 'ctl.lineFanTitle' : 'ctl.lineTitle');
   $('#btnPhotos').setAttribute('aria-pressed', String(S.photos));
-  $('#btnGallery').setAttribute('aria-pressed', String(S.stage === 'gallery'));
-  $('#btnSources').setAttribute('aria-pressed', String(S.stage === 'sources'));
-  $('#btnMap').setAttribute('aria-pressed', String(S.stage === 'map'));
   $('#btnLiving').setAttribute('aria-pressed', String(S.filter === 'living'));
   $('#btnCertificate').setAttribute('aria-pressed', String(S.filter === 'certificate'));
+  // Filters menu: how many are on
+  const on = (S.line && !S.fan ? 1 : 0) + (S.photos ? 1 : 0) + (S.filter ? 1 : 0);
+  $('#filtersCount').textContent = on ? String(on) : '';
   $('#btnPanel').setAttribute('aria-pressed', String(narrow() ? S.sheet : S.panel));
-  $('#main').className = 'main' + (S.panel ? '' : ' side-off') + (S.sheet ? ' sheet' : '');
+  renderSpaces();
+  renderPeek();
   $('#zoomVal').textContent = t('percent', Math.round(S.zoom * 100));
   $('#undoCtl').hidden = !S.canWrite;
   $('#btnUndo').disabled = !canUndo();
   $('#btnRedo').disabled = !canRedo();
   fitToolbar();
+}
+
+/** The spaces, in the order of their keys 1 to 7: [space, button, label key]. */
+export const SPACES = [['tree', 'navTree', 'nav.tree'], ['register', 'navRegister', 'tab.register'], ['acts', 'navActs', 'an.acts'],
+  ['sources', 'btnSources', 'ctl.sources'], ['gallery', 'btnGallery', 'ctl.gallery'], ['map', 'btnMap', 'ctl.map'],
+  ['analysis', 'navAnalysis', 'tab.analysis']];
+
+/** Navigation: the current space; the layout of the tree and the side panel follows it. */
+function renderSpaces() {
+  const now = space();
+  SPACES.forEach(([name, id, label], i) => {
+    const el = $('#' + id);
+    if (now === name) el.setAttribute('aria-current', 'page');
+    else el.removeAttribute('aria-current');
+    el.title = t('nav.key', t(label), i + 1);
+  });
+  const wide = S.panel && widePanel();
+  $('#main').className = 'main' + (S.panel ? '' : ' side-off') + (S.sheet ? ' sheet' : '')
+    + (wide ? ' wide' : '') + (S.tab === 'record' ? '' : ' space-' + S.tab) + (S.stage ? ' over-tree' : '')
+    // Sources, gallery, map: the whole width, without the record beside them
+    + (S.stage && S.tab === 'record' ? ' full-stage' : '');
+  // Widths chosen with the grip; the defaults otherwise (css/layout.css)
+  const style = $('#main').style;
+  if (style.setProperty) {
+    for (const [name, px] of [['--side-w', S.sideW], ['--wide-w', S.wideW]]) {
+      if (px) style.setProperty(name, px + 'px');
+      else style.removeProperty(name);
+    }
+  }
+  // Listen to the record: the person at the centre, when this browser can speak
+  const listenBtn = $('#btnListen');
+  listenBtn.hidden = !canListen() || S.tab !== 'record' || !!S.edit || !P(S.focus);
+  listenBtn.dataset.key = 'rec:' + (S.focus || '');
+  const reading = listening() === listenBtn.dataset.key;
+  listenBtn.setAttribute('aria-pressed', String(reading));
+  listenBtn.title = t(reading ? 'listen.stop' : 'listen.recordKey');
+  listenBtn.setAttribute('aria-label', listenBtn.title);
+  $('#btnWide').setAttribute('aria-pressed', String(S.recordWide));
+  $('#btnWide').hidden = S.tab !== 'record';
+}
+
+/** Phone: the person at the centre, under the tree; a tap opens their record. */
+function renderPeek() {
+  const el = $('#peek');
+  const p = P(S.focus);
+  el.hidden = !p || isLoading() || !!S.stage || S.tab !== 'record';
+  if (el.hidden) return;
+  const years = lifeYears(p);
+  const html = `<i class="sx ${esc(p.sex || 'U')}"></i><span class="pk-name">${esc(fullName(p))}</span>`
+    + (years ? `<span class="pk-years">${esc(years)}</span>` : '') + `<span class="pk-open">${t('peek.open')} ›</span>`;
+  if (el.dataset.html !== html) {
+    el.innerHTML = html;
+    el.dataset.html = html;
+  }
 }
 
 let watched = false;
@@ -73,7 +129,10 @@ export function fitToolbar() {
     new ResizeObserver(() => fitToolbar()).observe(bar);
     document.fonts?.ready.then(() => fitToolbar());
   }
-  bar.classList.remove('short');
+  // First the labels "Ascendants" and "Descendants" become arrows, then the buttons icons
+  bar.classList.remove('short', 'short-lbl');
+  if (bar.scrollWidth <= bar.clientWidth) return;
+  bar.classList.add('short-lbl');
   bar.classList.toggle('short', bar.scrollWidth > bar.clientWidth);
 }
 

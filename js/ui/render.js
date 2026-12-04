@@ -46,10 +46,11 @@ export function renderRecord(force) {
 
 export function renderSide(force) {
   for (const [tab, id] of [['record', 'Record'], ['register', 'Register'], ['analysis', 'Analysis']]) {
-    $('#tab-' + tab).setAttribute('aria-selected', String(S.tab === tab));
     $('#pane' + id).hidden = S.tab !== tab;
   }
-  $('#regCount').textContent = S.people.size ? String(S.people.size) : '';
+  // The panel's title: the navigation says where we are, the title what the panel shows
+  $('#sideTitle').textContent = t('tab.' + S.tab);
+  $('#regCount').textContent = S.tab === 'register' && S.people.size ? String(S.people.size) : '';
   renderRegister();
   renderAnalysis();
   renderRecord(force);

@@ -43,6 +43,7 @@
  * POST   /api/voice/warm            : loads Whisper and the language model while the user speaks
  * POST   /api/voice/listen?lang=&hint= : a WAV recording → { text } (Whisper)
  * POST   /api/voice/understand      : { text } → { command } (Ollama, see js/model/voice.js)
+ * POST   /api/voice/speak           : { text } → a WAV recording of it read aloud (Piper)
  *
  * No dependencies. The server only listens on this computer (127.0.0.1) and refuses
  * requests coming from another site (Host and Origin headers).
@@ -56,7 +57,7 @@ import { fileURLToPath } from 'node:url';
 import { htrStatus, readImage } from './htr.js';
 import { facesStatus, findFaces, faceOverview } from './faces.js';
 import { faceRefs, galleryImages, withoutPortrait } from './js/model/faces.js';
-import { voiceStatus, transcribe, understand, warmUp } from './voice.js';
+import { voiceStatus, transcribe, understand, warmUp, speak } from './voice.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
@@ -81,7 +82,7 @@ const TYPES = {
 // What the page may load: its own files (fonts included), the geocoding service and the map tiles;
 // frame-ancestors: no other site can show it in a frame
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; "
-  + "img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://nominatim.openstreetmap.org https://api-lannuaire.service-public.fr https://api.github.com https://raw.githubusercontent.com; "
+  + "img-src 'self' data: blob: https://tile.openstreetmap.org; media-src 'self' blob:; connect-src 'self' https://nominatim.openstreetmap.org https://api-lannuaire.service-public.fr https://api.github.com https://raw.githubusercontent.com; "
   + "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 function send(res, status, body, type = 'text/plain; charset=utf-8', headers = {}) {
@@ -334,7 +335,7 @@ export function createServer({
   deaths = matchidClient(tokenFile),
   htr = { status: htrStatus, read: readImage },
   faces = { status: facesStatus, find: findFaces, overview: faceOverview },
-  voice = { status: voiceStatus, listen: transcribe, understand, warm: warmUp },
+  voice = { status: voiceStatus, listen: transcribe, understand, warm: warmUp, speak },
 } = {}) {
   const { treeFile, photoDir, readTree, treeIds } = paths(dataDir);
 
@@ -537,7 +538,8 @@ export function createServer({
    * Voice commands, on this computer (voice.js): GET /api/voice → what it can do;
    * POST /api/voice/warm → loads the models while the user speaks;
    * POST /api/voice/listen?lang=&hint= (a WAV recording) → { text };
-   * POST /api/voice/understand { text } → { command }.
+   * POST /api/voice/understand { text } → { command };
+   * POST /api/voice/speak { text } → the text read aloud, a WAV recording.
    */
   async function voiceApi(req, res, pathname, query) {
     const json = (o) => send(res, 200, JSON.stringify(o), TYPES['.json']);
@@ -566,6 +568,17 @@ export function createServer({
       }
       if (!o || typeof o.text !== 'string' || !o.text.trim()) return send(res, 400, 'Phrase attendue');
       return json(await voice.understand(o.text));
+    }
+    if (pathname === '/api/voice/speak') {
+      let o;
+      try {
+        o = JSON.parse(await readBody(req));
+      } catch (e) {
+        return send(res, 400, 'JSON invalide');
+      }
+      if (!o || typeof o.text !== 'string' || !o.text.trim()) return send(res, 400, 'Texte attendu');
+      if (typeof voice.speak !== 'function') return send(res, 503, 'Lecture à voix haute indisponible');
+      return send(res, 200, await voice.speak(o.text), 'audio/wav');
     }
     send(res, 404, 'Introuvable');
   }

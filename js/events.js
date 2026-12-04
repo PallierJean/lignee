@@ -2,7 +2,10 @@
  * Page event listeners.
  * Each clickable element carries a data-act attribute naming the action to run.
  */
-import { S } from './state.js';
+import { S, space } from './state.js';
+import { narrow } from './config.js';
+import { SPACES } from './ui/header.js';
+import { toggleListen, toggleRecordListen, stopListening, listening } from './ui/listen.js';
 import { $ } from './utils/dom.js';
 import { t } from './i18n.js';
 import { avatarOf, birthSurname, longName, DATED_SITUATIONS, situationOfUnion } from './model/people.js';
@@ -14,7 +17,7 @@ import {
 import { renderRegister } from './ui/register.js';
 import { renderStageGallery } from './ui/render.js';
 import {
-  startLocate, placeRowValue, startInsee, restartInsee, inseeSendCode, inseeSendAuth, inseeOtherEmail, copyActs, exportActsCsv, findActsHall, findAllActsHalls, setActsCc, setActsKind, setActsStatus, setActsType, askedPatches, remindPatches, setLibraryFilter,
+  startLocate, placeRowValue, startInsee, restartInsee, inseeSendCode, inseeSendAuth, inseeOtherEmail, copyActs, exportActsCsv, findActsHall, findAllActsHalls, setActsCc, setActsKind, setActsStatus, setActsType, askedPatches, remindPatches, setLibraryFilter, VIEWS,
 } from './ui/analysis.js';
 import { departmentHint, departmentFromCity } from './ui/form.js';
 import {
@@ -29,7 +32,7 @@ import { closeCrop, cropZoomInput, cropWheel, cropDrag, cropOpen } from './ui/cr
 import { pinch } from './ui/pinch.js';
 import { openArchives } from './ui/record.js';
 import { defineDialogs, dialogOpen, closeTopDialog, closeOnBackdrop } from './ui/dialogs.js';
-import { onFindInput, onFindKey, closeFind, pickFind, showAllFind } from './ui/search.js';
+import { onFindInput, onFindKey, closeFind, pickFind, showAllFind, setCommands, pickCommand } from './ui/search.js';
 import { toggleVoice, startVoice, closeVoice, pickVoice, newVoice, saveVoice, cancelVoice, toggleVoiceReply, answerConsent, understand, voiceOpen } from './ui/voice.js';
 import { isPersonPick, onPickInput, onPickKey, closePick } from './ui/person-pick.js';
 import { confirmRepoSave, saveRepo, forgetRepo, chooseRepoSave, closeRepoDiff } from './ui/repo-link.js';
@@ -201,6 +204,14 @@ const CLICK_ACTIONS = {
   // Tree and navigation
   focus: (el) => A.setFocus(el.dataset.id, !!el.closest('#reglist')),
   tab: (el) => A.setTab(el.dataset.tab),
+  space: (el) => A.goSpace(el.dataset.space),
+  listen: (el) => toggleListen(el),
+  'side-wide': () => A.toggleRecordWide(),
+  peek: () => A.setTab('record'),
+  'rec-jump': (el) => {
+    const part = el.closest('.record').querySelector(`[data-rj="${el.dataset.to}"]`);
+    if (part) part.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  },
   up: (el) => A.setGenerations('up', +el.dataset.n),
   down: (el) => A.setGenerations('down', +el.dataset.n),
   zoom: (el) => A.zoomBy(+el.dataset.d),
@@ -303,6 +314,7 @@ const CLICK_ACTIONS = {
   },
 
   // Quick search
+  'find-cmd': (el) => pickCommand(el.dataset.cmd),
   'find-pick': (el) => pickFind(el.dataset.id, (id) => A.setFocus(id, true)),
   'find-all': () => showAllFind(() => A.setTab('register')),
 
@@ -421,15 +433,15 @@ const CLICK_ACTIONS = {
 };
 
 /** Dialogs from the topmost to the lowest (ui/dialogs.js): Escape closes the first open one. */
-function appearanceMenu() {
-  const look = document.getElementById('appearance');
+function popMenu(id) {
+  const menu = document.getElementById(id);
   return {
-    id: 'appearance',
+    id,
     menu: true,
-    isOpen: () => look.open,
+    isOpen: () => menu.open,
     close: () => {
-      look.open = false;
-      look.querySelector('summary').focus();
+      menu.open = false;
+      menu.querySelector('summary').focus();
     },
   };
 }
@@ -438,7 +450,8 @@ const DIALOGS = () => [
   { id: 'leaveDlg', close: () => A.leaveEdit(false) },
   { id: 'cropDlg', close: () => closeCrop(false), isOpen: cropOpen },
   { id: 'freeCropDlg', close: () => closeCropFree(false), isOpen: cropFreeOpen },
-  appearanceMenu(),
+  popMenu('appearance'),
+  popMenu('filtersPop'),
   { id: 'photoZoom', close: closePhotoZoom },
   { id: 'mediaDlg', close: closeMedia, backdrop: true },
   { id: 'facesDlg', close: closeFaces, backdrop: true, isOpen: facesOpen },
@@ -451,7 +464,108 @@ const DIALOGS = () => [
   { id: 'treesDlg', close: () => (S.treeEdit ? cancelTreeEdit() : closeTrees()), backdrop: closeTrees },
 ];
 
+/**
+ * Commands of the search field: the spaces (keys 1 to 7), each view of the analysis, and the
+ * actions otherwise in menus. Labels in the current language.
+ */
+function commandList() {
+  const mod = /Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘' : 'Ctrl+';
+  const list = SPACES.map(([name, , label], i) => ({ id: 'space-' + name, label: t(label), key: String(i + 1), run: () => A.goSpace(name) }));
+  for (const [view, label] of VIEWS) {
+    if (view === 'acts') continue;
+    list.push({ id: 'an-' + view, label: t('cmd.analysis', t(label)), key: '', run: () => {
+      A.setSpace('analysis');
+      A.setAnalysisView(view);
+    } });
+  }
+  list.push(
+    { id: 'fan', label: t('ctl.fan'), key: '', run: () => A.toggleFan() },
+    { id: 'full', label: t('ctl.full'), key: '', run: () => A.toggleFull() },
+    { id: 'print', label: t('ctl.print'), key: '', run: () => openPrint() },
+    { id: 'panel', label: t('ctl.panelTitle').replace(/\s*\(.*\)$/, ''), key: mod + 'B', run: () => A.togglePanel() },
+    { id: 'wide', label: t('side.wide'), key: '', run: () => A.toggleRecordWide() },
+    { id: 'listen', label: t('listen.record'), key: 'L', run: () => toggleRecordListen() },
+    { id: 'export', label: t('btn.export'), key: '', run: () => openTransfer('export') },
+    { id: 'theme', label: t('menu.title'), key: '', run: () => openMenu('appearance') },
+    { id: 'lang', label: t('menu.lang'), key: '', run: () => A.toggleLang() },
+    { id: 'trees', label: t('treeSwitch.title'), key: '', run: () => openTrees() },
+  );
+  if (S.canWrite) {
+    list.push(
+      { id: 'new', label: t('btn.new'), key: '', run: () => A.startNew() },
+      { id: 'import', label: t('btn.import'), key: '', run: () => openTransfer('import') },
+      { id: 'undo', label: t('ctl.undo'), key: mod + 'Z', run: () => A.undo() },
+    );
+  }
+  return list;
+}
+
+/** Menus that open over the page (settings, tree filters): open one, close the others. */
+const MENUS = ['appearance', 'filtersPop'];
+
+function openMenu(id) {
+  const menu = document.getElementById(id);
+  menu.open = true;
+  const first = menu.querySelector('.appearance-menu select, .pop-menu button');
+  if (first) first.focus();
+}
+
+/**
+ * The filters menu is in the tree's toolbar, which scrolls sideways and would cut it off: it is
+ * placed over the page, under its button, inside the window.
+ */
+function placeMenu(details) {
+  const menu = details.querySelector('.pop-menu');
+  if (!menu || !details.open) return;
+  const r = details.querySelector('summary').getBoundingClientRect();
+  const w = menu.offsetWidth || 260;
+  menu.style.top = Math.round(r.bottom + 6) + 'px';
+  menu.style.left = Math.round(Math.max(8, Math.min(r.left, window.innerWidth - w - 8))) + 'px';
+}
+
+/** Side panel's grip: dragged with the mouse or a finger, or moved with the arrow keys. */
+function bindGrip() {
+  const grip = document.getElementById('sideGrip');
+  if (!grip || !grip.addEventListener) return;
+  let drag = null;
+  const widthAt = (x) => {
+    const main = document.getElementById('main').getBoundingClientRect();
+    return main.right - x;
+  };
+  grip.addEventListener('pointerdown', (ev) => {
+    drag = ev.pointerId;
+    grip.setPointerCapture(ev.pointerId);
+    document.body.classList.add('resizing');
+    ev.preventDefault();
+  });
+  grip.addEventListener('pointermove', (ev) => {
+    if (drag === ev.pointerId) A.setPanelWidth(widthAt(ev.clientX), false);
+  });
+  const end = (ev) => {
+    if (drag !== ev.pointerId) return;
+    drag = null;
+    document.body.classList.remove('resizing');
+    A.setPanelWidth(widthAt(ev.clientX), true);
+  };
+  grip.addEventListener('pointerup', end);
+  grip.addEventListener('pointercancel', end);
+  // Double-click: back to the default width
+  grip.addEventListener('dblclick', () => A.setPanelWidth(null, true));
+  grip.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+    ev.preventDefault();
+    const now = document.querySelector('.side').getBoundingClientRect().width;
+    A.setPanelWidth(now + (ev.key === 'ArrowLeft' ? 32 : -32), true);
+  });
+}
+
 export function bindEvents() {
+  setCommands(commandList);
+  bindGrip();
+  // Menus over the page: placed when they open
+  document.addEventListener('toggle', (ev) => {
+    if (ev.target.classList && ev.target.classList.contains('pop')) placeMenu(ev.target);
+  }, true);
   // The full-size map follows the window's size
   let resized = 0;
   window.addEventListener('resize', () => {
@@ -492,8 +606,11 @@ export function bindEvents() {
   // Tree: pinch with two fingers to zoom
   for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) document.addEventListener(type, pinch);
   // Phone: the Back button closes the side panel opened over the tree
+  // and, from a space (register, map…), comes back to the tree
   window.addEventListener('popstate', () => {
-    if (!(history.state && history.state.sheet)) A.closeSheet(true);
+    const state = history.state || {};
+    if (!state.sheet) A.closeSheet(true);
+    if (!state.sheet && !state.space && narrow() && space() !== 'tree') A.setSpace('tree', true);
   });
   document.addEventListener('dblclick', (ev) => {
     const id = fanRecenter(ev.target);
@@ -521,8 +638,12 @@ export function bindEvents() {
 
   document.addEventListener('click', (ev) => {
     // Display menu: a click elsewhere closes it
+    for (const id of MENUS) {
+      const menu = document.getElementById(id);
+      if (menu.open && !menu.contains(ev.target)) menu.open = false;
+    }
     const look = document.getElementById('appearance');
-    if (look.open && !look.contains(ev.target)) look.open = false;
+    if (look.open && look.contains(ev.target) && ev.target.closest && ev.target.closest('.menu-acts [data-act]')) look.open = false;
     // Enlarged photo: Front / Back switch sides, any other click closes it
     if (!document.getElementById('photoZoom').hidden) {
       const face = ev.target.closest && ev.target.closest('[data-face]');
@@ -695,6 +816,27 @@ export function bindEvents() {
       find.select();
       return;
     }
+    // ?: the commands, in the search field
+    if (ev.key === '?' && !typing(ev.target) && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !blocked) {
+      ev.preventDefault();
+      const find = document.getElementById('find');
+      find.value = '>';
+      find.focus();
+      onFindInput();
+      return;
+    }
+    // 1 to 7: the spaces of the navigation
+    if (/^[1-7]$/.test(ev.key) && !typing(ev.target) && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !blocked && !S.edit) {
+      ev.preventDefault();
+      A.goSpace(SPACES[+ev.key - 1][0]);
+      return;
+    }
+    // L: the record read aloud, or the reading stopped
+    if (key === 'l' && !typing(ev.target) && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !blocked) {
+      ev.preventDefault();
+      toggleRecordListen();
+      return;
+    }
     // M: speak a command (when this device can listen)
     if (key === 'm' && !typing(ev.target) && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !blocked) {
       ev.preventDefault();
@@ -708,6 +850,11 @@ export function bindEvents() {
       return;
     }
     if (ev.key !== 'Escape') return;
+    // Escape first stops a reading aloud
+    if (listening()) {
+      stopListening();
+      return;
+    }
     if (voiceOpen()) {
       closeVoice();
       return;

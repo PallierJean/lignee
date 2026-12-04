@@ -25,7 +25,7 @@ function gpu() {
   return adapter;
 }
 
-let engines = null; // Promise<{ listen: 'server'|'browser'|'', understand: 'server'|'browser'|'' , server }>
+let engines = null; // Promise<{ listen: 'server'|'browser'|'', understand: 'server'|'browser'|'', speak: 'server'|'', server }>
 
 /** Asks once: { listen, understand } ('' when there is none: only fixed sentences). */
 export function voiceEngines() {
@@ -33,9 +33,9 @@ export function voiceEngines() {
     .then((r) => (r.ok && /json/.test(r.headers.get('content-type') || '') ? r.json() : null))
     .catch(() => null)
     .then(async (o) => {
-      if (o) return { server: true, listen: o.listen ? 'server' : '', understand: o.understand ? 'server' : '' };
+      if (o) return { server: true, listen: o.listen ? 'server' : '', understand: o.understand ? 'server' : '', speak: o.speak ? 'server' : '' };
       const media = typeof navigator !== 'undefined' && navigator.mediaDevices && typeof MediaRecorder !== 'undefined';
-      return { server: false, listen: media ? 'browser' : '', understand: (await gpu()) ? 'browser' : '' };
+      return { server: false, listen: media ? 'browser' : '', understand: (await gpu()) ? 'browser' : '', speak: '' };
     });
   return engines;
 }

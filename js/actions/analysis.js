@@ -18,12 +18,13 @@ import { renderControls } from '../ui/header.js';
 import { captureDraft } from '../ui/form.js';
 import { toast, reportError } from '../ui/toast.js';
 import { t } from '../i18n.js';
-import { showSide } from './view.js';
+import { setSpace } from './view.js';
 
 /* ---------- Analysis ---------- */
 
 export function setAnalysisView(view) {
   S.analysis = view;
+  renderControls(); // the certificates have their own place in the navigation
   renderSide();
 }
 
@@ -43,9 +44,7 @@ export function shiftMonth(step) {
 export function openKin(id) {
   S.kinA = id;
   S.analysis = 'kin';
-  S.tab = 'analysis';
-  renderSide();
-  showSide();
+  setSpace('analysis');
 }
 
 export function setKin(side, id) {
@@ -62,6 +61,8 @@ export function showKin() {
   S.kinShow = true;
   S.full = true;
   S.fan = false;
+  // The analysis takes the place of the tree: the path is shown in the tree
+  setSpace('tree');
   renderControls();
   renderTree();
   renderSide();
