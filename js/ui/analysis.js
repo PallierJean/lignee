@@ -635,21 +635,30 @@ export function setTasksFilter({ by, kind, status }) {
 /** The research of every record: grouped by person or by place, filtered by category and state. */
 function tasksView() {
   const { by, status } = tasksShown;
+  const total = treeTasks({ status: 'all' }).length;
+  // Nothing noted yet: what this view is for, and where to start
+  if (!total) {
+    return `<div class="empty-state"><svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="5" fill="none" stroke="currentColor" stroke-width="2"/>`
+      + '<path d="m15 17 3 3 5-6M15 29l3 3 5-6M27 18h6M27 30h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      + `<h3>${t('tasks.emptyTitle')}</h3><p>${t('tasks.emptyText')}</p>`
+      + `<button class="btn small" type="button" data-act="analysis-view" data-view="acts">${t('tasks.emptyActs')}</button></div>`;
+  }
   const every = treeTasks({ status });
   const counts = countByKind(every);
   const kind = counts[tasksShown.kind] ? tasksShown.kind : 'all';
   const items = treeTasks({ kind, status });
   const open = treeTasks({ status: 'open' }).length;
-  const seg = `<div class="seg tasks-by" role="group" aria-label="${t('tasks.by')}">`
-    + ['person', 'place'].map((k) => `<button type="button" data-act="tasks-by" data-by="${k}" aria-pressed="${by === k}">${t('tasks.by.' + k)}</button>`).join('') + '</div>';
+  const toggles = (act, keys, chosen, label, n) => `<div class="flt-row" role="group" aria-label="${esc(label)}"><span class="flt-l">${esc(label)}</span>`
+    + keys.map(([k, text]) => `<button type="button" class="btn small toggle" data-act="${act}" data-key="${k}" aria-pressed="${k === chosen}">${esc(text)}${n ? ` <span class="n">${n(k)}</span>` : ''}</button>`).join('') + '</div>';
+  const byStatus = (k) => treeTasks({ status: k }).length;
   const kinds = ['all', ...TASK_KINDS].filter((k) => k === 'all' || counts[k]);
-  const menus = `<div class="acts-menus">`
-    + (kinds.length > 2 ? `<label class="fld tasks-kind"><span>${t('task.kind')}</span><select id="tasks-kind">`
-      + kinds.map((k) => `<option value="${k}"${k === kind ? ' selected' : ''}>${esc(t(k === 'all' ? 'tasks.allKinds' : 'task.kind.' + k))} (${counts[k]})</option>`).join('') + '</select></label>' : '')
-    + `<label class="fld tasks-status"><span>${t('tasks.status')}</span><select id="tasks-status">`
-    + TASK_STATUSES.map((k) => `<option value="${k}"${k === status ? ' selected' : ''}>${t('tasks.status.' + k)}</option>`).join('') + '</select></label></div>';
-  const head = `<p class="hint an-hint">${t('tasks.hint', open)}</p>` + seg + menus;
-  if (!items.length) return head + `<p class="nofocus">${t(open || status !== 'open' ? 'tasks.noneShown' : 'tasks.none')}</p>`;
+  const filters = '<div class="filter-panel">'
+    + toggles('tasks-status', TASK_STATUSES.map((k) => [k, t('tasks.status.' + k)]), status, t('tasks.status'), byStatus)
+    + (kinds.length > 2 ? toggles('tasks-kind', kinds.map((k) => [k, t(k === 'all' ? 'tasks.allKinds' : 'task.kind.' + k)]), kind, t('task.kind'), (k) => counts[k]) : '')
+    + toggles('tasks-by', ['person', 'place'].map((k) => [k, t('tasks.by.' + k)]), by, t('tasks.byShort'))
+    + '</div>';
+  const head = `<div class="hint an-hint acts-summary">${t('tasks.summary', open, total - open)} ${infoTip('tasksInfo', `<span class="ip">${t('tasks.hint', 0)}</span>`)}</div>` + filters;
+  if (!items.length) return head + `<p class="nofocus">${t('tasks.noneShown')}</p>`;
   const label = (key) => (by === 'place' ? key || t('tasks.noPlace') : fullName(P(key)));
   return head + groupTasks(items, by, label).map(({ key, items: list }) => `<section class="rel tasks-group"><h3>${by === 'place' ? esc(label(key)) : personLink(key)} <span class="n">${list.length}</span></h3>`
     + '<ul class="tasks">' + list.map(({ person, task }) => {

@@ -286,7 +286,9 @@ const CLICK_ACTIONS = {
   'task-toggle': once((el) => A.toggleTask(el.dataset.id, el.dataset.task)),
   'task-edit': (el) => A.editTask(el.dataset.id, el.dataset.task),
   'task-delete': once((el) => A.deleteTask(el.dataset.id, el.dataset.task)),
-  'tasks-by': (el) => setTasksFilter({ by: el.dataset.by }),
+  'tasks-by': (el) => setTasksFilter({ by: el.dataset.key }),
+  'tasks-kind': (el) => setTasksFilter({ kind: el.dataset.key }),
+  'tasks-status': (el) => setTasksFilter({ status: el.dataset.key }),
   'insee-register': () => inseeSendCode(),
   'insee-auth': () => inseeSendAuth(),
   'insee-restart-login': () => inseeOtherEmail(),
@@ -722,8 +724,6 @@ export function bindEvents() {
     if (el.id === 'actsCc') setActsCc(el.value);
     if (el.id === 'src-cite' && el.value) A.citeDraftSource(el.value);
     if (el.id === 'lib-kind' || el.id === 'sg-lib-kind') setLibraryFilter(el.value);
-    if (el.id === 'tasks-kind') setTasksFilter({ kind: el.value });
-    if (el.id === 'tasks-status') setTasksFilter({ status: el.value });
     if (el.id === 'textSel') A.setTextSize(el.value);
     if (el.name === 'f-sex') updateNames(false);
     if (el.id === 'f-father' || el.id === 'f-mother') updateNames(true);
