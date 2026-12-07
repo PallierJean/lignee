@@ -15,7 +15,7 @@
  */
 import { soundKey } from './voice.js';
 import { norm } from '../utils/helpers.js';
-import { yearOf } from '../utils/dates.js';
+import { parseRepublican, toGregorian, republicanSpan } from '../utils/republican.js';
 
 /** What an act records. */
 export const ACT_KINDS = ['birth', 'baptism', 'marriage', 'death', 'burial', 'other'];
@@ -143,7 +143,16 @@ export function actFromText(text) {
  * ("5 nivôse an IX" → 1800: the 26th of December); null without one.
  */
 export function actYear(date) {
-  return yearOf(String(date || ''));
+  const s = String(date || '');
+  const m = /(?<!\d)(1\d{3}|20\d{2})(?!\d)/.exec(s);
+  if (m) return +m[1];
+  // Not through utils/dates.js: the server loads this file, and dates.js needs the page (i18n)
+  const rep = parseRepublican(s);
+  if (!rep || rep.invalid) return null;
+  if (rep.d) return toGregorian(rep.y, rep.m, rep.d).y;
+  const { lo, hi } = republicanSpan(rep);
+  const ms = (n) => Date.UTC(Math.floor(n / 10000), Math.floor(n / 100) % 100 - 1, n % 100);
+  return new Date((ms(lo) + ms(hi)) / 2).getUTCFullYear();
 }
 
 const UNITS = { un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11,
