@@ -857,6 +857,7 @@ export const FR = {
   'chk.error': 'Erreurs',
   'chk.warn': 'À vérifier',
   'chk.none': 'Aucune incohérence détectée.',
+  'chk.also': 'Concerne aussi',
   'chk.ignore': 'Ignorer',
   'chk.hidden': (n) => `${n} alerte${s(n)} ignorée${s(n)}.`,
   'chk.restore': 'Tout réafficher',

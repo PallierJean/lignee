@@ -2430,3 +2430,113 @@
 .map-side .reg-tools {
   position: relative;
 }
+
+/* ---------- Checks: one quiet row per point, its level as a mark on the left ---------- */
+.chk-part h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chk-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warn);
+}
+
+.chk-part.error .chk-dot {
+  background: var(--danger);
+}
+
+.chk-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.chk-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+}
+
+.chk-row + .chk-row {
+  border-top: 1px solid var(--line);
+}
+
+.chk-row:hover {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.chk-ico {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: .8125rem;
+  font-weight: 700;
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+}
+
+.chk-row.error .chk-ico {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+}
+
+.chk-msg p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.chk-msg .link {
+  font-weight: 600;
+}
+
+.chk-msg small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+.chk-acts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* "Ignore": quiet until the row is under the mouse */
+.chk-x {
+  color: var(--muted);
+  opacity: .55;
+}
+
+.chk-row:hover .chk-x,
+.chk-x:focus-visible {
+  opacity: 1;
+}
+
+.chk-restore {
+  margin-top: 10px;
+}
+
+/* Nothing to check: a calm confirmation */
+.empty-state.ok .ok-ico {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 15%, transparent);
+}

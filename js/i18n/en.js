@@ -831,6 +831,7 @@ export const EN = {
   'chk.error': 'Errors',
   'chk.warn': 'To check',
   'chk.none': 'No inconsistency found.',
+  'chk.also': 'Also about',
   'chk.ignore': 'Ignore',
   'chk.hidden': (n) => `${n} warning${n > 1 ? 's' : ''} ignored.`,
   'chk.restore': 'Show all again',
