@@ -11,7 +11,7 @@ import { sourcesOfPerson } from './sources.js';
 
 const clean = (x) => String(x || '').trim();
 
-/** "le 12 mars 1932", "en 1932", "vers 1850"; empty with no date. */
+/** "le 12 mars 1932", "en 1932", "vers 1850", "en l'an III (…)"; empty with no date. */
 export function whenText(date) {
   const p = dateParts(date);
   const text = longDate(date);
@@ -22,6 +22,8 @@ export function whenText(date) {
     return /^\p{L}+\s+\d{4}$/u.test(text) && yearOf(text) ? t('nar.in') + ' ' + text : text;
   }
   if (p.q) return text;
+  // A republican year alone: "en l'an III"
+  if (p.rep && !p.rep.m && /^an\s/i.test(text)) return t('nar.inYear') + text;
   return (p.d ? t('nar.on') : t('nar.in')) + ' ' + text;
 }
 

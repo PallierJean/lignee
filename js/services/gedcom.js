@@ -7,6 +7,7 @@ import { GM } from '../config.js';
 import { fromDocuments, sourcesOfPerson } from '../model/sources.js';
 import { rid } from '../utils/helpers.js';
 import { dateParts } from '../utils/dates.js';
+import { GEDCOM_MONTHS, republicanText } from '../utils/republican.js';
 import { P, byBirth, maiden, SITUATIONS, SOURCE_KINDS, UNION_TYPES, UNION_ENDS, unionType, unionTypeLabel, eventsOf, factLabel } from '../model/people.js';
 import { t } from '../i18n.js';
 
@@ -31,8 +32,12 @@ const TAG_EVENTS = { ...Object.fromEntries(Object.entries(EVENT_TAGS).map(([k, v
 
 /* ---------- Dates ---------- */
 
+// Calendar escape of the French republican calendar, before the date
+const FRENCH_R = '@#DFRENCH R@';
+
 /**
- * "12/03/1932" -> "12 MAR 1932", "vers 1850" -> "ABT 1850".
+ * "12/03/1932" -> "12 MAR 1932", "vers 1850" -> "ABT 1850", "12 vendémiaire an III" ->
+ * "@#DFRENCH R@ 12 VEND 3" (the republican calendar, its year in figures).
  * Free text or impossible date: GEDCOM date phrase, "(31/02/1900)", kept as is.
  */
 export function toGedDate(s) {
@@ -40,8 +45,18 @@ export function toGedDate(s) {
   if (!raw) return '';
   const p = dateParts(raw);
   if (!p) return '(' + raw.replace(/\(/g, '[').replace(/\)/g, ']') + ')';
-  return (p.q ? p.q.toUpperCase() + ' ' : '') // abt, bef, aft: same words as in GEDCOM
-    + (p.d ? p.d + ' ' : '') + (p.m ? GM[p.m - 1] + ' ' : '') + p.y;
+  const q = p.q ? p.q.toUpperCase() + ' ' : ''; // abt, bef, aft: same words as in GEDCOM
+  const r = p.rep;
+  if (r) return q + FRENCH_R + ' ' + (r.d ? r.d + ' ' : '') + (r.m ? GEDCOM_MONTHS[r.m - 1] + ' ' : '') + r.y;
+  return q + (p.d ? p.d + ' ' : '') + (p.m ? GM[p.m - 1] + ' ' : '') + p.y;
+}
+
+/** "12 VEND 3" (after @#DFRENCH R@) -> "12 vendémiaire an III"; '' if not such a date. */
+function fromFrenchDate(u) {
+  const m = /^(?:(\d{1,2})\s+)?(?:([A-Z]{4})\s+)?(\d{1,2})$/.exec(u);
+  const month = m && m[2] ? GEDCOM_MONTHS.indexOf(m[2]) + 1 : 0;
+  if (!m || (m[2] && !month) || (m[1] && !month)) return '';
+  return republicanText({ y: +m[3], m: month, d: m[1] ? +m[1] : 0 });
 }
 
 /** "12 MAR 1932" -> "12/03/1932", "ABT 1850" -> "vers 1850", "(text)" -> "text". */
@@ -64,6 +79,10 @@ export function fromGedDate(s) {
     prefix = 'après ';
     u = u.slice(m[0].length);
   }
+  if (u.startsWith(FRENCH_R)) {
+    const text = fromFrenchDate(u.slice(FRENCH_R.length).trim());
+    return text ? prefix + text : raw;
+  }
   if ((m = /^(\d{1,2})\s+([A-Z]{3})\s+(\d{3,4})$/.exec(u))) {
     const i = GM.indexOf(m[2]);
     if (i >= 0) return prefix + m[1].padStart(2, '0') + '/' + String(i + 1).padStart(2, '0') + '/' + m[3];
@@ -78,6 +97,12 @@ export function fromGedDate(s) {
 
 /** Single-line value, with @ doubled as GEDCOM requires. */
 const gv = (s) => String(s || '').replace(/[\r\n]+/g, ' ').replace(/@/g, '@@').trim();
+
+/** Value of a DATE line: the calendar escape keeps its single @ (written only with a recognised date). */
+const dateValue = (s) => {
+  const v = toGedDate(s);
+  return v.includes(FRENCH_R) ? v : gv(v);
+};
 
 // Maximum length of a GEDCOM 5.5.1 line, counted in UTF-8 bytes (the most cautious reading)
 const MAX_LINE = 255;
@@ -204,14 +229,14 @@ export function buildGedcom() {
     const birthCites = citations(id, 'birth', 2);
     if (p.birthDate || p.birthPlace || birthCites.length) {
       out.push('1 BIRT');
-      if (p.birthDate) out.push('2 DATE ' + gv(toGedDate(p.birthDate)));
+      if (p.birthDate) out.push('2 DATE ' + dateValue(p.birthDate));
       if (p.birthPlace) out.push('2 PLAC ' + gv(p.birthPlace));
       out.push(...birthCites);
     }
     const deathCites = citations(id, 'death', 2);
     if (p.deathDate || p.deathPlace || deathCites.length) {
       out.push('1 DEAT');
-      if (p.deathDate) out.push('2 DATE ' + gv(toGedDate(p.deathDate)));
+      if (p.deathDate) out.push('2 DATE ' + dateValue(p.deathDate));
       if (p.deathPlace) out.push('2 PLAC ' + gv(p.deathPlace));
       out.push(...deathCites);
     } else if (p.deceased) {
@@ -223,7 +248,7 @@ export function buildGedcom() {
       const sub = [];
       const tag = Object.hasOwn(EVENT_TAGS, e.type) ? EVENT_TAGS[e.type] : '';
       if (!tag) sub.push('2 TYPE ' + gv(e.label || t('ev.other')));
-      if (e.date) sub.push('2 DATE ' + gv(toGedDate(e.date)));
+      if (e.date) sub.push('2 DATE ' + dateValue(e.date));
       if (e.place) sub.push('2 PLAC ' + gv(e.place));
       if (e.note && !inline) sub.push(...textLines(2, 'NOTE', e.note));
       sub.push(...citations(id, e.id, 2));
@@ -232,7 +257,7 @@ export function buildGedcom() {
     // Family situation: Lignée's own tag (ignored by other software)
     if (SITUATIONS.some(([c]) => c === p.situation)) {
       out.push('1 _SITU ' + p.situation);
-      if (p.situationDate) out.push('2 DATE ' + gv(toGedDate(p.situationDate)));
+      if (p.situationDate) out.push('2 DATE ' + dateValue(p.situationDate));
     }
     if (p.notes) out.push(...textLines(1, 'NOTE', p.notes));
     out.push(...generalCitations(id));
@@ -258,7 +283,7 @@ export function buildGedcom() {
       if (typeLabel) out.push('2 TYPE ' + gv(typeLabel), '2 _UTYPE ' + unionType(f.u));
       if (f.u.cause) out.push('2 _UCAUSE ' + f.u.cause);
       if (xref.has(f.u.formerId)) out.push('2 _UFORMER ' + xref.get(f.u.formerId));
-      if (f.u.date) out.push('2 DATE ' + gv(toGedDate(f.u.date)));
+      if (f.u.date) out.push('2 DATE ' + dateValue(f.u.date));
       if (f.u.place) out.push('2 PLAC ' + gv(f.u.place));
       out.push(...marrCites);
     } else if (f.u) {
@@ -267,7 +292,7 @@ export function buildGedcom() {
     // Divorce: standard tag; separation and widowhood: Lignée's own tag
     if (f.u && UNION_ENDS.includes(f.u.end)) {
       out.push(f.u.end === 'divorce' ? '1 DIV' : '1 _UEND ' + f.u.end);
-      if (f.u.endDate) out.push('2 DATE ' + gv(toGedDate(f.u.endDate)));
+      if (f.u.endDate) out.push('2 DATE ' + dateValue(f.u.endDate));
     }
     for (const child of f.kids) out.push('1 CHIL ' + xref.get(child));
   }

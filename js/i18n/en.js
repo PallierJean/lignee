@@ -352,6 +352,8 @@ export const EN = {
   'date.abt': 'about ',
   'date.bef': 'before ',
   'date.aft': 'after ',
+  'date.day': (d, month, y) => `${d} ${month}${y ? ' ' + y : ''}`,
+  'date.span': (from, to) => `${from} to ${to}`,
 
   'f.fatherOf': 'Father of ',
   'f.motherOf': 'Mother of ',
@@ -1138,6 +1140,7 @@ export const EN = {
 
   'nar.on': 'on',
   'nar.in': 'in',
+  'nar.inYear': 'in ',
   'nar.at': (place) => 'in ' + place,
   'nar.born': (name, sex, birth, parents) => name + (birth ? ` was born ${birth}` : '')
     + (parents.length ? `, ${g(sex, 'son', 'daughter', 'child')} of ${parents.join(' and ')}` : '') + '.',

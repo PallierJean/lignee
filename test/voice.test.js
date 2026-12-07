@@ -196,6 +196,16 @@ describe('voix : la réponse, une fois le formulaire rempli', () => {
     assert.deepEqual(parseDetails('son prénom est Jeanne'), { given: 'Jeanne' });
     assert.deepEqual(parseDetails('euh je sais pas'), {});
   });
+
+  test('les dates du calendrier républicain, telles que dites', () => {
+    assert.deepEqual(parseDetails('née le 3 frimaire an 2 à Hautefort'), { birthDate: '3 frimaire an 2', birthPlace: 'Hautefort' });
+    assert.deepEqual(parseDetails('il est mort le 18 brumaire an VIII'), { deathDate: '18 brumaire an VIII' });
+    assert.equal(parseCommand('ajoute une personne : Jean Lacoste né le 12 vendémiaire an III à Hautefort').person.birthDate, '12 vendémiaire an III');
+    assert.equal(parseCommand('ajoute Marie Maury née en l’an trois').person.birthDate, 'l’an trois');
+    assert.equal(parseCommand('ajoute Louis Bertrand né le premier jour complémentaire de l’an IV, mort le 3 mai 1850').person.birthDate,
+      '1 jour complémentaire de l’an IV');
+    assert.match(PROMPT, /vendémiaire an III/);
+  });
 });
 
 describe('voix : la voix de Lignée', () => {

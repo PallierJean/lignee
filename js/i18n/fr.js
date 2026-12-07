@@ -365,6 +365,8 @@ export const FR = {
   'date.abt': 'vers ',
   'date.bef': 'avant ',
   'date.aft': 'après ',
+  'date.day': (d, month, y) => `${d === 1 ? '1er' : d} ${month}${y ? ' ' + y : ''}`,
+  'date.span': (from, to) => `du ${from} au ${to}`,
 
   // Form
   'f.fatherOf': 'Père de ',
@@ -1173,6 +1175,7 @@ export const FR = {
   // Booklet narrative
   'nar.on': 'le',
   'nar.in': 'en',
+  'nar.inYear': 'en l’',
   'nar.at': (place) => 'à ' + place,
   'nar.born': (name, sex, birth, parents) => name + (birth ? ` est ${g(sex, 'né', 'née', 'né(e)')} ${birth}` : '')
     + (parents.length ? `, ${g(sex, 'fils', 'fille', 'enfant')} de ${parents.join(' et de ')}` : '') + '.',
