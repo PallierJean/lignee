@@ -226,38 +226,285 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Anniversaries */
+/* ---------- Anniversaries: today as a calendar leaf, then the month day by day ---------- */
+.cal-hero {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 22px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--surface)), var(--surface) 65%);
+}
+
+.cal-hero-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.cal-hero h3 {
+  margin: 0 0 10px;
+}
+
+/* A leaf of the calendar: weekday, day, month */
+.cal-leaf {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  flex: none;
+  align-self: flex-start;
+  padding: 4px 0 6px;
+  border: 1px solid var(--line);
+  border-top: 5px solid var(--accent);
+  border-radius: 8px;
+  background: var(--paper);
+  line-height: 1.1;
+}
+
+.cal-leaf small {
+  font-size: .6875rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--muted);
+}
+
+.cal-leaf b {
+  font-family: var(--f-display);
+  font-size: 1.5rem;
+}
+
+.cal-leaf span {
+  font-size: .75rem;
+  color: var(--muted);
+}
+
+.cal-leaf.big {
+  width: 96px;
+  padding: 8px 0 10px;
+  border-top-width: 10px;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.cal-leaf.big b {
+  font-size: 2.75rem;
+}
+
+.cal-leaf.big span {
+  font-size: .875rem;
+}
+
+/* The people of a day: small cards side by side */
+.cal-ps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.cal-p button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--cal-k);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cal-p button:hover {
+  border-color: var(--cal-k);
+  background: color-mix(in srgb, var(--cal-k) 8%, var(--surface));
+}
+
+/* One colour per kind: birth in the accent, union a neighbouring hue, death quiet */
+.cal-p.birth,
+.cal-k.birth,
+.cal-count.birth {
+  --cal-k: var(--accent);
+}
+
+.cal-p.union,
+.cal-k.union,
+.cal-count.union {
+  --cal-k: oklch(from var(--accent) l max(c, .1) calc(h + 60));
+}
+
+.cal-p.death,
+.cal-k.death,
+.cal-count.death {
+  --cal-k: var(--muted);
+}
+
+.cal-faces {
+  display: flex;
+  flex: none;
+}
+
+.cal-faces img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--surface);
+}
+
+.cal-faces img + img {
+  margin-left: -10px;
+}
+
+.cal-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cal-txt b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cal-txt small {
+  font-size: .75rem;
+  color: var(--muted);
+}
+
+.cal-p .cal-k {
+  color: var(--cal-k);
+  font-weight: 600;
+}
+
+/* A round anniversary: 10, 20… 100 years */
+.cal-round {
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: .6875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+}
+
+.cal-none {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* The next seven days, compact */
+.cal-week {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+
+.cal-week h4 {
+  margin: 0 0 6px;
+  font-size: .75rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+
+.cal-week ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cal-week li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 3px 0;
+}
+
+.cal-when {
+  width: 90px;
+  flex: none;
+  font-family: var(--f-mono);
+  font-size: .75rem;
+  color: var(--muted);
+}
+
+.cal-week .cal-k {
+  color: var(--cal-k);
+}
+
+.cal-week small {
+  color: var(--muted);
+}
+
+/* The month: its name between the arrows, its counts, then one leaf per day */
 .cal-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  margin-bottom: 14px;
+  text-align: center;
 }
 
-.cal-head h3 {
+.cal-month .cal-head h3 {
   margin: 0;
+  font-family: var(--f-display);
+  font-size: 1.75rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: capitalize;
+  color: var(--ink);
 }
 
-.cal-row {
-  justify-content: flex-start;
+.cal-counts {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px 0 0;
 }
 
-.cal-row .y {
-  margin-left: auto;
+.cal-count {
+  padding: 1px 9px;
+  border-radius: 999px;
+  font-size: .75rem;
+  color: var(--cal-k);
+  background: color-mix(in srgb, var(--cal-k) 14%, transparent);
 }
 
-.cal-day {
-  font-family: var(--f-mono);
-  font-size: .7812rem;
-  width: 20px;
-  text-align: right;
-  flex: none;
+.cal-days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
-.cal-sym {
-  font-family: var(--f-mono);
-  color: var(--muted);
-  flex: none;
+.cal-dayrow {
+  display: flex;
+  gap: 14px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.cal-dayrow.today .cal-leaf {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--paper));
+}
+
+@media (max-width: 640px) {
+  .cal-hero {
+    flex-direction: column;
+  }
 }
 
 /* A record's sources */

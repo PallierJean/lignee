@@ -931,6 +931,8 @@ export const FR = {
   'stat.completeRow': (found, expected) => `${found} / ${expected}`,
 
   // Anniversaries
+  'cal.week': 'Les 7 prochains jours',
+  'cal.round': (n) => `${n} ans`,
   'cal.today': 'Aujourd’hui',
   'cal.nothing': 'Aucun anniversaire ce jour-là.',
   'cal.nothingMonth': 'Aucune date connue ce mois-ci.',

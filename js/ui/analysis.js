@@ -1088,14 +1088,37 @@ function statsView() {
 
 const SYMBOLS = { birth: '°', union: '×', death: '†' };
 
-function dateRow(x, withDay) {
-  const year = new Date().getFullYear();
-  const ago = year - x.y > 0 ? t('cal.ago', year - x.y) : '';
-  const day = withDay ? `<span class="cal-day">${x.d || '—'}</span>` : '';
-  const who = x.ids.map(name).join(' × ');
-  return `<button class="reg-row cal-row" type="button" data-act="person-open" data-id="${esc(x.ids[0])}" title="${t('cal.' + x.kind)}${x.d ? '' : ' · ' + t('cal.noDay')}">`
-    + `${day}<span class="cal-sym" aria-hidden="true">${SYMBOLS[x.kind]}</span><span class="nm">${who}</span>`
-    + `<span class="y">${x.y}${ago ? ' · ' + ago : ''}</span></button>`;
+/** Years since an anniversary of year `y`; a round one (every 10 years) gets a badge. */
+const yearsAgo = (y) => new Date().getFullYear() - y;
+const isRound = (n) => n >= 10 && n % 10 === 0;
+
+/** One anniversary as a small card: the faces, the names, what it is and how long ago. */
+function calPerson(x) {
+  const n = yearsAgo(x.y);
+  const faces = x.ids.filter((id) => P(id)).map((id) => `<img src="${esc(photoOf(P(id)) || avatarOf(P(id).sex))}" alt="">`).join('');
+  return `<li class="cal-p ${x.kind}${isRound(n) ? ' round' : ''}"><button type="button" data-act="person-open" data-id="${esc(x.ids[0])}" title="${t('cal.' + x.kind)}${x.d ? '' : ' · ' + t('cal.noDay')}">`
+    + `<span class="cal-faces">${faces}</span><span class="cal-txt"><b>${x.ids.map(name).join(' × ')}</b>`
+    + `<small><span class="cal-k">${SYMBOLS[x.kind]} ${t('cal.' + x.kind)}</span> · ${x.y}${n > 0 ? ' · ' + t('cal.ago', n) : ''}`
+    + (isRound(n) ? ` <span class="cal-round">${t('cal.round', n)}</span>` : '') + '</small></span></button></li>';
+}
+
+/** A calendar leaf: the weekday, the day, and the month under it when `month` is given. */
+const calLeaf = (date, d, month, cls = '') => `<div class="cal-leaf${cls}" aria-hidden="true"><small>${d ? esc(date.toLocaleDateString(t('locale'), { weekday: 'short' })) : ''}</small>`
+  + `<b>${d || '?'}</b>${month ? `<span>${esc(month)}</span>` : ''}</div>`;
+
+/** The next seven days' anniversaries, in a compact list. */
+function calWeek(now) {
+  const rows = [];
+  for (let k = 1; k <= 7; k++) {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k);
+    const when = esc(day.toLocaleDateString(t('locale'), { weekday: 'short', day: 'numeric', month: 'short' }));
+    for (const x of datesOfDay(day)) {
+      rows.push(`<li><span class="cal-when">${when}</span><button class="link" type="button" data-act="person-open" data-id="${esc(x.ids[0])}">`
+        + `<span class="cal-k ${x.kind}" aria-hidden="true">${SYMBOLS[x.kind]}</span> ${x.ids.map(name).join(' × ')}</button>`
+        + `<small>${t('cal.' + x.kind)} · ${t('cal.ago', yearsAgo(x.y))}</small></li>`);
+    }
+  }
+  return rows.length ? `<div class="cal-week"><h4>${t('cal.week')}</h4><ul>${rows.join('')}</ul></div>` : '';
 }
 
 function calView() {
@@ -1104,14 +1127,25 @@ function calView() {
   const months = t('months');
   const today = datesOfDay(now);
   const list = datesOfMonth(month);
-  const title = (x) => now.toLocaleDateString(t('locale'), x);
-  return `<section class="rel"><h3>${t('cal.today')} · ${esc(title({ day: 'numeric', month: 'long' }))}</h3>`
-    + (today.length ? today.map((x) => dateRow(x, false)).join('') : `<p class="unknown">${t('cal.nothing')}</p>`) + '</section>'
-    + '<section class="rel"><div class="cal-head">'
+  // Today, as a leaf torn from the calendar, the people of the day beside it
+  const hero = '<section class="cal-hero">'
+    + calLeaf(now, now.getDate(), months[now.getMonth()], ' big')
+    + `<div class="cal-hero-body"><h3>${t('cal.today')}</h3>`
+    + (today.length ? `<ul class="cal-ps">${today.map(calPerson).join('')}</ul>` : `<p class="cal-none">${t('cal.nothing')}</p>`)
+    + `${calWeek(now)}</div></section>`;
+  // The month: its counts by kind, then one leaf per day
+  const counts = ['birth', 'union', 'death'].map((k) => [k, list.filter((x) => x.kind === k).length]).filter(([, n]) => n)
+    .map(([k, n]) => `<span class="cal-count ${k}" title="${t('cal.' + k)}"><span aria-hidden="true">${SYMBOLS[k]}</span> ${n}</span>`).join('');
+  const days = [...new Set(list.map((x) => x.d))];
+  const isToday = (d) => month === now.getMonth() + 1 && d === now.getDate();
+  const rows = days.map((d) => `<li class="cal-dayrow${isToday(d) ? ' today' : ''}">`
+    + calLeaf(new Date(now.getFullYear(), month - 1, d || 1), d, '')
+    + `<ul class="cal-ps">${list.filter((x) => x.d === d).map(calPerson).join('')}</ul></li>`).join('');
+  return hero + '<section class="cal-month"><div class="cal-head">'
     + `<button class="zbtn" type="button" data-act="cal-month" data-d="-1" aria-label="${t('cal.prev')}">‹</button>`
-    + `<h3>${esc(months[month - 1])}</h3>`
+    + `<div><h3>${esc(months[month - 1])}</h3>${counts ? `<p class="cal-counts">${counts}</p>` : ''}</div>`
     + `<button class="zbtn" type="button" data-act="cal-month" data-d="1" aria-label="${t('cal.next')}">›</button></div>`
-    + (list.length ? list.map((x) => dateRow(x, true)).join('') : `<p class="unknown">${t('cal.nothingMonth')}</p>`) + '</section>';
+    + (list.length ? `<ol class="cal-days">${rows}</ol>` : `<p class="cal-none">${t('cal.nothingMonth')}</p>`) + '</section>';
 }
 
 /* ---------- Duplicates ---------- */
