@@ -40,6 +40,7 @@ import { isPersonPick, onPickInput, onPickKey, closePick } from './ui/person-pic
 import { confirmRepoSave, saveRepo, forgetRepo, chooseRepoSave, closeRepoDiff } from './ui/repo-link.js';
 import { applyUpdate } from './ui/offline.js';
 import { onPeekOver, hidePeek } from './ui/peek.js';
+import { onScrollToTop, scrollListTop, hideToTop } from './ui/to-top.js';
 import { openPrint, closePrint, updatePrintInfo, printTree, printFamilyBook } from './ui/print.js';
 import {
   openTrees, closeTrees, switchTree, newTree, askTree, cancelTreeEdit, submitRename, confirmDeleteTree,
@@ -208,6 +209,7 @@ const CLICK_ACTIONS = {
   // Tree and navigation
   focus: (el) => A.setFocus(el.dataset.id, !!el.closest('#reglist')),
   'acts-letter': (el) => setActsLetter(el.dataset.letter),
+  'to-top': () => scrollListTop(),
   'place-letter': (el) => {
     S.placeLetter = S.placeLetter === el.dataset.letter ? '' : el.dataset.letter;
     renderAnalysis();
@@ -609,6 +611,7 @@ export function bindEvents() {
   window.addEventListener('resize', () => {
     clearTimeout(resized);
     resized = setTimeout(() => {
+      hideToTop(); // its corner moved
       if (S.stage === 'map') renderStageGallery();
       else if (S.tab === 'analysis' && S.analysis === 'map') renderAnalysis();
     }, 150);
@@ -629,7 +632,10 @@ export function bindEvents() {
     onPeekOver(ev.target); // larger preview of a gallery thumbnail
   });
   // The preview goes as soon as the page moves or a click opens the viewer
-  document.addEventListener('scroll', hidePeek, true);
+  document.addEventListener('scroll', (ev) => {
+    hidePeek();
+    onScrollToTop(ev.target); // the arrow back to the top of a long list
+  }, true);
   document.addEventListener('mousedown', hidePeek, true);
   // Reading a document: hovering a line of text lights it up on the image
   document.addEventListener('mouseover', (ev) => {
