@@ -2629,9 +2629,11 @@
   margin: 0;
 }
 
-/* Places: the town's first letter in sky blue */
+/* Places: the town's first letter in a colour of the theme: its accent, as light and as
+   bright, turned towards blue; the accent itself where the browser can't compute it */
 .pl-name::first-letter {
-  color: var(--sky);
+  color: var(--accent);
+  color: oklch(from var(--accent) l max(c, .1) calc(h + 40));
 }
 
 .pl-name {
