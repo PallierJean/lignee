@@ -248,3 +248,10 @@ input[type="file"] {
   min-height: 0;
   flex: 1;
 }
+
+/* Family site: options of the export */
+.site-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

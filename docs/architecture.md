@@ -101,6 +101,7 @@ lignee/
 │   │   ├── narrative.js        Récit du livret de famille de l'arbre
 │   │   ├── family-book.js      Livret de famille d'une personne
 │   │   ├── draft.js            Vérification du formulaire avant l'enregistrement
+│   │   ├── family-site.js      Site familial : personnes présumées vivantes, données réduites selon les options
 │   │   ├── offline.js          Hors connexion : requêtes servies par le cache de sw.js, nom du cache
 │   │   └── generations.js      Génération de chaque personne (arbre complet, statistiques)
 │   ├── services/
@@ -119,11 +120,15 @@ lignee/
 │   │   ├── merge.js            Fusion à trois voies des fiches (sauvegarde GitHub), recherches tâche par tâche
 │   │   ├── backup.js           Sauvegarde complète au format JSON
 │   │   ├── csv.js              Export du registre en CSV
+│   │   ├── family-site.js      Site familial : photos intégrées, fichier HTML et sa politique de sécurité
 │   │   ├── history.js          Historique annuler / rétablir
 │   │   ├── notify.js           Messages des services vers l'interface, sans dépendre d'elle
 │   │   ├── person-save.js      Enregistrement d'une fiche : unions et situations tenues à jour
 │   │   ├── geocode.js          Coordonnées des lieux (OpenStreetMap, sur demande)
 │   │   └── insee.js            Vérification des fiches chez matchID, résultats gardés
+│   ├── site/                   Visionneuse du site familial, intégrée au fichier exporté (aucun import)
+│   │   ├── viewer.js           Pages, recherche, ancêtres, descendants
+│   │   └── viewer.css          Son style, clair ou sombre selon l'appareil
 │   ├── tree/
 │   │   ├── layout.js           Calcul des positions de l'arbre
 │   │   ├── full-layout.js      Arbre complet, à plat, par génération
@@ -141,7 +146,7 @@ lignee/
 │       ├── register.js         Registre par nom de famille
 │       ├── search.js           Recherche rapide de l'en-tête
 │       ├── repo-link.js        Bandeau du dépôt GitHub lié et envoi de l'arbre
-│       ├── transfer.js         Fenêtres Importer et Exporter
+│       ├── transfer.js         Fenêtres Importer et Exporter, options du site familial
 │       ├── print.js            Impression : arbre, roue (une ou plusieurs feuilles), livret (A4)
 │       ├── booklet.js          Pages du livret de famille
 │       ├── analysis.js         Espace Analyse

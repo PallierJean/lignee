@@ -285,7 +285,19 @@
           <button class="btn" type="button" data-act="export-json" data-i18n="tr.exportJson">Sauvegarde Lignée (.json)</button>
           <button class="btn" type="button" data-act="export-csv" data-i18n="tr.exportCsv">Registre (.csv)</button>
         </div>
-        <p class="hint" id="exportHint"></p>
+        <h3 data-i18n="tr.site">Site familial</h3>
+        <p data-i18n="tr.siteText">Un seul fichier HTML à envoyer à votre famille : il s’ouvre d’un double-clic, sur un téléphone comme sur un ordinateur, sans Internet. Vos proches le consultent sans pouvoir le modifier.</p>
+        <div class="site-opts">
+          <label class="check"><input type="checkbox" id="site-photos" checked> <span data-i18n="tr.sitePhotos">Photos</span></label>
+          <label class="check"><input type="checkbox" id="site-notes" checked> <span data-i18n="tr.siteNotes">Notes</span></label>
+          <label class="check"><input type="checkbox" id="site-sources" checked> <span data-i18n="tr.siteSources">Sources (intitulés des actes, sans leurs images)</span></label>
+          <label class="check"><input type="checkbox" id="site-living"> <span data-i18n="tr.siteLiving">Montrer aussi les personnes vivantes</span></label>
+        </div>
+        <div id="siteInfo"></div>
+        <div class="row-btns">
+          <button class="btn" type="button" data-act="export-site" data-i18n="tr.siteGo">Créer le site familial</button>
+        </div>
+        <p class="hint" id="exportHint" aria-live="polite"></p>
       </section>
       <section id="importSection">
         <p data-i18n="tr.importText">Ajoutez un arbre existant (fichier .ged) ou restaurez une sauvegarde Lignée (.json). Les personnes importées s’ajoutent à celles déjà présentes.</p>

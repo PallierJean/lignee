@@ -229,7 +229,7 @@ export async function arrangePhotos() {
 }
 
 /** Content of a photo file as a data URL. */
-async function photoData(photo) {
+export async function photoData(photo) {
   const res = await fetch(photoSrc(photo), { cache: 'no-store' });
   if (!res.ok) throw new Error(String(res.status));
   const blob = await res.blob();

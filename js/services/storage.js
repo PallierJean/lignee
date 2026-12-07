@@ -21,7 +21,7 @@ import { loadFileTree, saveFile, createFileTree, renameFileTree, deleteFileTree 
 import { track, resetHistory, takeUndo, takeRedo, pushDone, pushUndone } from './history.js';
 
 export { loadLocal, seedExample } from './storage/local.js';
-export { loadFile, storePhoto, storePhotos, convertPhotos, GALLERY_LABEL, buildPortableBackup } from './storage/file.js';
+export { loadFile, storePhoto, storePhotos, convertPhotos, GALLERY_LABEL, buildPortableBackup, photoData } from './storage/file.js';
 export { beginAction, commitAction, track, canUndo, canRedo } from './history.js';
 
 /** Saves the tree: to the file (file mode) or the browser. */
