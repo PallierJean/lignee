@@ -83,6 +83,49 @@
   border-left-color: var(--line);
 }
 
+/* Places: small tiles side by side, as many as the width holds; yellow only for a department to check */
+.chks.places {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 8px;
+}
+
+.place-row:not(.warn) {
+  border-left-color: var(--line);
+}
+
+.place-row > p {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.place-row .place3 {
+  grid-template-columns: minmax(0, 1fr) 6.5em;
+  gap: 4px 6px;
+}
+
+.place-row .fld {
+  gap: 2px;
+}
+
+.place-row .fld > span {
+  font-size: .7188rem;
+}
+
+.place-row input {
+  padding: 4px 8px;
+  min-height: 0;
+  font-size: .875rem;
+}
+
+.place-row .dept-name {
+  min-height: 0;
+}
+
+.place-row .row-btns {
+  margin-top: 6px;
+}
+
 /* Differences with the INSEE certificate: one row per item, "Report" at the end */
 .ins-diffs {
   margin: 6px 0 4px;

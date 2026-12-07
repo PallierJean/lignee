@@ -155,7 +155,7 @@ function placesView() {
       ? `${placeFields('pl-' + i, (issue && issue.fixed) || u.name)}<div class="row-btns"><button class="btn small" type="button" data-act="place-rename" data-i="${i}" data-from="${esc(u.name)}">${t('pl.rename')}</button></div>`
       : '') + '</li>';
   }).join('');
-  return `<p class="hint an-hint">${t('pl.hint')}</p><ul class="chks">${rows}</ul>`;
+  return `<p class="hint an-hint">${t('pl.hint')}</p><ul class="chks places">${rows}</ul>`;
 }
 
 /** New text entered for the place on row `i`. */
