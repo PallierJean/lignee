@@ -64,7 +64,8 @@ lignee/
 │   ├── actions/
 │   │   ├── view.js             Personne centrale, espaces, panneau, générations, zoom, thème, annuler
 │   │   ├── edit.js             Formulaire, enregistrement, suppression, famille d'exemple
-│   │   └── analysis.js         Parenté, frise, doublons, lieux, décès INSEE
+│   │   ├── analysis.js         Parenté, frise, doublons, lieux, décès INSEE
+│   │   └── tasks.js            Recherches d'une fiche : ajouter, cocher, modifier, supprimer
 │   ├── utils/
 │   │   ├── dom.js              Sélection, échappement HTML
 │   │   ├── helpers.js          Identifiants, recherche sans accents, file d'attente
@@ -80,6 +81,7 @@ lignee/
 │   │   ├── occupations.js      Traduction des professions à l'affichage
 │   │   ├── book-branches.js    Livre de famille complet : chapitres par branche
 │   │   ├── checks.js           Vérification de cohérence
+│   │   ├── tasks.js            Recherches à faire : liste d'une fiche, de tout l'arbre, regroupements
 │   │   ├── duplicates.js       Doublons probables, fiche fusionnée
 │   │   ├── stats.js            Statistiques de l'arbre
 │   │   ├── ephemerides.js      Anniversaires du jour et du mois
@@ -104,7 +106,7 @@ lignee/
 │   │   ├── read-aloud.js       Lecture à voix haute : Piper par le serveur, ou une voix de l'appareil
 │   │   ├── gedcom.js           Export et import GEDCOM 5.5.1
 │   │   ├── github.js           Lecture d'une sauvegarde et de ses photos dans un dépôt GitHub, envoi
-│   │   ├── merge.js            Fusion à trois voies des fiches (sauvegarde GitHub)
+│   │   ├── merge.js            Fusion à trois voies des fiches (sauvegarde GitHub), recherches tâche par tâche
 │   │   ├── backup.js           Sauvegarde complète au format JSON
 │   │   ├── csv.js              Export du registre en CSV
 │   │   ├── history.js          Historique annuler / rétablir
@@ -123,7 +125,7 @@ lignee/
 │       ├── connect.js          Branche les messages des services (notify.js) sur la page
 │       ├── dialogs.js          Fenêtres ouvertes : Échap, clic sur le fond, raccourcis bloqués
 │       ├── header.js           En-tête, bandeau, navigation par espaces, barre d'outils
-│       ├── record.js           Fiche détaillée d'une personne
+│       ├── record.js           Fiche détaillée d'une personne, ses recherches à faire
 │       ├── person-dlg.js       Fiche d'une personne en fenêtre, au clic dans l'arbre
 │       ├── form.js             Formulaire
 │       ├── register.js         Registre par nom de famille
@@ -384,7 +386,7 @@ la valeur enregistrée, le formulaire et les exports gardent le texte saisi.
 ## Annuler / rétablir
 
 Les boutons Annuler et Rétablir de la barre d'outils, ou Ctrl+Z, Ctrl+Maj+Z et Ctrl+Y (hors
-d'un champ de saisie), portent sur les enregistrements, suppressions, fusions, imports et
-identifications sur les photos. Une action retient uniquement les fiches qu'elle a modifiées,
+d'un champ de saisie), portent sur les enregistrements, suppressions, fusions, imports,
+identifications sur les photos et recherches à faire (ajoutée, cochée, modifiée, supprimée). Une action retient uniquement les fiches qu'elle a modifiées,
 avant et après. L'historique (50 actions) reste en mémoire : il disparaît au rechargement de la
 page et au changement d'arbre.

@@ -1482,6 +1482,20 @@
   margin-bottom: 12px;
 }
 
+/* A certificate kept with the record's research to do: a quiet link after the row */
+.act-task {
+  font-size: .8125rem;
+}
+
+/* Research to do of the whole tree: by person or by place, then the menus */
+.tasks-by {
+  margin: 4px 0 12px;
+}
+
+.tasks-group .task-tools .link {
+  font-size: .8125rem;
+}
+
 /* Map timeline: births and migrations decade after decade; the last decade stands out */
 .map-time {
   display: flex;

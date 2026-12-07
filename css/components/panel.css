@@ -237,6 +237,155 @@
   max-width: 65ch;
 }
 
+/* Summary of the record: the research still to do, a discreet number */
+.rec-jump .n {
+  margin-left: 2px;
+  font-family: var(--f-mono);
+  font-size: .75rem;
+  color: var(--accent);
+}
+
+/* Research to do: rows without frames, a round tick, the tools quiet until hovered */
+.tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 2px 10px;
+  margin: 0 -8px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  transition: background .15s;
+}
+
+.task:hover,
+.task:focus-within {
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+}
+
+.task-tick {
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  padding: 0;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--surface);
+  font-size: .75rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+button.task-tick:hover,
+button.task-tick:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.task.done .task-tick {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.task.done .task-tick::before {
+  content: "✓";
+}
+
+.task-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.task-text {
+  overflow-wrap: anywhere;
+}
+
+.task-body small {
+  font-size: .8125rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.task.done .task-text {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent);
+}
+
+.task-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: .55;
+  transition: opacity .15s;
+}
+
+.task:hover .task-tools,
+.task:focus-within .task-tools {
+  opacity: 1;
+}
+
+.task-del {
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+/* Adding or changing a task: one line that wraps on a narrow panel */
+.task-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.task.editing {
+  display: block;
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+}
+
+.task-add {
+  margin-top: 8px;
+}
+
+.task-form input,
+.task-form select {
+  min-width: 0;
+  font: inherit;
+  font-size: .875rem;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.task-form .task-in {
+  flex: 1 1 100%;
+}
+
+.task-form .task-where {
+  flex: 1 1 8rem;
+}
+
+.task-form select {
+  flex: 0 1 auto;
+}
+
+.task-btns {
+  display: flex;
+  gap: 6px;
+}
+
 /* Actions at the bottom of the record */
 .actions {
   display: flex;

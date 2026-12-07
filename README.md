@@ -50,6 +50,8 @@ une famille d'exemple vous attend.
   corriger ligne par ligne.
 - Le rapprochement avec le fichier des décès de l'INSEE, pour compléter les fiches, et la liste
   des actes de décès à demander, commune par commune, prête à envoyer à chaque mairie.
+- Des recherches à faire sur chaque fiche (« trouver le mariage vers 1850 à Tulle »), à cocher une
+  fois faites, et leur liste pour tout l'arbre, par personne ou par lieu.
 - Une carte des lieux et des migrations, une frise historique, des statistiques et les
   anniversaires du jour.
 

@@ -78,6 +78,8 @@ async function recordData(e, id, previous) {
   if (previous && previous.example) data.example = true;
   // Where the requests for the death and birth certificates stand (Certificates view): not in the form, kept
   for (const k of ['actAsked', 'actReminded', 'birthActAsked', 'birthActReminded']) if (previous && previous[k]) data[k] = previous[k];
+  // The research to do is changed in the record itself (actions/tasks.js), not in the form: kept
+  if (previous && Array.isArray(previous.tasks) && previous.tasks.length) data.tasks = previous.tasks;
 
   const events = e.events.filter((x) => !x.removed).map(({ removed, ...x }) => ({
     ...x, date: tidyDate(x.date), place: x.place.trim(), note: x.note.trim(),

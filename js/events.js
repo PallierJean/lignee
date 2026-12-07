@@ -17,7 +17,7 @@ import {
 import { renderRegister } from './ui/register.js';
 import { renderStageGallery } from './ui/render.js';
 import {
-  startLocate, placeRowValue, startInsee, restartInsee, inseeSendCode, inseeSendAuth, inseeOtherEmail, copyActs, exportActsCsv, findActsHall, findAllActsHalls, setActsCc, setActsKind, setActsStatus, setActsType, askedPatches, remindPatches, setLibraryFilter, VIEWS,
+  startLocate, placeRowValue, startInsee, restartInsee, inseeSendCode, inseeSendAuth, inseeOtherEmail, copyActs, exportActsCsv, findActsHall, findAllActsHalls, setActsCc, setActsKind, setActsStatus, setActsType, askedPatches, remindPatches, setLibraryFilter, VIEWS, actTask, setTasksFilter,
 } from './ui/analysis.js';
 import { departmentHint, departmentFromCity } from './ui/form.js';
 import {
@@ -262,6 +262,16 @@ const CLICK_ACTIONS = {
     return A.setActRequests(patches);
   }),
   'acts-halls': () => findAllActsHalls(),
+  'act-task': once((el) => {
+    const task = actTask(Number(el.dataset.i), Number(el.dataset.r));
+    return task ? A.addTask(task.person, task) : undefined;
+  }),
+
+  // Research to do on a record
+  'task-toggle': once((el) => A.toggleTask(el.dataset.id, el.dataset.task)),
+  'task-edit': (el) => A.editTask(el.dataset.id, el.dataset.task),
+  'task-delete': once((el) => A.deleteTask(el.dataset.id, el.dataset.task)),
+  'tasks-by': (el) => setTasksFilter({ by: el.dataset.by }),
   'insee-register': () => inseeSendCode(),
   'insee-auth': () => inseeSendAuth(),
   'insee-restart-login': () => inseeOtherEmail(),
@@ -676,6 +686,8 @@ export function bindEvents() {
     if (el.id === 'lib-kind' || el.id === 'sg-lib-kind') setLibraryFilter(el.value);
     if (el.id === 'acts-kind') setActsKind(el.value);
     if (el.id === 'acts-status') setActsStatus(el.value);
+    if (el.id === 'tasks-kind') setTasksFilter({ kind: el.value });
+    if (el.id === 'tasks-status') setTasksFilter({ status: el.value });
     if (el.id === 'textSel') A.setTextSize(el.value);
     if (el.name === 'f-sex') updateNames(false);
     if (el.id === 'f-father' || el.id === 'f-mother') updateNames(true);
@@ -731,6 +743,17 @@ export function bindEvents() {
     if (ev.target.id === 'editForm') {
       ev.preventDefault();
       A.submitEdit();
+    }
+    // Research to do: a line added, or the one being changed saved
+    if (ev.target.id === 'taskForm' || ev.target.id === 'taskEditForm') {
+      ev.preventDefault();
+      const pre = ev.target.id === 'taskForm' ? 'task' : 'task-e';
+      const fields = Object.fromEntries(['text', 'kind', 'place'].map((k) => [k, document.getElementById(pre + '-' + k).value]));
+      const { id, task } = ev.target.dataset;
+      if (task) A.saveTask(id, task, fields);
+      else A.addTask(id, fields).then((done) => {
+        if (done) document.getElementById('task-text').focus(); // the next one can be typed at once
+      });
     }
     if (ev.target.id === 'newTreeForm') {
       ev.preventDefault();
