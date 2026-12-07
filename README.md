@@ -35,6 +35,8 @@ une famille d'exemple vous attend.
 - Annuler et rétablir à tout moment.
 
 ### Explorer votre famille
+- Tout à un clic, sur l'ordinateur comme sur le téléphone : l'arbre, le registre, les actes, les
+  sources, la galerie, la carte et l'analyse, aussi aux touches 1 à 7.
 - L'arbre autour de la personne de votre choix, ses ancêtres et ses descendants, ou toute la
   famille d'un coup.
 - La roue d'ascendance, jusqu'à 10 générations.
@@ -44,6 +46,8 @@ une famille d'exemple vous attend.
 ### Vérifier et enrichir
 - Un contrôle de cohérence qui repère les dates impossibles et les liens suspects.
 - La détection des doublons et leur fusion en un clic.
+- La lecture des actes manuscrits anciens, sur l'ordinateur : le texte lu à côté de l'image, à
+  corriger ligne par ligne.
 - Le rapprochement avec le fichier des décès de l'INSEE, pour compléter les fiches, et la liste
   des actes de décès à demander, commune par commune, prête à envoyer à chaque mairie.
 - Une carte des lieux et des migrations, une frise historique, des statistiques et les
@@ -60,6 +64,10 @@ une famille d'exemple vous attend.
 - Des thèmes clairs et sombres, des thèmes pour les fêtes et les saisons qui suivent le
   calendrier, et des univers illustrés et animés.
 - Des thèmes d'accessibilité : daltonisme, contraste élevé et texte agrandi.
+- La lecture à voix haute des fiches et des sources, d'une voix naturelle sur l'ordinateur, pour
+  une personne qui voit mal.
+- Des commandes à la voix : « ouvre la fiche de… », « ajoute le père de… », comprises sur
+  l'appareil, sans rien envoyer sur Internet.
 
 ## Démarrer
 

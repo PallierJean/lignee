@@ -67,7 +67,8 @@ Envoyée par `server.js` dans un en-tête, et ajoutée dans la page du site GitH
 | Directive | Effet |
 | --- | --- |
 | `default-src 'self'`, `script-src 'self'`, `style-src 'self'`, `font-src 'self'` | Seuls les fichiers de l'application se chargent : pas de script, de style ni de police d'un autre site |
-| `img-src 'self' data: blob:` | Images de l'application et photos intégrées à l'arbre |
+| `img-src 'self' data: blob: https://tile.openstreetmap.org` | Images de l'application et photos intégrées à l'arbre, tuiles de la carte (`tile.openstreetmap.org`) |
+| `media-src 'self' blob:` | Serveur local seulement : la voix de Piper qui lit une fiche à voix haute |
 | `connect-src` | Seulement l'application, OpenStreetMap (Nominatim), l'annuaire de service-public.fr et GitHub (`api.github.com`, `raw.githubusercontent.com`) |
 | `object-src 'none'`, `base-uri 'none'`, `form-action 'none'` | Ni plugin, ni changement de l'adresse de base, ni envoi de formulaire |
 | `frame-ancestors 'none'` | Aucun site ne peut afficher Lignée dans un cadre (serveur local seulement) |

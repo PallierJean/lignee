@@ -2,7 +2,7 @@
 
 [← Documentation technique](DEVELOPMENT.md)
 
-La vue INSEE de l'onglet Analyse (voir [Onglet Analyse](features/analysis.md)) compare les fiches
+La vue INSEE de l'espace Analyse (voir [Espace Analyse](features/analysis.md)) compare les fiches
 au fichier des décès de l'INSEE, que publie [matchID](https://deces.matchid.io). matchID
 n'accepte pas les appels directs d'une page web (pas d'en-têtes CORS) : le serveur local
 (`server.js`, lancé par `npm start`) les fait à sa place, par les quatre routes ci-dessous. Sur

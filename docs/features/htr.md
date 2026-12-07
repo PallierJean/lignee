@@ -37,7 +37,7 @@ Sans Kraken ou sans modèle, Lignée fonctionne comme avant et ne propose pas la
 
 ## Utilisation
 
-- Sur une fiche ou dans la vue Sources de l'onglet Analyse, « Lire le texte » ouvre le document :
+- Sur une fiche ou dans l'espace Sources, « Lire le texte » ouvre le document :
   l'image à gauche, le texte à droite. Recto et verso se lisent séparément.
 - Survoler une ligne de texte l'éclaire sur l'image. On la corrige directement ; Entrée garde la
   correction et passe à la ligne suivante, les flèches montent et descendent. Ctrl+Z annule.

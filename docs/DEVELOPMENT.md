@@ -20,9 +20,10 @@ dépendance, aucune étape de compilation : Node.js 26 suffit pour la lancer et 
 
 ## Fonctionnalités
 
+- [Navigation et lecture à voix haute](features/navigation.md) : espaces, panneau, clavier, voix qui lit.
 - [Arbre et roue d'ascendance](features/tree.md)
 - [Impression](features/print.md) : PDF vectoriel, découpage en feuilles, livrets.
-- [Onglet Analyse](features/analysis.md) : parenté, cohérence, doublons, INSEE, lieux, carte.
+- [Espace Analyse](features/analysis.md) : parenté, cohérence, doublons, INSEE, lieux, carte.
 - [Lecture des écritures anciennes](features/htr.md) : Kraken sur l'ordinateur, texte lu et corrigé.
 - [Visages reconnus](features/faces.md) : la galerie suggère qui est sur une photo ; OpenCV sur l'ordinateur.
 - [Commandes à la voix](features/voice.md) : chercher, ouvrir, ajouter, modifier en parlant ; Whisper et Qwen sur l'appareil.
