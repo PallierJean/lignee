@@ -474,8 +474,8 @@ export function setActsStatus(status) {
  * One row of chips: "all" then the choices given, each with its count; the chosen one pressed.
  * `act` is the action of a click (data-key: the choice), the full wording in the chip's tooltip.
  */
-const chipRow = (act, label, keys, counts, chosen) => `<div class="chips" role="group" aria-label="${esc(t(label))}"><span class="chips-l">${t(label)}</span>`
-  + ['all', ...keys].map((k) => `<button type="button" class="chip" data-act="${act}" data-key="${k}" aria-pressed="${k === chosen}" title="${esc(t(label + '.' + k, counts[k]))}">`
+const chipRow = (act, label, keys, counts, chosen) => `<div class="flt-row" role="group" aria-label="${esc(t(label))}"><span class="flt-l">${t(label)}</span>`
+  + ['all', ...keys].map((k) => `<button type="button" class="btn small toggle" data-act="${act}" data-key="${k}" aria-pressed="${k === chosen}" title="${esc(t(label + '.' + k, counts[k]))}">`
     + `${esc(t(label + '.chip.' + k))} <span class="n">${counts[k]}</span></button>`).join('') + '</div>';
 
 /**
