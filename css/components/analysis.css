@@ -2833,3 +2833,330 @@
     transform: rotate(90deg);
   }
 }
+
+/* ---------- INSEE: the connection and the check on top, one card per record ---------- */
+.ins-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+}
+
+.ins-head .ins-login {
+  flex: 1 1 100%;
+}
+
+.ins-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: .8125rem;
+  color: var(--muted);
+}
+
+.ins-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent);
+}
+
+.ins-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: .8125rem;
+  color: var(--muted);
+}
+
+.ins-progress progress {
+  width: 160px;
+  height: 6px;
+  accent-color: var(--accent);
+}
+
+/* The counters: one per group, a link to its list */
+.ins-sum {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.ins-count {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+a.ins-count:hover {
+  border-color: var(--accent);
+}
+
+.ins-count .ins-sym {
+  grid-row: span 2;
+}
+
+.ins-count b {
+  font-family: var(--f-display);
+  font-size: 1.375rem;
+  line-height: 1;
+}
+
+.ins-count small {
+  font-size: .75rem;
+  color: var(--muted);
+}
+
+.ins-count.zero {
+  opacity: .55;
+  pointer-events: none;
+}
+
+/* The group's sign: ! difference, + to complete, ? lead, ✓ matching */
+.ins-sym {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: .8125rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+.fix > .ins-sym,
+.fix > h3 > .ins-sym {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+}
+
+.leads > .ins-sym,
+.leads > h3 > .ins-sym {
+  color: var(--muted);
+  background: color-mix(in srgb, var(--muted) 16%, transparent);
+}
+
+.same > .ins-sym {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 16%, transparent);
+}
+
+.ins-part h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ins-cards {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+}
+
+.ins-card {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.ins-card.fix {
+  border-left: 3px solid var(--warn);
+}
+
+.ins-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ins-who img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+}
+
+.ins-who > div:first-of-type {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ins-who .link {
+  font-weight: 600;
+  text-align: left;
+}
+
+.ins-who small {
+  font-family: var(--f-mono);
+  font-size: .75rem;
+  color: var(--muted);
+}
+
+.ins-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.ins-badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: .75rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.ins-badge.sure,
+.ins-badge.confirmed {
+  border-color: transparent;
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 15%, transparent);
+}
+
+.ins-badge.likely {
+  border-color: transparent;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+/* The differences: what, values, "Report", aligned in columns */
+.ins-rows {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.ins-rows li {
+  display: grid;
+  grid-template-columns: minmax(110px, 30%) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ins-f {
+  font-size: .8125rem;
+  color: var(--muted);
+}
+
+.ins-v {
+  overflow-wrap: anywhere;
+}
+
+.ins-v s {
+  color: var(--muted);
+}
+
+.ins-rows li.fix .ins-v b {
+  color: var(--warn);
+}
+
+/* INSEE's record: a quiet card with its tag */
+.ins-act {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--paper);
+  font-size: .8125rem;
+}
+
+.ins-tag {
+  align-self: flex-start;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: var(--f-mono);
+  font-size: .6875rem;
+  letter-spacing: .04em;
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ins-act p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 2px 0 0;
+  color: var(--muted);
+}
+
+.ins-act i {
+  font-style: normal;
+}
+
+.ins-no {
+  font-family: var(--f-mono);
+}
+
+.ins-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ins-foot .quiet {
+  margin-left: auto;
+}
+
+.ins-ok li {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.ins-same summary {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.ins-same .ins-cards {
+  margin-top: 10px;
+}
+
+.ins-forget {
+  margin-top: 16px;
+  text-align: right;
+  font-size: .8125rem;
+}
+
+@media (max-width: 640px) {
+  .ins-rows li {
+    grid-template-columns: 1fr auto;
+  }
+
+  .ins-f {
+    grid-column: 1 / -1;
+  }
+}

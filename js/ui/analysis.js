@@ -206,40 +206,50 @@ let inseeBusy = null; // { done, total } during a check
 
 const actDay = (s) => esc(longDate(actDateText(s)));
 
-/** A record on one line: first names, surname, birth, death, number. */
-function actLine(a) {
+/** INSEE's record as a small card: who, born, died, certificate number. */
+function actCard(a) {
   const where = (l) => esc(actPlace(l));
-  return t('ins.act', esc(a.first.join(' ')), esc(a.last), actDay(a.birthDate), where(a.birth), actDay(a.deathDate), where(a.death), esc(a.certificate));
+  const fact = (sym, day, place) => `<span><i aria-hidden="true">${sym}</i> ${day}${place ? `, ${place}` : ''}</span>`;
+  return `<div class="ins-act"><span class="ins-tag">INSEE</span><div><b>${esc(a.first.join(' '))} ${esc(a.last)}</b>`
+    + `<p>${fact('°', actDay(a.birthDate), where(a.birth))}${fact('†', actDay(a.deathDate), where(a.death))}`
+    + (a.certificate ? `<span class="ins-no">${t('ins.actNo', esc(a.certificate))}</span>` : '') + '</p></div></div>';
 }
 
+/** One difference: what, the record's value struck out, INSEE's, "Report" at the end. */
 function diffLine(id, x, k) {
   const shown = (v) => (x.field.endsWith('Date') ? esc(longDate(v)) : esc(v));
   // Full first names are added to the record's: nothing to strike out
   const values = x.field === 'deceased' ? ''
     : `${x.tree && x.field !== 'given' ? `<s>${shown(x.tree)}</s> → ` : ''}<b>${shown(x.insee)}</b>`;
   const apply = x.patch && S.canWrite
-    ? ` <button class="btn small" type="button" data-act="insee-apply" data-id="${esc(id)}" data-i="${k}">${t('ins.apply')}</button>` : '';
-  return `<li>${t('ins.f.' + x.field)}${values ? ' : ' + values : ''}${apply}</li>`;
+    ? `<button class="btn small" type="button" data-act="insee-apply" data-id="${esc(id)}" data-i="${k}">${t('ins.apply')}</button>` : '';
+  return `<li class="${x.kind === 'fix' ? 'fix' : 'add'}"><span class="ins-f">${t('ins.f.' + x.field)}</span><span class="ins-v">${values}</span><span>${apply}</span></li>`;
 }
 
 function inseeRow(id, m, diffs) {
   const p = P(id);
-  const level = `<span class="n">${t('ins.' + m.level)}${m.others ? ' · ' + t('ins.others', m.others) : ''}</span>`;
+  const fix = diffs.some((x) => x.kind === 'fix');
+  const badge = `<span class="ins-badge ${m.level}">${t('ins.' + m.level)}</span>`
+    + (m.others ? `<span class="ins-badge">${t('ins.others', m.others)}</span>` : '');
   const all = S.canWrite && diffs.filter((x) => x.patch).length > 1
-    ? `<button class="btn small" type="button" data-act="insee-apply" data-id="${esc(id)}">${t('ins.applyAll')}</button>` : '';
+    ? `<button class="btn small primary" type="button" data-act="insee-apply" data-id="${esc(id)}">${t('ins.applyAll')}</button>` : '';
   // Lead: the user can confirm it, its differences then become reportable
   const confirm = m.level === 'lead'
-    ? `<button class="btn small" type="button" data-act="insee-confirm" data-id="${esc(id)}">${t('ins.confirm', p.sex === 'F')}</button>` : '';
-  return `<li class="chk${diffs.some((x) => x.kind === 'fix') ? '' : ' info'}"><p>${personLink(id)} <small>${esc(lifeYears(p))}</small> ${level}</p>`
-    + (diffs.length ? `<ul class="ins-diffs">${diffs.map((x, k) => diffLine(id, x, k)).join('')}</ul>` : '')
-    + `<p class="hint">${actLine(m.act)}</p>`
-    + `<div class="row-btns">${confirm}${all}<button class="btn small quiet" type="button" data-act="insee-ignore" data-id="${esc(id)}">${t('ins.ignore')}</button></div></li>`;
+    ? `<button class="btn small primary" type="button" data-act="insee-confirm" data-id="${esc(id)}">${t('ins.confirm', p.sex === 'F')}</button>` : '';
+  return `<li class="ins-card${fix ? ' fix' : ''}"><div class="ins-who"><img src="${esc(photoOf(p) || avatarOf(p.sex))}" alt="">`
+    + `<div>${personLink(id)}<small>${esc(lifeYears(p))}</small></div><div class="ins-badges">${badge}</div></div>`
+    + (diffs.length ? `<ul class="ins-rows">${diffs.map((x, k) => diffLine(id, x, k)).join('')}</ul>` : '')
+    + actCard(m.act)
+    + `<div class="ins-foot">${confirm}${all}<button class="btn small quiet" type="button" data-act="insee-ignore" data-id="${esc(id)}">${t('ins.ignore')}</button></div></li>`;
 }
 
 /** Feature of the local version: matchID refuses calls coming from a web page. */
 const inseeLocal = () => `<section class="rel ins-local"><h3>${t('ins.localTitle')}</h3><p>${t('ins.localWhat')}</p>`
   + `<ol class="ins-steps">${t('ins.localSteps').map((x) => `<li>${x}</li>`).join('')}</ol>`
   + `<p class="hint an-hint">${t('ins.localWhy')}</p></section>`;
+
+/** The three groups, as counters at the top: each one leads to its list. */
+const INS_PARTS = [['fix', '!'], ['add', '+'], ['leads', '?']];
 
 function inseeView() {
   if (!inseeAvailable()) return inseeLocal();
@@ -256,17 +266,30 @@ function inseeView() {
     if (m.level === 'lead') groups.leads.push(inseeRow(id, m, diffs));
     else if (diffs.some((x) => x.kind === 'fix')) groups.fix.push(inseeRow(id, m, diffs));
     else if (diffs.some((x) => x.patch)) groups.add.push(inseeRow(id, m, diffs));
-    else same.push(`<li>${personLink(id)} <small>${esc(lifeYears(P(id)))}</small><br><small class="hint">${actLine(m.act)}</small></li>`);
+    else same.push(`<li>${personLink(id)} <small>${esc(lifeYears(P(id)))}</small>${actCard(m.act)}</li>`);
   }
-  let html = noteLine('insInfo', '', t('ins.scope'), t('ins.privacy')) + loginBlock();
-  if (inseeBusy) html += `<p class="hint an-hint">${t('ins.progress', inseeBusy.done, inseeBusy.total)}</p>`;
-  else if (pending.length) html += `<div class="row-btns reg-tools"><button class="btn small" type="button" data-act="insee-check">${t('ins.check', pending.length)}</button></div>`;
+  // Top: what is sent, the connection, and the check to run
+  const run = inseeBusy
+    ? `<div class="ins-progress" role="status"><span>${t('ins.progress', inseeBusy.done, inseeBusy.total)}</span>`
+      + `<progress max="${inseeBusy.total}" value="${inseeBusy.done}"></progress></div>`
+    : pending.length ? `<button class="btn primary" type="button" data-act="insee-check">${t('ins.check', pending.length)}</button>` : '';
+  let html = noteLine('insInfo', '', t('ins.scope'), t('ins.privacy'))
+    + `<div class="ins-head">${loginBlock()}${run}</div>`;
+  const total = groups.fix.length + groups.add.length + groups.leads.length + same.length;
+  if (total) {
+    html += '<div class="ins-sum">' + INS_PARTS.map(([key, sym]) => `<a class="ins-count ${key}${groups[key].length ? '' : ' zero'}" href="#ins-${key}">`
+      + `<span class="ins-sym" aria-hidden="true">${sym}</span><b>${groups[key].length}</b><small>${t('ins.' + key)}</small></a>`).join('')
+      + `<span class="ins-count same"><span class="ins-sym" aria-hidden="true">✓</span><b>${same.length}</b><small>${t('ins.sameShort')}</small></span></div>`;
+  } else if (!inseeBusy && !pending.length) {
+    html += `<div class="empty-state"><p>${t('ins.nothing')}</p></div>`;
+  }
   const part = (key, sym) => (groups[key].length
-    ? `<section class="rel"><h3><span aria-hidden="true">${sym}</span> ${t('ins.' + key)} <span class="n">${groups[key].length}</span></h3><ul class="chks">${groups[key].join('')}</ul></section>` : '');
-  html += part('fix', '!') + part('add', '+') + part('leads', '?');
-  if (same.length) html += `<details class="ins-same"><summary class="okmsg">✓ ${t('ins.same', same.length)}</summary><ul class="ins-diffs">${same.join('')}</ul></details>`;
+    ? `<section class="rel ins-part ${key}" id="ins-${key}"><h3><span class="ins-sym" aria-hidden="true">${sym}</span>${t('ins.' + key)} <span class="n">${groups[key].length}</span></h3>`
+      + `<ul class="ins-cards">${groups[key].join('')}</ul></section>` : '');
+  html += INS_PARTS.map(([key, sym]) => part(key, sym)).join('');
+  if (same.length) html += `<details class="ins-same"><summary>✓ ${t('ins.same', same.length)}</summary><ul class="ins-cards ins-ok">${same.join('')}</ul></details>`;
   if (Object.keys(results).length && !inseeBusy) {
-    html += `<div class="row-btns reg-tools"><button class="btn small quiet" type="button" data-act="insee-forget">${t('ins.forget')}</button></div>`;
+    html += `<p class="ins-forget"><button class="link" type="button" data-act="insee-forget">${t('ins.forget')}</button></p>`;
   }
   return html;
 }
@@ -924,7 +947,7 @@ function loginBlock() {
   }
   const s = login.status;
   if (s && s.connected) {
-    return `<p class="hint an-hint">${t('ins.connected', esc(s.user), s.expires ? esc(new Date(s.expires).toLocaleDateString(t('locale'))) : '')}</p>`;
+    return `<p class="ins-status" title="${esc(s.user)}"><span class="ins-dot" aria-hidden="true"></span>${t('ins.connected', esc(s.user), s.expires ? esc(new Date(s.expires).toLocaleDateString(t('locale'))) : '')}</p>`;
   }
   if (!s && !login.needed) return '';
   const off = login.busy ? ' disabled' : '';
