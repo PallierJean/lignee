@@ -28,6 +28,8 @@ let openedRepo = null;
 /* Repository the pending import comes from: { repo, backup, photos } */
 let pendingRepo = null;
 
+const GITHUB = 'https://github.com/';
+
 /** Opens the dialog on import or export, never both at once. */
 export function openTransfer(mode) {
   $('#transfer').hidden = false;
@@ -40,7 +42,10 @@ export function openTransfer(mode) {
   $('#importFile').value = '';
   $('#repoToken').value = '';
   const known = savedRepo();
-  if (known) $('#repoUrl').value = known.name;
+  const url = $('#repoUrl');
+  // Without a known repository, the start of the address is already written
+  if (known) url.value = known.name;
+  else if (!url.value.trim()) url.value = GITHUB;
   setTimeout(() => {
     const close = $('#transfer .icon-btn');
     if (close) close.focus();

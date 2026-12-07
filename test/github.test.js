@@ -721,6 +721,17 @@ describe('connecter l’arbre ouvert', () => {
     assert.equal(S.repoLink.mustConfirm, false);
   });
 
+  test('sans dépôt retenu, l’adresse commence par https://github.com/', () => {
+    localStorage.removeItem(REPO_KEY);
+    el('repoUrl').value = '';
+    openTransfer('import');
+    assert.equal(el('repoUrl').value, 'https://github.com/');
+    el('repoUrl').value = 'compte/autre';
+    openTransfer('import');
+    assert.equal(el('repoUrl').value, 'compte/autre'); // ce qui est déjà écrit reste
+    closeTransfer();
+  });
+
   test('dépôt modifié ailleurs depuis la dernière sauvegarde : confirmation demandée', async () => {
     head = '';
     await connect({});

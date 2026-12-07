@@ -432,7 +432,11 @@ const CLICK_ACTIONS = {
   'repo-connect-open': once(connectOpenedRepo),
   'repo-link-open': () => {
     openTransfer('import');
-    setTimeout(() => document.getElementById('repoUrl').focus(), 40);
+    setTimeout(() => {
+      const url = document.getElementById('repoUrl');
+      url.focus();
+      url.setSelectionRange?.(url.value.length, url.value.length); // typing goes after "https://github.com/"
+    }, 40);
   },
   'repo-reconnect': () => {
     openTransfer('import');
