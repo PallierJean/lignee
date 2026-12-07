@@ -734,7 +734,8 @@ describe('bibliothèque de sources : filtres', () => {
     S.sources = new Map([['S1', { kind: 'marriage', title: 'Mariage', place: 'Lyon' }], ['S2', { kind: 'census', title: 'Recensement 1906' }], ['S3', { kind: 'birth', title: 'Naissance', place: 'Paris' }]]);
     S.focus = 'a';
     const out = view('sources');
-    assert.ok(out.includes('id="lib-kind"') && out.includes('id="lib-q"'));
+    assert.match(out, /data-act="lib-kind" data-key="" aria-pressed="true">Toutes <span class="n">3<\/span>/, 'les natures en boutons, avec leur nombre');
+    assert.ok(out.includes('id="lib-q"'));
     const list = () => document.getElementById('libList').innerHTML;
     setLibraryFilter('census');
     assert.ok(list().includes('Recensement 1906') && !list().includes('Mariage'));
@@ -771,7 +772,7 @@ describe('archives : une vue à part des sources', () => {
     assert.ok(archives.includes('data-view="archives" aria-pressed="true">Archives'));
     assert.ok(archives.includes('Lettre de 1915') && archives.includes('Carte postale') && !archives.includes('Mariage'));
     assert.ok(archives.includes('2 documents : les papiers de famille'));
-    assert.ok(!archives.includes('id="lib-kind"') && archives.includes('id="lib-q"'), 'une seule nature : pas de choix');
+    assert.ok(!archives.includes('data-act="lib-kind"') && archives.includes('id="lib-q"'), 'une seule nature : pas de choix');
     assert.ok(archives.includes('ROUX - 1 document'));
     setLibraryFilter(undefined, 'durand');
     const list = document.getElementById('libList').innerHTML;
