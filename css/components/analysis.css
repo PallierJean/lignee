@@ -2233,3 +2233,137 @@
   text-align: right;
   white-space: nowrap;
 }
+
+/* ---------- Filters in one panel: chips, search, letters ---------- */
+.filter-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.chips-l {
+  min-width: 7.5em;
+  font-size: .75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--muted);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: .8125rem;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+}
+
+.chip .n {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 60%, transparent);
+  font-family: var(--f-mono);
+  font-size: .7188rem;
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.chip[aria-pressed="true"] .n {
+  background: color-mix(in srgb, var(--accent-ink) 25%, transparent);
+}
+
+/* The search, small, with its magnifier; the letters beside it */
+.filter-find {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.filter-find .reg-letters {
+  margin: 0;
+}
+
+.find-box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 1 260px;
+}
+
+.find-box svg {
+  position: absolute;
+  left: 10px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.find-box input {
+  width: 100%;
+  padding: 5px 10px 5px 30px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: .875rem;
+}
+
+.find-box input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* The address copied on the requests, at the end of the buttons */
+.acts-cc {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: .8125rem;
+  color: var(--muted);
+}
+
+.acts-cc input {
+  width: 15em;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: .8125rem;
+}
+
+.filter-find:first-child {
+  padding-top: 0;
+  border-top: 0;
+}

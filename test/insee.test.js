@@ -569,10 +569,12 @@ describe('actes de décès à demander, par commune', () => {
     assert.match(copied, /- Petit Rose, décédé\(e\) en 1930 à Octeville \(50\) \(numéro d’acte inconnu\)/);
 
     // Le menu : avec le numéro de l'INSEE d'un côté, avant 1970 de l'autre
-    assert.match(out, /<select id="acts-kind"><option value="all" selected>Tous \(3\)<\/option><option value="insee">En mairie, avec le numéro de l’INSEE \(1\)<\/option><option value="old">En mairie, décès d’avant 1970 \(2\)<\/option><\/select>/);
+    assert.match(out, /data-act="acts-kind" data-key="all" aria-pressed="true" title="Tous \(3\)">Tous <span class="n">3<\/span>/);
+    assert.match(out, /data-act="acts-kind" data-key="insee" aria-pressed="false" title="En mairie, avec le numéro de l’INSEE \(1\)">Mairie, n° INSEE <span class="n">1<\/span>/);
+    assert.match(out, /data-key="old" aria-pressed="false" title="En mairie, décès d’avant 1970 \(2\)">Avant 1970 <span class="n">2<\/span>/);
     setActsKind('old');
     let shown = html('paneAnalysis');
-    assert.match(shown, /<option value="old" selected>/);
+    assert.match(shown, /data-key="old" aria-pressed="true"/);
     assert.match(shown, /Bertrand Louis|Louis BERTRAND/);
     assert.doesNotMatch(shown, /acte n° 412/, 'pas l’acte numéroté');
     await copyActs();
@@ -622,12 +624,14 @@ describe('actes de décès à demander, par commune', () => {
     assert.equal(S.people.get('h').actAsked, day);
     assert.equal(localStorage.getItem(REQ_KEY), '{}', 'plus rien dans le navigateur');
     // Le menu « Demandes », combiné au menu des actes : seulement ce qui reste à demander
-    assert.match(shown, /<select id="acts-status"><option value="all" selected>Toutes \(3\)<\/option><option value="todo">À demander \(2\)<\/option><option value="done">Demandées, en attente \(1\)<\/option><\/select>/);
+    assert.match(shown, /data-act="acts-status" data-key="all" aria-pressed="true"[^>]*>Toutes <span class="n">3<\/span>/);
+    assert.match(shown, /data-key="todo" aria-pressed="false"[^>]*>À demander <span class="n">2<\/span>/);
+    assert.match(shown, /data-key="done" aria-pressed="false" title="Demandées, en attente \(1\)">En attente <span class="n">1<\/span>/);
     setActsStatus('todo');
     shown = html('paneAnalysis');
     assert.doesNotMatch(shown, /Octeville/, 'la mairie déjà sollicitée disparaît');
     assert.match(shown, /Limoges \(87\)/);
-    assert.match(shown, /<option value="all" selected>Tous \(2\)<\/option><option value="insee">En mairie, avec le numéro de l’INSEE \(1\)<\/option><option value="old">En mairie, décès d’avant 1970 \(1\)<\/option>/, 'le menu des actes compte ce qui reste à demander');
+    assert.match(shown, /data-key="all" aria-pressed="true"[^>]*>Tous <span class="n">2<\/span>.*data-key="insee"[^>]*>Mairie, n° INSEE <span class="n">1<\/span>.*data-key="old"[^>]*>Avant 1970 <span class="n">1<\/span>/s, 'le menu des actes compte ce qui reste à demander');
     setActsKind('old');
     shown = html('paneAnalysis');
     assert.match(shown, /Louis BERTRAND/);
@@ -661,7 +665,7 @@ describe('actes de décès à demander, par commune', () => {
     renderAnalysis();
     let out = html('paneAnalysis');
     assert.match(out, /2 actes sur 2 déjà demandés/, 'les demandes du navigateur comptent encore');
-    assert.doesNotMatch(out, /id="acts-status"/, 'toutes en retard : rien à choisir');
+    assert.doesNotMatch(out, /data-act="acts-status"/, 'toutes en retard : rien à choisir');
     assert.match(out, /Sans réponse depuis \d+ semaines/);
     assert.match(out, /data-act="acts-remind" data-i="0">Relancer/);
     assert.doesNotMatch(out, /acts-town done/, 'une demande en retard ne s’estompe pas');
@@ -680,7 +684,7 @@ describe('actes de décès à demander, par commune', () => {
     assert.equal(localStorage.getItem(REQ_KEY), '{}');
     out = html('paneAnalysis');
     assert.match(out, /, relancé le /);
-    assert.match(out, /<option value="done">Demandées, en attente \(1\)<\/option><option value="late">Sans réponse depuis 6 semaines \(1\)<\/option>/);
+    assert.match(out, /data-key="done"[^>]*title="Demandées, en attente \(1\)">En attente <span class="n">1<\/span><\/button><button[^>]*data-key="late"[^>]*title="Sans réponse depuis 6 semaines \(1\)">À relancer <span class="n">1<\/span>/);
     await A.undo();
     assert.equal(S.people.get(reminded).actReminded, undefined);
   });

@@ -470,25 +470,30 @@ export function setActsStatus(status) {
   renderAnalysis();
 }
 
-/** One menu: "all" then the choices given, each with its count. */
-const filterMenu = (id, label, keys, counts, chosen) => `<label class="fld ${id}"><span>${t(label)}</span><select id="${id}">`
-  + ['all', ...keys].map((k) => `<option value="${k}"${k === chosen ? ' selected' : ''}>${esc(t(label + '.' + k, counts[k]))}</option>`).join('')
-  + '</select></label>';
+/**
+ * One row of chips: "all" then the choices given, each with its count; the chosen one pressed.
+ * `act` is the action of a click (data-key: the choice), the full wording in the chip's tooltip.
+ */
+const chipRow = (act, label, keys, counts, chosen) => `<div class="chips" role="group" aria-label="${esc(t(label))}"><span class="chips-l">${t(label)}</span>`
+  + ['all', ...keys].map((k) => `<button type="button" class="chip" data-act="${act}" data-key="${k}" aria-pressed="${k === chosen}" title="${esc(t(label + '.' + k, counts[k]))}">`
+    + `${esc(t(label + '.chip.' + k))} <span class="n">${counts[k]}</span></button>`).join('') + '</div>';
 
 /**
- * The two menus, side by side: kind of certificate and request. Each counts the certificates the other
- * leaves; a choice no certificate has isn't offered, a menu with a single choice isn't shown.
+ * The filters of the certificates, in one panel: kind of certificate and request as chips (each counts
+ * the certificates the other leaves; a choice no certificate has isn't offered, a row with a single choice
+ * isn't shown), then the search and the letters of the surnames.
  */
-function actsMenus(groups, extra = '') {
+function actsFilters(groups) {
   const asked = requestedActs();
   const all = actCounts(groups, asked);
   const { kind, status } = chosenFilters(groups, asked);
   const kinds = ACT_KINDS.filter((k) => k !== 'all' && all.kind[k]);
   const statuses = ACT_STATUSES.filter((k) => k !== 'all' && all.status[k]);
-  const menus = (kinds.length > 1 ? filterMenu('acts-kind', 'acts.kind', kinds, actCounts(byStatus(groups, status, asked), asked).kind, kind) : '')
-    + (statuses.length > 1 ? filterMenu('acts-status', 'acts.status', statuses, actCounts(byKind(groups, kind), asked).status, status) : '');
-  const search = `<label class="fld acts-q"><span>${t('lib.search')}</span><input id="acts-q" type="search" value="${esc(actsQuery)}" placeholder="${t('acts.searchPlaceholder')}" autocomplete="off"></label>`;
-  return `<div class="acts-menus">${menus}${search}${extra}</div>`;
+  const rows = (kinds.length > 1 ? chipRow('acts-kind', 'acts.kind', kinds, actCounts(byStatus(groups, status, asked), asked).kind, kind) : '')
+    + (statuses.length > 1 ? chipRow('acts-status', 'acts.status', statuses, actCounts(byKind(groups, kind), asked).status, status) : '');
+  const search = `<label class="find-box"><span class="sr">${t('lib.search')}</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`
+    + `<input id="acts-q" type="search" value="${esc(actsQuery)}" placeholder="${t('acts.searchPlaceholder')}" autocomplete="off"></label>`;
+  return `<div class="filter-panel">${rows}<div class="filter-find">${search}${actsLetters(groups)}</div></div>`;
 }
 
 /** A certificate in plain text, as written in a request to the town hall; `former`: town of death if since merged. */
@@ -565,13 +570,13 @@ function actsView() {
     + (archives.length ? hint(t(death ? 'acts.archivesHint' : 'acts.archivesHintCivil', archives.reduce((n, g) => n + g.rows.length, 0), archives.length)) : '')
     + (askedN ? hint(t('acts.askedCount', askedN, total)) : '')
     + hint(t('acts.ccHint'));
-  const cc = `<label class="fld acts-cc"><span>${t('acts.cc')}</span><input type="email" id="actsCc" autocomplete="email" value="${esc(ccEmail())}" placeholder="${t('acts.ccPlaceholder')}"></label>`;
+  // The address copied on the requests: small, at the end of the buttons that send them
+  const cc = `<label class="acts-cc"><span>${t('acts.ccShort')}</span><input type="email" id="actsCc" autocomplete="email" value="${esc(ccEmail())}" placeholder="${t('acts.ccPlaceholder')}" title="${esc(t('acts.ccHint'))}"></label>`;
   return types + `<div class="hint an-hint acts-summary">${t('acts.summary', total, every.length, askedN)} ${infoTip('actsInfo', info)}</div>`
-    + actsMenus(every, cc)
-    + actsLetters(every)
+    + actsFilters(every)
     + `<div class="row-btns reg-tools"><button class="btn small" type="button" data-act="acts-copy">${t('acts.copyAll')}</button>`
     + (hallsToFind(groups).length && !hallsBusy ? `<button class="btn small primary" type="button" data-act="acts-halls">${t('acts.findAll')}</button>` : '')
-    + `<button class="btn small" type="button" data-act="acts-csv">${t('acts.csv')}</button></div>`
+    + `<button class="btn small" type="button" data-act="acts-csv">${t('acts.csv')}</button>${cc}</div>`
     + (hallsBusy ? `<p class="hint an-hint">${t('acts.hallsProgress', hallsBusy.done, hallsBusy.total)}</p>` : '')
     + readyBlock(groups)
     + (groups.length ? '' : `<p class="nofocus">${t(queryWords(actsQuery).length ? 'acts.noneFound' : 'acts.noneShown')}</p>`)

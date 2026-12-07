@@ -268,6 +268,8 @@ const CLICK_ACTIONS = {
   'acts-csv': () => exportActsCsv(),
   'acts-hall': (el) => findActsHall(Number(el.dataset.i)),
   'acts-type': (el) => setActsType(el.dataset.type),
+  'acts-kind': (el) => setActsKind(el.dataset.key),
+  'acts-status': (el) => setActsStatus(el.dataset.key),
   'acts-asked': once((el) => A.setActRequests(askedPatches(Number(el.dataset.i)))),
   'acts-remind': once((el) => {
     const { patches, url } = remindPatches(Number(el.dataset.i));
@@ -720,8 +722,6 @@ export function bindEvents() {
     if (el.id === 'actsCc') setActsCc(el.value);
     if (el.id === 'src-cite' && el.value) A.citeDraftSource(el.value);
     if (el.id === 'lib-kind' || el.id === 'sg-lib-kind') setLibraryFilter(el.value);
-    if (el.id === 'acts-kind') setActsKind(el.value);
-    if (el.id === 'acts-status') setActsStatus(el.value);
     if (el.id === 'tasks-kind') setTasksFilter({ kind: el.value });
     if (el.id === 'tasks-status') setTasksFilter({ status: el.value });
     if (el.id === 'textSel') A.setTextSize(el.value);
