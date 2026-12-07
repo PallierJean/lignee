@@ -382,11 +382,29 @@ const byQuery = (groups) => {
   return words.length ? keepRows(groups, (g, r) => (r.people || [r.id]).some((id) => P(id) && matchesWords(P(id), words))) : groups;
 };
 
-/** The groups shown: the certificates of the kind and status chosen (both menus at once), and searched. */
+// A to Z: the certificates of the people whose surname (or maiden name) starts with the letter
+let actsLetter = '';
+const rowInitials = (r) => (r.people || [r.id]).flatMap((id) => (P(id) ? [surname(P(id)), maiden(P(id))] : [])).map(initial).filter(Boolean);
+const byLetter = (groups) => (actsLetter ? keepRows(groups, (g, r) => rowInitials(r).includes(actsLetter)) : groups);
+
+/** The groups shown: the certificates of the kind and status chosen (both menus at once), searched, by letter. */
 function shownActGroups(groups = actGroups()) {
   const asked = requestedActs();
   const { kind, status } = chosenFilters(groups, asked);
-  return byQuery(byStatus(byKind(groups, kind), status, asked));
+  return byLetter(byQuery(byStatus(byKind(groups, kind), status, asked)));
+}
+
+/** Chooses the letter of the surnames shown; the same letter again shows them all. */
+export function setActsLetter(letter) {
+  actsLetter = actsLetter === letter ? '' : letter;
+  renderAnalysis();
+}
+
+/** The row of letters over the certificates: those of the surnames among them. */
+function actsLetters(every) {
+  const present = new Set(every.flatMap((g) => g.rows.flatMap(rowInitials)));
+  if (!present.has(actsLetter)) actsLetter = '';
+  return letterBar(present, actsLetter, 'acts-letter', t('reg.letters'));
 }
 
 /** Searches the certificates by name; the field keeps the cursor through the redraw. */
@@ -550,6 +568,7 @@ function actsView() {
   const cc = `<label class="fld acts-cc"><span>${t('acts.cc')}</span><input type="email" id="actsCc" autocomplete="email" value="${esc(ccEmail())}" placeholder="${t('acts.ccPlaceholder')}"></label>`;
   return types + `<div class="hint an-hint acts-summary">${t('acts.summary', total, every.length, askedN)} ${infoTip('actsInfo', info)}</div>`
     + actsMenus(every, cc)
+    + actsLetters(every)
     + `<div class="row-btns reg-tools"><button class="btn small" type="button" data-act="acts-copy">${t('acts.copyAll')}</button>`
     + (hallsToFind(groups).length && !hallsBusy ? `<button class="btn small primary" type="button" data-act="acts-halls">${t('acts.findAll')}</button>` : '')
     + `<button class="btn small" type="button" data-act="acts-csv">${t('acts.csv')}</button></div>`

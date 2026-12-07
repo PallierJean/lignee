@@ -8,7 +8,7 @@ import {
 } from '../js/model/insee.js';
 import { inseePending, checkInsee, inseeResults, inseeMatch, ignoreInsee, forgetInsee, resetInseeMemo } from '../js/services/insee.js';
 import { resetHistory } from '../js/services/history.js';
-import { renderAnalysis, startInsee, inseeSendCode, inseeSendAuth, copyActs, exportActsCsv, findActsHall, findAllActsHalls, resetActsHalls, setActsCc, setActsKind, setActsQuery, setActsStatus, askedPatches, remindPatches } from '../js/ui/analysis.js';
+import { renderAnalysis, startInsee, inseeSendCode, inseeSendAuth, copyActs, exportActsCsv, findActsHall, findAllActsHalls, resetActsHalls, setActsCc, setActsKind, setActsQuery, setActsLetter, setActsStatus, askedPatches, remindPatches } from '../js/ui/analysis.js';
 import { REQ_KEY } from '../js/config.js';
 import { findTownHall, findArchives, resetTownHalls } from '../js/services/town-hall.js';
 import { setLang } from '../js/i18n.js';
@@ -596,6 +596,16 @@ describe('actes de décès à demander, par commune', () => {
     setActsQuery('zzz');
     assert.match(html('paneAnalysis'), /Aucun acte pour cette recherche/);
     setActsQuery('');
+
+    // De A à Z sur le nom de famille
+    setActsLetter('P');
+    shown = html('paneAnalysis');
+    assert.match(shown, /Octeville/);
+    assert.doesNotMatch(shown, /Limoges/);
+    assert.match(shown, /data-act="acts-letter" data-letter="P" aria-pressed="true"/);
+    assert.match(shown, /data-letter="Z" aria-pressed="false" disabled>/);
+    setActsLetter('P'); // une seconde fois : tous
+    assert.match(html('paneAnalysis'), /Limoges/);
 
     // « Déjà demandé » : gardé dans la fiche ; un second clic l'annule
     const day = new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
