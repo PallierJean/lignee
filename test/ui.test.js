@@ -668,6 +668,32 @@ describe('bibliothèque de sources', () => {
   });
 });
 
+describe('bibliothèque de sources : actes de naissance', () => {
+  beforeEach(openExample);
+
+  test('tous écrits « Acte n°16 · Ville (département) »', async () => {
+    loadTree([
+      person('a', { given: 'Jean', surname: 'Roux', birthPlace: 'la Borie, Hautefort (Dordogne)', citations: [{ id: 'c1', source: 'S1', fact: 'birth' }] }),
+      person('f', { given: 'Paul', surname: 'Roux', citations: [{ id: 'c2', source: 'S1', fact: 'birth', role: 'father' }] }),
+      person('b', { given: 'Marie', surname: 'Roux', birthPlace: 'Lyon (69)', citations: [{ id: 'c3', source: 'S2', fact: 'birth' }] }),
+      person('c', { given: 'Anne', surname: 'Roux', citations: [{ id: 'c4', source: 'S3', fact: 'birth' }] }),
+      person('d', { given: 'Luc', surname: 'Roux', citations: [{ id: 'c5', source: 'S4', fact: 'birth' }] }),
+    ]);
+    S.sources = new Map([
+      ['S1', { kind: 'birth', title: 'Acte n°4' }],
+      ['S2', { kind: 'birth', title: 'Naissance de Marie', ref: '16' }],
+      ['S3', { kind: 'birth', title: 'Naissance d’Anne', place: 'Tulle (19)', ref: 'AD19, 4 E 12, vue 35' }],
+      ['S4', { kind: 'birth', title: 'Naissance de Luc' }],
+    ]);
+    S.focus = 'a';
+    const out = view('sources');
+    assert.ok(out.includes('Acte n°4 · Hautefort (24)'), 'ville de naissance de l’enfant, pas du père ; numéro du département');
+    assert.ok(out.includes('Acte n°16 · Lyon (69)</p>'), 'numéro pris dans la référence, pas répété');
+    assert.ok(out.includes('Acte de naissance · Tulle (19)<small class="lib-ref">AD19, 4 E 12, vue 35</small>'), 'sans numéro : la cote dessous');
+    assert.ok(out.includes('Naissance de Luc'), 'ni numéro ni lieu : le titre tel quel');
+  });
+});
+
 describe('bibliothèque de sources : filtres', () => {
   beforeEach(openExample);
 
@@ -687,7 +713,7 @@ describe('bibliothèque de sources : filtres', () => {
     setLibraryFilter('', 'lyon');
     assert.ok(list().includes('Mariage') && !list().includes('Recensement'));
     setLibraryFilter('', 'durand');
-    assert.ok(list().includes('Naissance') && !list().includes('Mariage'), 'recherche par personne');
+    assert.ok(list().includes('Paris') && !list().includes('Mariage'), 'recherche par personne');
     setLibraryFilter('', 'zzz');
     assert.ok(list().includes('Aucun document ne correspond'));
     setLibraryFilter('', '');

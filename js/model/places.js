@@ -175,3 +175,31 @@ export function datedBirths() {
   }
   return out;
 }
+
+/* ---------- Birth records ---------- */
+
+// "Acte n°16", "n° 12", "No. 7", "numéro 3": the number after the word
+const NUMBER_IN_TEXT = /(?:\bn\s*[°º.]|\bno\b\.?|\bnum[ée]ro\b)\s*(\d+)/i;
+// A reference that is a number alone: "16", "n°16", "acte 16"
+const NUMBER_ALONE = /^\s*(?:acte\s*)?(?:n\s*[°º.]?\s*)?(\d+)\s*$/i;
+
+/**
+ * The number of a record: in its title ("Acte n°16"), or its reference when it is a number or names
+ * one ("16", "registre 1902, n°16"). `refIsNumber`: the reference says nothing more. null without one.
+ */
+export function actNumber(src) {
+  const ref = String(src.ref || '');
+  const alone = NUMBER_ALONE.exec(ref);
+  const m = NUMBER_IN_TEXT.exec(String(src.title || '')) || alone || NUMBER_IN_TEXT.exec(ref);
+  return m ? { n: m[1], refIsNumber: !!alone } : null;
+}
+
+/**
+ * The town of a birth with its department's number: "Castelnau-d'Aude (11)", without the hamlet;
+ * the country follows outside France. '' for no place.
+ */
+export function birthTown(place) {
+  const { city, dept, country } = parsePlace(place);
+  if (!city) return country;
+  return formatPlace({ city, dept: departmentCode(dept) || dept, country });
+}

@@ -1191,6 +1191,13 @@
   margin: 0;
 }
 
+.lib-ref {
+  display: block;
+  font-weight: 400;
+  font-size: .8125rem;
+  color: var(--muted);
+}
+
 .lib-who {
   font-size: .8125rem;
   color: var(--muted);

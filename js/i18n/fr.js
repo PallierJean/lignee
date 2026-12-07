@@ -960,6 +960,7 @@ export const FR = {
   'lib.noArchive': 'Aucune archive dans cet arbre. Une image de la galerie s’y range avec « Classer aux archives », et une source de type « Archives familiales » y figure aussi.',
   'lib.archiveHint': (n) => `${n} document${s(n)} : les papiers de famille et les images classées depuis la galerie. Elles restent citées par les fiches, comme les autres sources.`,
   'lib.noName': 'Sans nom',
+  'lib.actNo': (n) => `Acte n°${n}`,
   'lib.untitled': 'sans titre',
   'lib.citedBy': 'Cité par',
   'an.gallery': 'Galerie',
