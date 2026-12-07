@@ -963,6 +963,13 @@ describe('événements de la page', () => {
     assert.equal(S.analysis, 'time', 'a theme reopens the last view seen in it');
     click({ act: 'space', space: 'images' });
     assert.equal(S.analysis, 'gallery');
+    // The full-size map, then the Analysis map: drawn there, not "shown in place of the tree"
+    key('6');
+    assert.equal(S.stage, 'map');
+    A.setSpace('time');
+    A.setAnalysisView('map');
+    assert.equal(S.stage, '', 'the analysis closes the full-size map it hides');
+    assert.doesNotMatch(html('paneAnalysis'), /affichée en grand à la place de l’arbre/);
     key('6');
     assert.deepEqual([S.tab, S.stage], ['record', 'map']);
     assert.match(el('main').className, /\bover-tree\b/, 'no tree tools over the map');

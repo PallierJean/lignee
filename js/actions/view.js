@@ -92,8 +92,7 @@ export function setSpace(name, fromHistory) {
     // A theme of the analysis: the view last seen in it, or its first
     S.tab = 'analysis';
     S.analysis = lastOf[name] || firstView(name);
-  }
-  else if (name === 'acts') {
+  } else if (name === 'acts') {
     S.tab = 'analysis';
     S.analysis = 'acts';
   } else if (name === 'analysis') {
@@ -103,6 +102,9 @@ export function setSpace(name, fromHistory) {
     S.tab = 'record';
     S.stage = name === 'tree' ? '' : name;
   }
+  // The register and the analysis hide the tree and what replaces it: the full-size map, sources
+  // or gallery close, or the Analysis map would think it is shown there
+  if (S.tab !== 'record') S.stage = '';
   if (narrow()) {
     if (S.sheet && S.tab !== 'record') closeSheet();
     // Back from a space comes back to the tree, as in a phone app
