@@ -2414,3 +2414,19 @@
     transition: none;
   }
 }
+
+/* In the map's narrow column, the note opens towards the left, inside the column */
+.map-side .info-tip {
+  position: static;
+}
+
+.map-side .info-pop {
+  left: 0;
+  right: 0;
+  width: auto;
+}
+
+.map-side .acts-summary,
+.map-side .reg-tools {
+  position: relative;
+}

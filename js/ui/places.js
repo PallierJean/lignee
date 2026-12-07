@@ -13,6 +13,7 @@ import { cityUses, migrations, datedBirths, parsePlace } from '../model/places.j
 import { departmentCode, departmentName } from '../model/departments.js';
 import { knownPlaces, locatePlaces, placesToLocate, placesToRelocate } from '../services/geocode.js';
 import { toast } from './toast.js';
+import { noteLine, infoTip } from './analysis.js';
 
 let W = 340;         // size of the map: the Analysis panel's, or the screen's full size
 let H = 360;
@@ -268,16 +269,17 @@ export function mapView(size = { w: 340, h: 360 }) {
       + `<button class="btn small" type="button" data-act="map-zoom" data-d="-1" aria-label="${t('ctl.zoomOut')}">−</button>`
       + `<button class="btn small" type="button" data-act="map-region">${t('map.fit')}</button>${chips}</div>`
       + `<div class="map-box" id="mapBox">${mapBox()}</div><div class="map-time" id="mapTime">${timelineHTML()}</div>`;
-    html += `<p class="hint an-hint map-credit">${t('map.credit')}</p>`
-      + `<p class="hint an-hint">${t('map.help')}</p><div id="mapPlace">${placeHTML(points)}</div>`;
+    html += noteLine('mapInfo', '', t('map.help'), t('map.legend'))
+      + `<p class="hint an-hint map-credit">${t('map.credit')}</p><div id="mapPlace">${placeHTML(points)}</div>`;
   } else {
     main = `<p class="nofocus">${t('map.none')}</p>`;
   }
-  html += `<p class="hint an-hint">${t('map.legend')}</p>`;
+  if (!points.length) html += noteLine('mapInfo', '', t('map.legend'));
   if (busy) html += `<p class="hint an-hint">${t('map.progress', busy.done, busy.total)}</p>`;
   else if (missing.length) {
-    html += `<div class="row-btns reg-tools"><button class="btn small" type="button" data-act="map-locate">${t('map.locate', missing.length)}</button></div>`
-      + `<p class="hint an-hint">${t('map.privacy')}</p>`;
+    // What is sent, and where, behind the ⓘ beside the button that sends it
+    html += `<div class="row-btns reg-tools"><button class="btn small" type="button" data-act="map-locate">${t('map.locate', missing.length)}</button>`
+      + `${infoTip('mapPrivacy', `<span class="ip">${t('map.privacy')}</span>`)}</div>`;
   }
   if (notFound.length) html += `<p class="hint an-hint">${t('map.notFound', esc(notFound.map((x) => x.name).join(', ')))}</p>`;
   if (moves.length) {
