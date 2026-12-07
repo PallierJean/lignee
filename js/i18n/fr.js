@@ -1033,6 +1033,7 @@ export const FR = {
   'acts.kind.old': (n) => `En mairie, décès d’avant 1970 (${n})`,
   'acts.kind.archives': (n) => `Aux archives départementales, avant 1800 (${n})`,
   'acts.kind.hall': (n) => `En mairie (${n})`,
+  'acts.typeLabel': 'Type d’acte',
   'acts.types': 'Actes à demander',
   'acts.type.death': 'Décès',
   'acts.type.birth': 'Naissances',
