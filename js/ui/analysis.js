@@ -3,7 +3,7 @@ import { S } from '../state.js';
 import { facesButton } from './faces.js';
 import { $, esc, setHTML } from '../utils/dom.js';
 import { t, getLang } from '../i18n.js';
-import { P, fullName, longName, queryWords, matchesWords, lifeYears, eventLabel, allMedia, sourcesOf, factLabel, photoSrc, SOURCE_KINDS, ARCHIVE_KIND, surname, maiden, given } from '../model/people.js';
+import { P, fullName, longName, photoOf, avatarOf, queryWords, matchesWords, lifeYears, eventLabel, allMedia, sourcesOf, factLabel, photoSrc, SOURCE_KINDS, ARCHIVE_KIND, surname, maiden, given } from '../model/people.js';
 import { relationship } from '../model/kinship.js';
 import { currentIssues, tidyPatches } from '../model/checks.js';
 import { treeStats } from '../model/stats.js';
@@ -58,9 +58,25 @@ const personLink = (id) => `<button class="link" type="button" data-act="person-
 
 /* ---------- Kinship ---------- */
 
+/** The path from one person to the other, person by person: the common ancestors stand out. */
+function kinPath(r) {
+  if (r.path.length < 2) return '';
+  const top = new Set(r.type === 'blood' ? r.ancestors : []);
+  const node = (id) => {
+    const q = P(id);
+    return `<li class="kp-node${top.has(id) ? ' top' : ''}"><button type="button" data-act="person-open" data-id="${esc(id)}">`
+      + `<img src="${esc(photoOf(q) || avatarOf(q.sex))}" alt=""><span>${name(id)}</span><small>${esc(lifeYears(q))}</small></button></li>`;
+  };
+  return `<ol class="kin-path" aria-label="${t('kin.pathLabel')}">${r.path.filter((id) => P(id)).map(node).join('<li class="kp-link" aria-hidden="true"></li>')}</ol>`;
+}
+
 function kinResult() {
   const { kinA: a, kinB: b } = S;
-  if (!P(a) || !P(b)) return `<p class="nofocus">${t('kin.hint')}</p>`;
+  if (!P(a) || !P(b)) {
+    return `<div class="empty-state kin-empty"><svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><circle cx="14" cy="16" r="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="34" cy="16" r="6" fill="none" stroke="currentColor" stroke-width="2"/>`
+      + '<path d="M14 22v6c0 4 4 7 10 7s10-3 10-7v-6M24 35v7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+      + `<p>${t('kin.hint')}</p></div>`;
+  }
   const r = relationship(a, b);
   const sex = P(a).sex;
   let text = t('kin.none');
@@ -70,8 +86,8 @@ function kinResult() {
   if (r.type === 'blood') {
     text = t('kin.is', name(a), t('kin.term', r.da, r.db, sex, r.half), name(b), sex);
     const names = r.ancestors.map(name).join(' × ');
-    extra = `<p>${t('kin.ancestors', names, r.ancestors.length)}</p>`
-      + (r.da && r.db ? `<p class="hint">${t('kin.gens', r.da, r.db)}</p>` : '');
+    extra = `<p class="kin-sub">${t('kin.ancestors', names, r.ancestors.length)}`
+      + (r.da && r.db ? ` · ${t('kin.gens', r.da, r.db)}` : '') + '</p>';
   }
   if (r.type === 'alliance') {
     const viaSex = P(r.via).sex;
@@ -79,22 +95,29 @@ function kinResult() {
     text = r.viaSide === 'a'
       ? t('kin.viaA', name(a), name(r.via), name(b), t('kin.term', da, db, viaSex, half), sex, viaSex)
       : t('kin.viaB', name(a), name(r.via), name(b), t('kin.term', da, db, sex, half), sex, viaSex);
-    extra = `<p class="hint">${t('kin.alliance')}</p>`;
+    extra = `<p class="kin-sub">${t('kin.alliance')}</p>`;
   }
   const button = r.path.length > 1 && !S.kinShow
-    ? `<button class="btn small" type="button" data-act="kin-show">${t('kin.show')}</button>` : '';
+    ? `<button class="btn small primary" type="button" data-act="kin-show">${t('kin.show')}</button>` : '';
   const hide = S.kinShow ? `<button class="btn small" type="button" data-act="kin-hide">${t('kin.hide')}</button>` : '';
-  return `<div class="kin-result"><p class="kin-text">${text}</p>${extra}`
-    + (button || hide ? `<div class="row-btns">${button}${hide}</div>` : '') + '</div>';
+  return `<section class="kin-result${r.type === 'none' ? ' none' : ''}"><p class="kin-text">${text}</p>${extra}${kinPath(r)}`
+    + (button || hide ? `<div class="row-btns">${button}${hide}</div>` : '') + '</section>';
 }
 
 function kinView() {
-  // Searched as in the header: by name, first names, years…
-  const pick = (id, label, value) => `<div class="fld pick"><span id="${id}-lbl">${t(label)}</span>`
-    + `<input id="${id}" aria-labelledby="${id}-lbl" type="search" value="${esc(P(value) ? longName(P(value)) : '')}" placeholder="${t('kin.pick')}"`
-    + ` autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}List">`
-    + `<ul class="find-list" id="${id}List" role="listbox" aria-label="${t('find.list')}" hidden></ul></div>`;
-  return `<div class="an-form">${pick('kinA', 'kin.first', S.kinA)}${pick('kinB', 'kin.second', S.kinB)}</div>${kinResult()}`;
+  // Each person in a card: their portrait and years once chosen, the search under (as in the header)
+  const pick = (id, label, value) => {
+    const q = P(value);
+    const who = q ? `<div class="kin-who"><img src="${esc(photoOf(q) || avatarOf(q.sex))}" alt=""><div><b>${esc(fullName(q))}</b><small>${esc(lifeYears(q))}</small></div></div>`
+      : `<div class="kin-who blank"><span class="kin-q" aria-hidden="true">?</span><div><b>${t(label)}</b></div></div>`;
+    return `<div class="kin-card${q ? '' : ' blank'}">${who}<div class="fld pick"><span id="${id}-lbl" class="sr">${t(label)}</span>`
+      + `<input id="${id}" aria-labelledby="${id}-lbl" type="search" value="${esc(q ? longName(q) : '')}" placeholder="${t('kin.pick')}"`
+      + ` autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}List">`
+      + `<ul class="find-list" id="${id}List" role="listbox" aria-label="${t('find.list')}" hidden></ul></div></div>`;
+  };
+  const swap = `<button class="kin-swap" type="button" data-act="kin-swap" title="${t('kin.swap')}" aria-label="${t('kin.swap')}">`
+    + '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 5h9.5M10 2.5 12.5 5 10 7.5M13 11H3.5M6 8.5 3.5 11 6 13.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+  return `<div class="kin-pair">${pick('kinA', 'kin.first', S.kinA)}${swap}${pick('kinB', 'kin.second', S.kinB)}</div>${kinResult()}`;
 }
 
 /* ---------- Consistency ---------- */

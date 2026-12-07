@@ -811,6 +811,8 @@ export const EN = {
   'an.empty': 'The tree is empty: there is nothing to analyse yet.',
 
   'kin.ask': 'Relationship with…',
+  'kin.swap': 'Swap the two people',
+  'kin.pathLabel': 'Path of kinship, from one person to the other',
   'kin.first': 'First person',
   'kin.second': 'Second person',
   'kin.pick': 'Search for a person…',

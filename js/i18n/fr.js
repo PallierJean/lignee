@@ -836,6 +836,8 @@ export const FR = {
 
   // Kinship
   'kin.ask': 'Lien de parenté avec…',
+  'kin.swap': 'Échanger les deux personnes',
+  'kin.pathLabel': 'Chemin de parenté, d’une personne à l’autre',
   'kin.first': 'Première personne',
   'kin.second': 'Deuxième personne',
   'kin.pick': 'Rechercher une personne…',
