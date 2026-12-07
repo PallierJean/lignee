@@ -21,6 +21,7 @@ import {
 import { mediaGrid, addMediaTile, mediaGroups, taskMeta } from './record.js';
 import { treeTasks, groupTasks, countByKind, TASK_KINDS, TASK_STATUSES } from '../model/tasks.js';
 import { ICON_TO_GALLERY, ICON_TRASH } from './icons.js';
+import { initial, letterBar } from './letters.js';
 import { readLink, readSide, readText, unread, batchState } from './reading.js';
 import { toast } from './toast.js';
 import { downloadBlob, fileBase } from './transfer.js';
@@ -145,7 +146,12 @@ function placesView() {
   const uses = placesByDepartment();
   if (!uses.length) return `<p class="nofocus">${t('map.empty')}</p>`;
   if (!communesLoaded()) loadCommunes().then(renderAnalysis); // cities' departments, then redraw
+  // A to Z on the town's name (the country's, for a place abroad without a town)
+  const letterOf = (u) => { const pl = parsePlace(u.name); return initial(pl.city || pl.country || u.name); };
+  const present = new Set(uses.map(letterOf));
+  if (!present.has(S.placeLetter)) S.placeLetter = '';
   const rows = uses.map((u, i) => {
+    if (S.placeLetter && letterOf(u) !== S.placeLetter) return ''; // the index stays the place's own
     // Department contradicting the city: flagged, and already fixed in the fields when the city is unique
     const issue = placeDepartmentIssue(u.name);
     const city = parsePlace(u.name).city;
@@ -155,7 +161,7 @@ function placesView() {
       ? `${placeFields('pl-' + i, (issue && issue.fixed) || u.name)}<div class="row-btns"><button class="btn small" type="button" data-act="place-rename" data-i="${i}" data-from="${esc(u.name)}">${t('pl.rename')}</button></div>`
       : '') + '</li>';
   }).join('');
-  return `<p class="hint an-hint">${t('pl.hint')}</p><ul class="chks places">${rows}</ul>`;
+  return `<p class="hint an-hint">${t('pl.hint')}</p>${letterBar(present, S.placeLetter, 'place-letter', t('pl.letters'))}<ul class="chks places">${rows}</ul>`;
 }
 
 /** New text entered for the place on row `i`. */

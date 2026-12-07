@@ -134,6 +134,23 @@ describe('lieux en trois parties', () => {
     assert.equal(S.people.get('a').birthPlace, 'Paris');
   });
 
+  test('vue Lieux : filtre de A à Z sur le nom de la ville', () => {
+    resetApp();
+    loadTree([person('a', { birthPlace: 'Tulle (19)' }), person('b', { birthPlace: 'la Borie, Égletons (19)' }), person('c', { birthPlace: 'Bruxelles, Belgique' })]);
+    S.focus = 'a';
+    S.placeLetter = 'E';
+    A.setTab('analysis');
+    A.setAnalysisView('places');
+    const out = html('paneAnalysis');
+    assert.match(out, /Égletons/, 'la ville, pas le lieu-dit ; sans accent');
+    assert.doesNotMatch(out, /<b>Tulle/);
+    const i = placesByDepartment().findIndex((u) => u.name.includes('Égletons'));
+    assert.ok(out.includes(`id="pl-${i}-city"`), 'le champ garde le numéro du lieu');
+    assert.match(out, /data-letter="B" aria-pressed="false">B/);
+    assert.match(out, /data-letter="Z" aria-pressed="false" disabled>/);
+    S.placeLetter = '';
+  });
+
   test('vue Lieux : une ligne par lieu, renommage depuis ses trois champs', async () => {
     resetApp();
     resetHistory();
