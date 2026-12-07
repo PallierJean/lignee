@@ -1832,3 +1832,68 @@
   opacity: .35;
   cursor: default;
 }
+
+/* An ⓘ beside a short line: the explanations in a note, on hover, focus or touch */
+.info-tip {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.info-btn {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  font: italic 700 .6875rem/1 Georgia, serif;
+  cursor: help;
+}
+
+.info-btn:hover,
+.info-btn:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.info-pop {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: -8px;
+  width: min(460px, 80vw);
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .25);
+  color: var(--ink);
+  font-size: .8125rem;
+  line-height: 1.5;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .12s, visibility .12s;
+}
+
+.info-pop .ip {
+  display: block;
+  margin: 0 0 6px;
+}
+
+.info-pop .ip:last-child {
+  margin: 0;
+}
+
+.info-tip:hover .info-pop,
+.info-tip:focus-within .info-pop {
+  visibility: visible;
+  opacity: 1;
+}
+
+.acts-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

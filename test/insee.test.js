@@ -557,6 +557,8 @@ describe('actes de décès à demander, par commune', () => {
     renderAnalysis();
     const out = html('paneAnalysis');
     assert.match(out, /Dont 2 décès d’avant 1970/);
+    assert.match(out, /<div class="hint an-hint acts-summary">3 actes à demander à 2 destinataires <span class="info-tip">/, 'une ligne courte, le détail derrière ⓘ');
+    assert.match(out, /role="tooltip" id="actsInfo"><span class="ip">3 actes de décès à demander/);
     assert.match(out, /décès le 05 Juin 1940, sans numéro \(avant 1970\)/);
     assert.match(out, /Cherbourg-en-Cotentin \(50\)/, 'commune fusionnée depuis');
     assert.match(out, /décès en 1930 à Octeville \(50\), sans numéro/);
