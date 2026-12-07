@@ -1127,9 +1127,6 @@ export const EN = {
   'ins.f.deathPlace': 'Death place',
   'ins.f.deceased': 'Marked as living, but deceased according to INSEE',
   'ctl.gallery': 'Gallery',
-  'sg.back': 'Back to the tree',
-  'ctl.sources': 'Sources',
-  'ctl.map': 'Map',
   'ctl.fan': 'Fan chart',
   'ctl.line': 'Direct line',
   'ctl.photos': 'Photos',
@@ -1183,7 +1180,6 @@ export const EN = {
   'time.now': 'Today',
   'time.empty': 'No known date for this person.',
 
-  'map.onStage': 'The map is shown full size in place of the tree.',
   'map.label': 'Map of places and migrations',
   'map.empty': 'No place recorded in this tree.',
   'map.none': 'No place has been located yet.',

@@ -46,10 +46,9 @@
   d'acte, dans sa cote ou dans son titre (« Acte n°412 », comme l'ajoute la vérification INSEE :
   `hasDeathNumber`). Un seul filtre à la fois ; un second clic l'enlève. Le choix est gardé avec
   les préférences d'affichage (`filter`) ; l'éventail estompe aussi ses secteurs, l'impression l'ignore.
-- Les espaces Sources, Galerie et Carte s'affichent à la place de l'arbre, sur toute la largeur
-  (`renderStageGallery` dans `ui/render.js` pour la galerie) ; l'arbre reste dessiné dessous. L'espace
-  Arbre, la touche 1 ou Échap le ramènent (voir [Navigation](navigation.md)).
-- Dans l'espace Sources, un acte de naissance s'écrit toujours « Acte n°16 · Ville (11) » : le numéro
+- Sources, Galerie et Carte sont des vues de l'analyse, dans leur thème, sur toute la largeur ;
+  l'espace Arbre ou la touche 1 ramènent l'arbre (voir [Navigation](navigation.md)).
+- Dans la vue Sources, un acte de naissance s'écrit toujours « Acte n°16 · Ville (11) » : le numéro
   pris dans son titre ou sa cote (`actNumber`), la ville de naissance de l'enfant sans le hameau et
   le numéro du département (`birthTown`, `model/places.js`). La cote suit en petit quand elle dit
   autre chose que le numéro ; sans numéro, « Acte de naissance · Ville (11) ». Rien n'est modifié

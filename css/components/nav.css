@@ -574,13 +574,6 @@ body.resizing .side-grip::after {
   color: var(--muted);
 }
 
-/* ---------- Map, sources or gallery in place of the tree: no tree tools ---------- */
-
-.main.over-tree .stage-bar,
-.main.over-tree .legend-box {
-  display: none;
-}
-
 /* Phone: the copyright on one line above the navigation bar */
 @media (max-width: 900px) {
   .foot {
@@ -777,13 +770,8 @@ body.resizing .side-grip::after {
   border-radius: 999px;
 }
 
-/* The sources in the whole width, or in a wide panel (analysis: sources, archives): cards side
-   by side, three at most on a line, never narrower than 300 px */
-.sg-sources .lib-list {
-  grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 300px), calc((100% - 24px) / 3)), 1fr));
-  gap: 12px;
-}
-
+/* The sources in a wide panel (analysis: sources, archives): cards side by side, three at most
+   on a line, never narrower than 300 px */
 @container side (min-width: 720px) {
   .lib-list {
     grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 300px), calc((100% - 24px) / 3)), 1fr));
@@ -791,21 +779,3 @@ body.resizing .side-grip::after {
   }
 }
 
-.sg-sources .lib-filters {
-  max-width: 900px;
-}
-
-.sg-sources .lib-family h4 {
-  margin-top: 28px;
-}
-
-/* The screen's header: title and back button, a quiet page under them */
-.stage-gallery .sg-head h2 {
-  font-family: var(--f-display);
-  font-size: 1.5rem;
-  font-weight: 400;
-}
-
-.stage-gallery {
-  padding: 18px 24px 24px;
-}

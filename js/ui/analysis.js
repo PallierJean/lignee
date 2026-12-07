@@ -1296,9 +1296,6 @@ export function setLibraryLetter(letter) {
   setLibraryFilter();
 }
 
-/** Every source over the tree (toolbar button): the Sources view, its filters shared with the panel's. */
-export const stageSourcesHTML = () => `<div class="sg-sources">${sourcesView(false, 'sg-')}</div>`;
-
 /** Sets the Sources view's filters; the list alone is redrawn, the search field keeps the cursor. */
 export function setLibraryFilter(kind, query) {
   if (kind !== undefined) {
@@ -1310,8 +1307,6 @@ export function setLibraryFilter(kind, query) {
   const el = document.getElementById('libList');
   const archives = S.analysis === 'archives';
   if (el) el.innerHTML = libraryList(sourceLibrary(archives), archives);
-  const stage = document.getElementById('sg-libList');
-  if (stage) stage.innerHTML = libraryList(sourceLibrary());
 }
 
 /**
@@ -1406,21 +1401,12 @@ const galleryView = () => galleryHTML('all');
 
 /* ---------- Rendering ---------- */
 
-/** Redraws the map, in the Analysis tab or full size. */
-const refreshMap = () => {
-  renderAnalysis();
-  if (S.stage === 'map') refreshStage();
-};
+/** Redraws the map of the Analysis tab. */
+const refreshMap = () => renderAnalysis();
 setMapRefresh(refreshMap);
 
 /** Locates the places still unknown; the map follows. */
 export const startLocate = () => locateMissing(refreshMap);
-
-let refreshStage = () => {};
-/** The full-size map redraws through this (set by render.js, which imports this module). */
-export const onStageRefresh = (fn) => {
-  refreshStage = fn;
-};
 
 export function renderAnalysis() {
   const count = S.people.size ? shownIssues().shown.length : 0;
@@ -1441,7 +1427,7 @@ export function renderAnalysis() {
     + views.map(([view, label]) => `<button type="button" data-act="analysis-view" data-view="${view}" aria-pressed="${S.analysis === view}">${t(label)}</button>`).join('')
     + '</div></div>').join('');
   const body = {
-    kin: kinView, checks: checksView, places: placesView, dups: dupsView, insee: inseeView, acts: actsView, tasks: tasksView, stats: statsView, cal: calView, time: timeView, map: () => (S.stage === 'map' ? `<p class="nofocus">${t('map.onStage')}</p>` : mapView(analysisMapSize())), gallery: galleryView, sources: () => sourcesView(), archives: () => sourcesView(true),
+    kin: kinView, checks: checksView, places: placesView, dups: dupsView, insee: inseeView, acts: actsView, tasks: tasksView, stats: statsView, cal: calView, time: timeView, map: () => mapView(analysisMapSize()), gallery: galleryView, sources: () => sourcesView(), archives: () => sourcesView(true),
   }[S.analysis]();
   const before = S.analysis === 'map' && analysisMapSize();
   setHTML($('#paneAnalysis'), `<div class="an-layout"><nav class="an-nav" aria-label="${t('an.views')}" lang="${getLang()}">${nav}</nav>`

@@ -942,39 +942,26 @@ describe('événements de la page', () => {
     }
   });
 
-  test('navigation: the spaces, their keys 1 to 9, the themes of the analysis, the certificates apart', () => {
+  test('navigation: the tree, the register and the themes of the analysis, keys 1 to 6', () => {
     S.panel = false;
     click({ act: 'space', space: 'acts' });
-    assert.deepEqual([S.tab, S.analysis, S.panel], ['analysis', 'acts', true], 'the certificates: the analysis, opened in its panel');
-    assert.equal(el('navActs').getAttribute('aria-current'), 'page');
-    assert.equal(el('navDocs').getAttribute('aria-current'), null);
+    assert.deepEqual([S.tab, S.analysis, S.panel], ['analysis', 'acts', true], 'the certificates by their name: the analysis, opened in its panel');
+    assert.equal(el('navDocs').getAttribute('aria-current'), 'page', 'the certificates: in the documents');
     A.setAnalysisView('time');
     assert.equal(el('navTime').getAttribute('aria-current'), 'page', 'the timeline: the Time and places theme');
     assert.equal(el('navAnalysis').getAttribute('aria-current'), 'page', 'on a phone, the Analysis button stands for every theme');
     assert.match(html('paneAnalysis'), /<span class="an-gl">Temps et lieux<\/span>/);
     assert.doesNotMatch(html('paneAnalysis'), /<span class="an-gl">Vérifier<\/span>/, 'only the views of the theme');
     key('3');
-    assert.equal(S.analysis, 'acts');
-    key('7');
     assert.equal(S.analysis, 'kin', 'a theme not opened yet: its first view');
-    key('8');
-    assert.equal(S.analysis, 'tasks', 'the documents start on the research, the certificates having their own space');
-    key('9');
+    key('4');
+    assert.equal(S.analysis, 'acts', 'the documents reopen the certificates seen last');
+    key('5');
     assert.equal(S.analysis, 'time', 'a theme reopens the last view seen in it');
-    click({ act: 'space', space: 'images' });
+    key('6');
     assert.equal(S.analysis, 'gallery');
-    // The full-size map, then the Analysis map: drawn there, not "shown in place of the tree"
-    key('6');
-    assert.equal(S.stage, 'map');
-    A.setSpace('time');
-    A.setAnalysisView('map');
-    assert.equal(S.stage, '', 'the analysis closes the full-size map it hides');
-    assert.doesNotMatch(html('paneAnalysis'), /affichée en grand à la place de l’arbre/);
-    key('6');
-    assert.deepEqual([S.tab, S.stage], ['record', 'map']);
-    assert.match(el('main').className, /\bover-tree\b/, 'no tree tools over the map');
     key('1');
-    assert.deepEqual([S.tab, S.stage], ['record', '']);
+    assert.equal(S.tab, 'record');
     const typing = key('2', { target: target({}, 'q', 'input') });
     assert.equal(typing.prevented, undefined, 'a digit typed in a field stays in the field');
     assert.equal(S.tab, 'record');
@@ -1009,10 +996,9 @@ describe('événements de la page', () => {
     document.activeElement = find;
     find.value = 'carte';
     fire('input', { target: find });
-    assert.match(el('findList').innerHTML, /data-act="find-cmd" data-cmd="space-map"/);
-    assert.match(el('findList').innerHTML, /data-cmd="an-map"/, 'the map of the analysis too');
+    assert.match(el('findList').innerHTML, /data-act="find-cmd" data-cmd="an-map"/, 'the map, a view of the analysis');
     key('Enter', { target: find });
-    assert.equal(S.stage, 'map', 'Enter runs the first command');
+    assert.deepEqual([S.tab, S.analysis], ['analysis', 'map'], 'Enter runs the first command');
     A.setSpace('tree');
     document.activeElement = find;
     find.value = 'cam';

@@ -5,7 +5,7 @@ import { S, savePrefs, space } from '../state.js';
 import { $ } from '../utils/dom.js';
 import { undoAction, redoAction } from '../services/storage.js';
 import { renderTree, scrollToFocus, treeMargins } from '../tree/render.js';
-import { renderAll, renderSide, afterData, renderStageGallery } from '../ui/render.js';
+import { renderAll, renderSide, afterData } from '../ui/render.js';
 import { renderControls } from '../ui/header.js';
 import { captureDraft } from '../ui/form.js';
 import { toast, reportError } from '../ui/toast.js';
@@ -63,48 +63,39 @@ export function setFocus(id, fromList) {
 
 export function setTab(tab) {
   if (tab === 'record') {
-    setSpace(S.stage || 'tree');
+    setSpace('tree');
     if (narrow()) showSide();
     else if (!S.panel) togglePanel();
     return undefined;
   }
-  return setSpace(tab === 'analysis' && S.analysis === 'acts' ? 'acts' : tab);
+  return setSpace(tab);
 }
 
-/** Views of the Analysis tab other than the certificates, the last one seen: the "Analysis" space reopens it. */
-let lastAnalysis = 'kin';
 const lastOf = {}; // the last view seen in each theme of the analysis
 
+/** Views reached by their own name, as spaces once were: the certificates, sources, gallery, map. */
+const VIEW_SPACES = ['acts', 'sources', 'gallery', 'map'];
+
 /**
- * Goes to a space of the navigation ('tree', 'register', 'acts', 'analysis', a theme of the
- * analysis 'check' / 'docs' / 'time' / 'images', 'sources', 'gallery', 'map'). On a computer, the register and the analysis open in a wide panel beside the tree; on a
- * phone, in place of the tree, and the Back button comes back to the tree. `fromHistory`: the Back
- * button already went back.
+ * Goes to a space of the navigation: 'tree', 'register', a theme of the analysis ('check', 'docs',
+ * 'time', 'images'), 'analysis' (its view last seen), or a view by its name ('acts', 'sources',
+ * 'gallery', 'map'). On a computer, the register and the analysis open in a wide panel in place of
+ * the tree; on a phone, in place of the tree, and the Back button comes back to the tree.
+ * `fromHistory`: the Back button already went back.
  */
 export function setSpace(name, fromHistory) {
   const before = space();
-  if (S.tab === 'analysis' && S.analysis !== 'acts') {
-    lastAnalysis = S.analysis;
-    lastOf[groupOf(S.analysis)] = S.analysis;
-  }
+  if (S.tab === 'analysis') lastOf[groupOf(S.analysis)] = S.analysis;
   if (name === 'register') S.tab = 'register';
   else if (AN_SPACES.includes(name)) {
     // A theme of the analysis: the view last seen in it, or its first
     S.tab = 'analysis';
     S.analysis = lastOf[name] || firstView(name);
-  } else if (name === 'acts') {
+  } else if (VIEW_SPACES.includes(name)) {
     S.tab = 'analysis';
-    S.analysis = 'acts';
-  } else if (name === 'analysis') {
-    S.tab = 'analysis';
-    if (S.analysis === 'acts') S.analysis = lastAnalysis;
-  } else {
-    S.tab = 'record';
-    S.stage = name === 'tree' ? '' : name;
-  }
-  // The register and the analysis hide the tree and what replaces it: the full-size map, sources
-  // or gallery close, or the Analysis map would think it is shown there
-  if (S.tab !== 'record') S.stage = '';
+    S.analysis = name;
+  } else if (name === 'analysis') S.tab = 'analysis';
+  else S.tab = 'record';
   if (narrow()) {
     if (S.sheet && S.tab !== 'record') closeSheet();
     // Back from a space comes back to the tree, as in a phone app
@@ -118,21 +109,20 @@ export function setSpace(name, fromHistory) {
   }
   renderControls();
   renderTree(); // its margins follow the width left by the panel
-  renderStageGallery();
   renderSide();
   if (S.tab === 'register' && !narrow()) {
     const search = $('#q');
     if (search) search.focus({ preventScroll: true });
   }
-  if (before !== space() && S.tab === 'record' && !S.stage) requestAnimationFrame(recenter);
+  if (before !== space() && S.tab === 'record') requestAnimationFrame(recenter);
 }
 
 /**
- * Navigation (button, key, command): like setSpace, and the tree or what replaces it (map,
- * sources, gallery) is shown again even if the record was wide, since a wide panel hides it.
+ * Navigation (button, key, command): like setSpace, and the tree is shown again even if the
+ * record was wide, since a wide panel hides it.
  */
 export function goSpace(name) {
-  if (S.recordWide && ['tree', 'sources', 'gallery', 'map'].includes(name)) {
+  if (S.recordWide && name === 'tree') {
     S.recordWide = false;
     savePrefs();
   }
@@ -160,7 +150,6 @@ export function setPanelWidth(px, done) {
   if (done) {
     savePrefs();
     renderTree();
-    if (S.stage === 'map') renderStageGallery();
   }
 }
 
@@ -203,20 +192,6 @@ export function toggleFull() {
 }
 
 /** Switches between the tree and the fan chart. */
-/** Shows `what` ('gallery', 'sources' or 'map') in place of the tree, or the tree again. */
-export function toggleStage(what) {
-  setSpace(S.stage === what ? 'tree' : what);
-}
-
-/** Shows the whole gallery in place of the tree, or the tree again. */
-export const toggleStageGallery = () => toggleStage('gallery');
-
-/** Shows every source in place of the tree, or the tree again. */
-export const toggleStageSources = () => toggleStage('sources');
-
-/** Shows the map of places in place of the tree, or the tree again. */
-export const toggleStageMap = () => toggleStage('map');
-
 export function toggleFan() {
   S.fan = !S.fan;
   savePrefs();
@@ -258,7 +233,7 @@ export function togglePanel() {
     else showSide();
     return;
   }
-  if (S.panel && S.tab !== 'record') return setSpace(S.stage || 'tree');
+  if (S.panel && S.tab !== 'record') return setSpace('tree');
   S.panel = !S.panel;
   savePrefs();
   renderControls();

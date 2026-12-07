@@ -16,7 +16,6 @@ import {
   pickRepoBackup, connectRepo, connectOpenedRepo,
 } from './ui/transfer.js';
 import { renderRegister } from './ui/register.js';
-import { renderStageGallery } from './ui/render.js';
 import {
   startLocate, placeRowValue, startInsee, restartInsee, inseeSendCode, inseeSendAuth, inseeOtherEmail, copyActs, exportActsCsv, findActsHall, findAllActsHalls, setActsCc, setActsKind, setActsStatus, setActsType, setActsQuery, setActsLetter, askedPatches, remindPatches, setLibraryFilter, setLibraryLetter, renderAnalysis, VIEWS, actTask, setTasksFilter,
 } from './ui/analysis.js';
@@ -236,9 +235,6 @@ const CLICK_ACTIONS = {
   center: () => A.recenter(),
   full: () => A.toggleFull(),
   fan: () => A.toggleFan(),
-  'stage-gallery': () => A.toggleStageGallery(),
-  'stage-sources': () => A.toggleStageSources(),
-  'stage-map': () => A.toggleStageMap(),
   line: () => A.toggleLine(),
   photos: () => A.togglePhotos(),
   filter: (el) => A.toggleFilter(el.dataset.filter),
@@ -520,7 +516,7 @@ function commandList() {
   const mod = /Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘' : 'Ctrl+';
   const list = SPACES.map(([name, , label, key]) => ({ id: 'space-' + name, label: t(label), key, run: () => A.goSpace(name) }));
   for (const [view, label] of VIEWS) {
-    if (view === 'acts') continue;
+    if (view === 'gallery') continue; // the Gallery space already
     list.push({ id: 'an-' + view, label: t('cmd.analysis', t(label)), key: '', run: () => {
       A.setSpace('analysis');
       A.setAnalysisView(view);
@@ -620,8 +616,7 @@ export function bindEvents() {
     clearTimeout(resized);
     resized = setTimeout(() => {
       hideToTop(); // its corner moved
-      if (S.stage === 'map') renderStageGallery();
-      else if (S.tab === 'analysis' && S.analysis === 'map') renderAnalysis();
+      if (S.tab === 'analysis' && S.analysis === 'map') renderAnalysis();
     }, 150);
   });
   defineDialogs(DIALOGS());
@@ -783,7 +778,7 @@ export function bindEvents() {
       const label = document.getElementById(ev.target.id + 'name');
       if (label) label.textContent = departmentHint(ev.target.id.slice(0, -'-dept'.length));
     }
-    if (ev.target.id === 'lib-q' || ev.target.id === 'sg-lib-q') setLibraryFilter(undefined, ev.target.value);
+    if (ev.target.id === 'lib-q') setLibraryFilter(undefined, ev.target.value);
     if (ev.target.id === 'acts-q') setActsQuery(ev.target.value);
     if (ev.target.id === 'map-year') setMapYear(ev.target.value);
     if (ev.target.id === 'tagFind') onTagFind(ev.target.value);
@@ -939,7 +934,6 @@ export function bindEvents() {
     }
     if (closeTopDialog()) return;
     if (S.edit && !S.busy) A.cancelEdit();
-    else if (S.stage) A.toggleStage(S.stage);
     else if (S.sheet) A.closeSheet();
   });
 }
