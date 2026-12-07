@@ -16,6 +16,7 @@ un clic de sa part.
 | Un autre site affiche Lignée dans un cadre pour piéger les clics | `frame-ancestors 'none'`, refus de démarrer dans un cadre |
 | Deux onglets s'écrasent mutuellement | Version de l'arbre vérifiée à chaque enregistrement |
 | Un jeton ou un arbre personnel se retrouve dans le dépôt public | `.gitignore`, jetons jamais enregistrés par la page |
+| Le site familial envoyé à des proches expose des personnes vivantes ou du code | Vivants masqués par défaut, aucun champ technique, page sans accès au réseau (voir plus bas) |
 
 Hors périmètre : Lignée n'a **pas de comptes ni de mots de passe**. Quiconque accède au serveur
 local ou au navigateur accède aux arbres. Ne l'exposez pas sur un réseau.
@@ -104,6 +105,34 @@ une seconde barrière, pas la première.
 d'une image et le nom de l'arbre avec du HTML piégé, puis vérifie qu'il reste du texte dans
 l'arbre, la roue, la fiche, le registre, chaque vue de l'onglet Analyse, la fiche en fenêtre et la
 visionneuse.
+
+## Site familial
+
+Le [site familial](features/family-site.md) est un fichier HTML qui quitte l'ordinateur : il est fait
+pour être envoyé. Ses règles (`js/model/family-site.js`, `js/services/family-site.js`) :
+
+- **Personnes vivantes masquées par défaut** (RGPD) : une personne est présumée vivante sauf décès
+  connu (date, lieu, case, inhumation ou crémation) ou naissance il y a 100 ans ou plus (année
+  estimée d'après un baptême, une union ou un enfant ; sans aucune date, présumée vivante). Elle
+  n'apparaît que par ses liens, sous « Personne vivante » : ni nom, ni sexe, ni date, ni lieu, ni
+  profession, ni note, ni source, ni photo ; ses unions perdent date et lieu ; les images de la
+  galerie où elle figure ne sont pas reprises. Les montrer demande de cocher une case, sous un
+  avertissement.
+- **Rien de technique** : identifiants remplacés (`p1`, `p2`…), ni dates de création, ni dépôt
+  GitHub, ni jeton, ni nom de fichier des photos ; des sources, seuls l'intitulé et la nature.
+  Notes, sources et photos ne partent que si leur option est cochée.
+- **Aucun accès au réseau** : la page porte sa propre politique de sécurité,
+  `default-src 'none'; script-src 'sha256-…'; style-src 'sha256-…'; img-src data:; base-uri 'none'; form-action 'none'`.
+  Seuls son script et son style, désignés par leur empreinte, s'exécutent ; les images sont
+  intégrées en data URL ; rien ne se charge ni ne s'envoie. La visionneuse n'utilise ni `fetch`, ni
+  stockage.
+- **Échappement** : les données sont du JSON dans `<script type="application/json">`, avec `<`, `>`
+  et `&` échappés (`\u003c`…) pour qu'un texte ne puisse pas fermer l'élément ; la visionneuse
+  échappe chaque texte avant de l'afficher (`esc`) et n'affiche que des images `data:image/…`.
+- `test/family-site.test.js` vérifie ces règles, l'absence de toute adresse réseau dans le fichier
+  produit pour la famille d'exemple et l'échappement d'un nom et d'une note piégés.
+
+Le fichier n'est pas chiffré : quiconque le reçoit peut le transférer.
 
 ## Ce qui sort sur Internet
 

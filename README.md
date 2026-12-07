@@ -58,6 +58,8 @@ une famille d'exemple vous attend.
   feuilles à assembler.
 - Un livre de famille complet, branche par branche, avec récits, frises et albums photo.
 - Le livret de famille de chaque personne.
+- Un site familial à envoyer à vos proches : un seul fichier, consultable sans Internet sur un
+  téléphone ou un ordinateur, sans pouvoir le modifier ; les personnes vivantes y sont masquées.
 - La sauvegarde de votre arbre sur GitHub, pour le retrouver partout.
 
 ### À votre image
