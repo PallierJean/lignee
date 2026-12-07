@@ -1,6 +1,9 @@
-# Onglet Analyse
+# Espace Analyse
 
 [← Documentation technique](../DEVELOPMENT.md)
+
+Les vues sont rangées en groupes dans une colonne à gauche (`GROUPS` dans `ui/analysis.js`).
+Les actes ont leur propre espace dans la navigation (voir [Navigation](navigation.md)).
 
 - **Parenté** : le lien entre deux personnes, par le sang ou par alliance, l'ancêtre commun le
   plus proche et le chemin, surligné dans « Tout l'arbre ». Depuis une fiche : « Lien de parenté avec… ».

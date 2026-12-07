@@ -187,8 +187,9 @@ que lancé avec l'option `--enable-speech-dispatcher` ; Firefox les voit sans r�
 | `js/model/voice.js` | La commande (`action`, `who`, `relation`, `person`), la consigne et le schéma JSON donnés au modèle de langage, les phrases connues (`parseCommand`) |
 | `js/services/voice.js` | Où ça tourne ; enregistrement du micro (arrêt sur silence, 16 kHz mono) ; Whisper et Qwen du serveur ou du navigateur |
 | `js/ui/voice.js` | Le micro, la bulle, la recherche du nom dit parmi les fiches, la réalisation de la commande |
-| `voice.js` | Côté serveur : Whisper (programme `scripts/whisper-worker.py`, gardé en mémoire un quart d'heure) et Ollama (réponse contrainte par le schéma) |
-| `server.js` | `GET /api/voice`, `POST /api/voice/warm`, `POST /api/voice/listen` (WAV), `POST /api/voice/understand` |
+| `voice.js` | Côté serveur : Whisper (programme `scripts/whisper-worker.py`, gardé en mémoire un quart d'heure), Piper (`scripts/piper-worker.py`) et Ollama (réponse contrainte par le schéma) |
+| `js/services/read-aloud.js`, `js/ui/listen.js` | La lecture à voix haute : Piper par le serveur, ou une voix de l'appareil ; les boutons « Écouter » |
+| `server.js` | `GET /api/voice`, `POST /api/voice/warm`, `POST /api/voice/listen` (WAV), `POST /api/voice/understand`, `POST /api/voice/speak` (texte lu par Piper, en WAV) |
 
 Le serveur reçoit aussi, comme indice pour Whisper, les noms, prénoms et lieux les plus fréquents
 de l'arbre ouvert : il les orthographie mieux.

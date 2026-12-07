@@ -22,8 +22,9 @@ lignee/
 ├── htr.js                      Lecture des écritures anciennes sur cet ordinateur (Kraken), pour server.js
 ├── faces.js                    Visages reconnus sur cet ordinateur (OpenCV), pour server.js
 ├── scripts/faces-worker.py    Programme OpenCV lancé par faces.js : visages d'une image et leurs vecteurs
-├── voice.js                    Commandes à la voix sur cet ordinateur (Whisper, Ollama), pour server.js
+├── voice.js                    Voix sur cet ordinateur (Whisper, Ollama, Piper), pour server.js
 ├── scripts/whisper-worker.py   Programme Whisper lancé par voice.js, gardé en mémoire
+├── scripts/piper-worker.py     Programme Piper lancé par voice.js : un texte lu, en WAV
 ├── assets/
 │   └── favicon.svg             Icône de l'onglet
 ├── images/
@@ -37,7 +38,8 @@ lignee/
 │       ├── badges.css          Pastille d'état, numéro Sosa, symbole du sexe
 │       ├── header.css          En-tête, bandeau
 │       ├── tree.css            Barre d'outils, toile, traits, fiches de l'arbre
-│       ├── panel.css           Onglets, fiche détaillée
+│       ├── nav.css             Navigation par espaces, panneau de côté, menus, fiche en colonnes
+│       ├── panel.css           Fiche détaillée
 │       ├── form.css            Formulaire d'ajout et de modification
 │       ├── register.css        Liste par nom de famille
 │       ├── search.css          Recherche rapide et suggestions
@@ -45,7 +47,7 @@ lignee/
 │       ├── person.css          Fiche d'une personne en fenêtre
 │       ├── print.css           Fenêtre Imprimer, feuille imprimée
 │       ├── trees.css           Bouton « Arbre », fenêtre Mes arbres
-│       ├── analysis.css        Onglet Analyse, sources, roue d'ascendance, galerie
+│       ├── analysis.css        Espace Analyse, sources, roue d'ascendance, galerie
 │       └── toast.css           Messages de confirmation
 ├── js/
 │   ├── main.js                 Point d'entrée : choix du stockage, démarrage
@@ -60,7 +62,7 @@ lignee/
 │   │   └── grammar.js          Pluriels, accords, élisions, termes de parenté
 │   ├── actions.js              Actions, regroupées ci-dessous
 │   ├── actions/
-│   │   ├── view.js             Personne centrale, onglets, générations, zoom, thème, annuler
+│   │   ├── view.js             Personne centrale, espaces, panneau, générations, zoom, thème, annuler
 │   │   ├── edit.js             Formulaire, enregistrement, suppression, famille d'exemple
 │   │   └── analysis.js         Parenté, frise, doublons, lieux, décès INSEE
 │   ├── utils/
@@ -99,6 +101,7 @@ lignee/
 │   │   ├── htr.js              Lecture d'une photo par le serveur local (Kraken)
 │   │   ├── faces.js            Visages reconnus d'une photo par le serveur local (OpenCV)
 │   │   ├── voice.js            Voix : micro, Whisper et Qwen du serveur ou du navigateur
+│   │   ├── read-aloud.js       Lecture à voix haute : Piper par le serveur, ou une voix de l'appareil
 │   │   ├── gedcom.js           Export et import GEDCOM 5.5.1
 │   │   ├── github.js           Lecture d'une sauvegarde et de ses photos dans un dépôt GitHub, envoi
 │   │   ├── merge.js            Fusion à trois voies des fiches (sauvegarde GitHub)
@@ -119,7 +122,7 @@ lignee/
 │       ├── render.js           Rendu général
 │       ├── connect.js          Branche les messages des services (notify.js) sur la page
 │       ├── dialogs.js          Fenêtres ouvertes : Échap, clic sur le fond, raccourcis bloqués
-│       ├── header.js           En-tête, bandeau, barre d'outils
+│       ├── header.js           En-tête, bandeau, navigation par espaces, barre d'outils
 │       ├── record.js           Fiche détaillée d'une personne
 │       ├── person-dlg.js       Fiche d'une personne en fenêtre, au clic dans l'arbre
 │       ├── form.js             Formulaire
@@ -129,12 +132,13 @@ lignee/
 │       ├── transfer.js         Fenêtres Importer et Exporter
 │       ├── print.js            Impression : arbre, roue (une ou plusieurs feuilles), livret (A4)
 │       ├── booklet.js          Pages du livret de famille
-│       ├── analysis.js         Onglet Analyse
+│       ├── analysis.js         Espace Analyse
 │       ├── places.js           Carte des lieux en SVG
 │       ├── media.js            Visionneuse de la galerie, identification sur les photos
 │       ├── faces.js            Fenêtre « Visages à identifier » : groupes d'inconnus, portraits à ajouter
 │       ├── reading.js          Lecture d'un document : image, texte lu, corrections
 │       ├── voice.js            Le micro et la bulle des commandes à la voix
+│       ├── listen.js           Boutons « Écouter » : fiche, source, traduction
 │       ├── trees.js            Fenêtre Mes arbres : ouvrir, créer, renommer, supprimer
 │       ├── spouse-pick.js      Choix d'un conjoint existant
 │       ├── theme.js            Thème choisi, couleurs, calque animé
@@ -156,7 +160,7 @@ lignee/
 ### En bref
 
 Toute la page tourne autour d'un objet partagé, `S` (dans `state.js`) : l'arbre ouvert
-(`S.people`, `S.unions`), la personne au centre (`S.focus`), l'onglet, le formulaire en cours,
+(`S.people`, `S.unions`), la personne au centre (`S.focus`), l'espace, le formulaire en cours,
 le mode de stockage (`S.mode`). Le code suit toujours le même chemin :
 
 1. **Un clic** : `events.js` lit l'attribut `data-act` du bouton et appelle l'action correspondante.
@@ -360,7 +364,7 @@ sequenceDiagram
 - Ne jamais modifier `S.people` ou `S.unions` directement dans une action : passer par
   `opSet`, `opUpdate` ou `opDelete`. Sinon le changement n'est ni enregistré ni annulable.
 - Après un changement de données, appeler `afterData()` ; pour un simple changement
-  d'affichage (onglet, zoom), `renderAll()` suffit.
+  d'affichage (espace, zoom), `renderAll()` suffit.
 - Une action qui touche plusieurs fiches (enregistrer, supprimer, fusionner, renommer un lieu…)
   passe par `inBatch()` : ses changements s'appliquent tout de suite en mémoire, mais sont
   enregistrés ensemble à la fin, en une seule écriture. Si l'enregistrement
