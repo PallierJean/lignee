@@ -50,7 +50,7 @@ function openEdit(edit) {
 }
 
 /** Empty union row of the form. */
-function draftUnion(other) {
+export function draftUnion(other) {
   return { uid: null, other, type: '', date: '', place: '', end: '', endDate: '', cause: '', formerId: '', removed: false };
 }
 
@@ -107,8 +107,16 @@ export function startAdd(rel, of, withId) {
 }
 
 export function startEdit(id) {
+  if (!P(id) || !S.canWrite) return;
+  openEdit(editState(id));
+}
+
+/**
+ * The form's state for person `id` as it is saved: { id, draft, unions, events, sources, media,
+ * unionSources }. Saved unchanged by savePerson(), it leaves the record as it is.
+ */
+export function editState(id) {
   const p = P(id);
-  if (!p || !S.canWrite) return;
   const d = blankDraft();
   for (const key of Object.keys(d)) {
     if (key !== 'deceased' && key !== 'sex') d[key] = p[key] == null ? '' : String(p[key]);
@@ -144,7 +152,7 @@ export function startEdit(id) {
     .map(({ id: mid, m }) => ({ tags: [], ...m, id: mid, ...texts(m, ['title', 'date', 'note']), back: photoSrc(m.back) ? m.back : '', removed: false }));
   // The unions whose marriage documents the form shows: saving replaces them with the form's
   const unionSources = [...S.unions].filter(([, u]) => u.a === id || u.b === id).map(([uid]) => uid);
-  openEdit({ id, rel: null, of: null, draft: d, unions, events, sources, media, unionSources });
+  return { id, rel: null, of: null, draft: d, unions, events, sources, media, unionSources };
 }
 
 export function cancelEdit() {

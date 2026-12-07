@@ -54,6 +54,11 @@ local ou au navigateur accède aux arbres. Ne l'exposez pas sur un réseau.
   bout de 12 secondes sans parole et
   se désactivent par une case de la bulle. La lecture à voix haute n'utilise que les voix installées
   sur l'appareil (`localService`), jamais une voix en ligne.
+- **Fiches remplies d'après un acte** (`POST /api/acts/extract`, `voice.js`) : mêmes règles que les
+  routes `/api/voice/*` (cet ordinateur seulement, en-têtes `Host` et `Origin` contrôlés, 20 Mo au
+  plus). Le texte lu (8 000 caractères au plus) va à Ollama sur l'ordinateur (`127.0.0.1`) ; rien
+  ne sort sur Internet. La réponse du modèle est nettoyée (`cleanAct`) avant d'arriver dans la page,
+  qui l'échappe à l'affichage ; rien n'est écrit dans l'arbre sans le clic de l'utilisateur.
 - **Pas d'écrasement silencieux** : chaque arbre a une version (empreinte SHA-256, en-tête
   `ETag`). Un enregistrement envoie la version reçue au chargement (`If-Match`) ; si l'arbre a
   changé entre-temps (autre onglet, fichier modifié à la main), il est refusé (409) et un message

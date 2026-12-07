@@ -24,7 +24,8 @@ import {
   openMedia, openArchive, archiveToGallery, askArchiveDelete, closeMedia, stepMedia, showMediaSide, placePin, cancelPin, addTag, removeTag, highlightTag, editCaption, saveCaption, openDraftMedia, askMediaDelete, askMediaArchive, archiveMedia, deleteMedia, cropMedia, addGalleryPhotos, onTagFind, pickFirstTag, setMediaBack, acceptGuesses, dismissGuess, pickFace } from './ui/media.js';
 import { closeCropFree, resetCropFree, cropFreeDrag, cropFreeOpen } from './ui/crop-free.js';
 import { openFaces, closeFaces, facesOpen, onFacesFind, pickFirstFace, dropFace, skipGroup, skipPortrait, nameGroup, choosePortrait } from './ui/faces.js';
-import { openReading, closeReading, readingSide, runReading, lightLine, editLine, readAll, stopBatch, readingOpen, fitLine } from './ui/reading.js';
+import { openReading, closeReading, readingSide, runReading, lightLine, editLine, readAll, stopBatch, readingOpen, fitLine, readingSource } from './ui/reading.js';
+import { runFill, rejectProposal, setFillMatch, closeFill } from './ui/act-fill.js';
 import { openPersonDlg, closePersonDlg } from './ui/person-dlg.js';
 import { fanHover, fanMove, fanClick, fanRecenter, fanBack } from './ui/fan-hover.js';
 import { mapZoom, mapFit, mapPick, mapWheel, mapDrag, mapPlay, setMapYear } from './ui/places.js';
@@ -284,6 +285,11 @@ const CLICK_ACTIONS = {
   'read-run': () => runReading(),
   'read-all': () => readAll(),
   'read-stop': () => stopBatch(),
+  'fill-run': () => runFill(readingSource()),
+  'fill-accept': (el) => A.acceptFill([el.dataset.key]),
+  'fill-all': () => A.acceptFill(),
+  'fill-reject': (el) => rejectProposal(el.dataset.key),
+  'fill-close': () => closeFill(),
   'media-person': (el) => {
     closeMedia();
     openPersonDlg(el.dataset.id);
@@ -662,6 +668,10 @@ export function bindEvents() {
     const el = ev.target;
     if (el.dataset && el.dataset.rdLine !== undefined) {
       editLine(+el.dataset.rdLine, el.value);
+      return;
+    }
+    if (el.dataset && el.dataset.fillMatch !== undefined) {
+      setFillMatch(el.dataset.fillMatch, el.value);
       return;
     }
     if (el.name === 'f-sex') {

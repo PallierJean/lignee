@@ -24,7 +24,7 @@ dépendance, aucune étape de compilation : Node.js 26 suffit pour la lancer et 
 - [Arbre et roue d'ascendance](features/tree.md)
 - [Impression](features/print.md) : PDF vectoriel, découpage en feuilles, livrets.
 - [Espace Analyse](features/analysis.md) : parenté, cohérence, doublons, INSEE, lieux, carte.
-- [Lecture des écritures anciennes](features/htr.md) : Kraken sur l'ordinateur, texte lu et corrigé.
+- [Lecture des écritures anciennes](features/htr.md) : Kraken sur l'ordinateur, texte lu et corrigé, fiches remplies d'après l'acte (Qwen par Ollama).
 - [Visages reconnus](features/faces.md) : la galerie suggère qui est sur une photo ; OpenCV sur l'ordinateur.
 - [Commandes à la voix](features/voice.md) : chercher, ouvrir, ajouter, modifier en parlant ; Whisper et Qwen sur l'appareil.
 - [Thèmes](features/themes.md) : clair et sombre, fêtes et saisons, univers, accessibilité.

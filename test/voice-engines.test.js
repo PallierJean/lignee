@@ -44,7 +44,12 @@ done
     req.on('data', (d) => { body += d; });
     req.on('end', () => {
       if (req.url === '/api/tags') return res.end(JSON.stringify({ models: [{ name: 'qwen2.5:7b' }] }));
-      chats.push(JSON.parse(body));
+      const chat = JSON.parse(body);
+      chats.push(chat);
+      // The act's schema lists people: an act read; otherwise a voice command
+      if (chat.format && chat.format.properties && chat.format.properties.people) {
+        return res.end(JSON.stringify({ message: { content: '{"kind":"burial","date":"3 floréal an XII","people":[{"role":"subject","given":"Jean","surname":"Bertrand","age":"60 ans"}]}' } }));
+      }
       res.end(JSON.stringify({ message: { content: '{"action":"open","who":"Jean","relation":"","person":{}}' } }));
     });
   });
@@ -63,7 +68,7 @@ after(async () => {
 });
 
 describe('voix : moteurs de l’ordinateur', () => {
-  test('état, écoute (texte nettoyé, erreur de Whisper), compréhension par Ollama, préchauffage', async () => {
+  test('état, écoute (texte nettoyé, erreur de Whisper), compréhension par Ollama, lecture d’un acte, préchauffage', async () => {
     assert.deepEqual(await voice.voiceStatus(), { listen: true, understand: true, speak: true, whisper: 'small', llm: 'qwen2.5:7b', piper: 'fr_FR-test' });
     assert.equal((await voice.speak('Née le 11 novembre 1926.')).toString(), 'RIFFlu', 'Piper : un enregistrement');
     await assert.rejects(voice.speak('casse'), /piper : bad text/);
@@ -79,6 +84,13 @@ describe('voix : moteurs de l’ordinateur', () => {
     assert.equal(chat.model, 'qwen2.5:7b');
     assert.equal(chat.format.type, 'object', 'réponse contrainte par le schéma');
     assert.equal(chat.messages[1].content, 'ouvre Jean');
+
+    const { act } = await voice.extractAct('Le 3 floréal an XII a été inhumé Jean Bertrand âgé de soixante ans');
+    assert.equal(act.kind, 'burial');
+    assert.equal(act.people[0].surname, 'Bertrand');
+    assert.equal(chats.at(-1).options.num_ctx, 8192, 'place pour la consigne et l’acte');
+    assert.match(chats.at(-1).messages[0].content, /French genealogical act/);
+    assert.match(chats.at(-1).messages[1].content, /floréal an XII/);
 
     await voice.warmUp();
     assert.equal(chats.at(-1).options.num_predict, 1, 'la consigne lue d’avance');

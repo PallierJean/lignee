@@ -44,6 +44,7 @@
  * POST   /api/voice/listen?lang=&hint= : a WAV recording → { text } (Whisper)
  * POST   /api/voice/understand      : { text } → { command } (Ollama, see js/model/voice.js)
  * POST   /api/voice/speak           : { text } → a WAV recording of it read aloud (Piper)
+ * POST   /api/acts/extract          : { text } of an act read → { act } (Ollama, see js/model/act-fill.js)
  *
  * No dependencies. The server only listens on this computer (127.0.0.1) and refuses
  * requests coming from another site (Host and Origin headers).
@@ -57,7 +58,7 @@ import { fileURLToPath } from 'node:url';
 import { htrStatus, readImage } from './htr.js';
 import { facesStatus, findFaces, faceOverview } from './faces.js';
 import { faceRefs, galleryImages, withoutPortrait } from './js/model/faces.js';
-import { voiceStatus, transcribe, understand, warmUp, speak } from './voice.js';
+import { voiceStatus, transcribe, understand, warmUp, speak, extractAct } from './voice.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
@@ -335,7 +336,7 @@ export function createServer({
   deaths = matchidClient(tokenFile),
   htr = { status: htrStatus, read: readImage },
   faces = { status: facesStatus, find: findFaces, overview: faceOverview },
-  voice = { status: voiceStatus, listen: transcribe, understand, warm: warmUp, speak },
+  voice = { status: voiceStatus, listen: transcribe, understand, warm: warmUp, speak, extract: extractAct },
 } = {}) {
   const { treeFile, photoDir, readTree, treeIds } = paths(dataDir);
 
@@ -583,6 +584,23 @@ export function createServer({
     send(res, 404, 'Introuvable');
   }
 
+  /**
+   * Filling the records from an act (voice.js, Ollama on this computer): POST /api/acts/extract
+   * { text } → { act }, the people, dates and places the language model found in the text.
+   */
+  async function actsApi(req, res) {
+    if (req.method !== 'POST') return send(res, 405, 'Méthode non autorisée');
+    let o;
+    try {
+      o = JSON.parse(await readBody(req));
+    } catch (e) {
+      return send(res, 400, 'JSON invalide');
+    }
+    if (!o || typeof o.text !== 'string' || !o.text.trim()) return send(res, 400, 'Texte attendu');
+    if (typeof voice.extract !== 'function') return send(res, 503, 'Modèle de langue indisponible');
+    send(res, 200, JSON.stringify(await voice.extract(o.text)), TYPES['.json']);
+  }
+
   async function api(req, res, rel, query) {
     if (rel === '') {
       if (req.method === 'GET') return listTrees(res);
@@ -690,6 +708,8 @@ export function createServer({
         else send(res, 405, 'Méthode non autorisée');
       } else if (pathname.startsWith('/api/voice')) {
         await voiceApi(req, res, pathname, query);
+      } else if (pathname === '/api/acts/extract') {
+        await actsApi(req, res);
       } else if (pathname === '/api/insee') {
         if (req.method === 'GET') await insee(res, query);
         else send(res, 405, 'Méthode non autorisée');

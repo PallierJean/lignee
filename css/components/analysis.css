@@ -1457,6 +1457,75 @@
   gap: 8px;
 }
 
+.rd-fill-run {
+  margin-top: 12px;
+}
+
+/* Proposals drawn from the act: one card per person named, accepted or rejected one by one */
+.rd-fill {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.rd-fill h3 {
+  margin: 0 0 6px;
+  font-size: .8rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.fill-list {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fill-item {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.fill-item.ok {
+  border-left: 3px solid var(--ok);
+}
+
+.fill-item.off {
+  opacity: .6;
+}
+
+.fill-role {
+  color: var(--muted);
+  font-size: .85em;
+}
+
+.fill-facts {
+  margin: 4px 0;
+  padding-left: 1.2em;
+  font-size: .92em;
+}
+
+.fill-match {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.fill-acts {
+  display: flex;
+  gap: 6px;
+}
+
 @media (max-width: 760px) {
   .rd-body {
     grid-template-columns: 1fr;
