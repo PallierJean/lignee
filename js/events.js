@@ -39,6 +39,7 @@ import { toggleVoice, startVoice, closeVoice, pickVoice, newVoice, saveVoice, ca
 import { isPersonPick, onPickInput, onPickKey, closePick } from './ui/person-pick.js';
 import { confirmRepoSave, saveRepo, forgetRepo, chooseRepoSave, closeRepoDiff } from './ui/repo-link.js';
 import { applyUpdate } from './ui/offline.js';
+import { onPeekOver, hidePeek } from './ui/peek.js';
 import { openPrint, closePrint, updatePrintInfo, printTree, printFamilyBook } from './ui/print.js';
 import {
   openTrees, closeTrees, switchTree, newTree, askTree, cancelTreeEdit, submitRename, confirmDeleteTree,
@@ -614,7 +615,13 @@ export function bindEvents() {
     if (ev.target.closest('#f-spouseList, #kinAList, #kinBList')) ev.preventDefault();
   });
   // Viewer: hovering an identified name lights up the person on the photo
-  document.addEventListener('mouseover', (ev) => highlightTag(ev.target, true));
+  document.addEventListener('mouseover', (ev) => {
+    highlightTag(ev.target, true);
+    onPeekOver(ev.target); // larger preview of a gallery thumbnail
+  });
+  // The preview goes as soon as the page moves or a click opens the viewer
+  document.addEventListener('scroll', hidePeek, true);
+  document.addEventListener('mousedown', hidePeek, true);
   // Reading a document: hovering a line of text lights it up on the image
   document.addEventListener('mouseover', (ev) => {
     const line = ev.target.closest && ev.target.closest('#readCard [data-line]');
