@@ -141,33 +141,21 @@
         <button type="button" class="nav-it" id="navRegister" data-act="space" data-space="register">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg><span class="nav-lbl" data-i18n="tab.register">Registre</span><kbd aria-hidden="true">2</kbd>
         </button>
-        <button type="button" class="nav-it" id="navActs" data-act="space" data-space="acts">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 15.5h6"/></svg><span class="nav-lbl" data-i18n="an.acts">Actes</span><kbd aria-hidden="true">3</kbd>
-        </button>
-        <button type="button" class="nav-it wide-only" id="btnSources" data-act="space" data-space="sources">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5C10 4 7 3.6 3 4v14c4-.4 7 0 9 1.5 2-1.5 5-1.9 9-1.5V4c-4-.4-7 0-9 1.5z"/><path d="M12 5.5v14"/></svg><span class="nav-lbl" data-i18n="ctl.sources">Sources</span><kbd aria-hidden="true">4</kbd>
-        </button>
-        <button type="button" class="nav-it wide-only" id="btnGallery" data-act="space" data-space="gallery">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="m4 18 5.5-5 4 3.5 2.5-2 4 3.5"/></svg><span class="nav-lbl" data-i18n="ctl.gallery">Galerie</span><kbd aria-hidden="true">5</kbd>
-        </button>
-        <button type="button" class="nav-it" id="btnMap" data-act="space" data-space="map">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l5.5-2 7 2 5.5-2v14l-5.5 2-7-2L3 20z"/><path d="M8.5 4v14M15.5 6v14"/></svg><span class="nav-lbl" data-i18n="ctl.map">Carte</span><kbd aria-hidden="true">6</kbd>
-        </button>
-        <!-- The themes of the analysis, each its own space on a computer -->
-        <span class="nav-sep wide-only" aria-hidden="true"></span>
+        <!-- The themes of the analysis, each its own space (on a phone: Documents, Time and places, and Analysis for every view) -->
+        <span class="nav-sep" aria-hidden="true"></span>
         <button type="button" class="nav-it wide-only" id="navCheck" data-act="space" data-space="check">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span class="nav-lbl" data-i18n="an.gCheck">Vérifier</span><b class="n" id="anCount"></b><kbd aria-hidden="true">7</kbd>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span class="nav-lbl" data-i18n="an.gCheck">Vérifier</span><b class="n" id="anCount"></b><kbd aria-hidden="true">3</kbd>
         </button>
-        <button type="button" class="nav-it wide-only" id="navDocs" data-act="space" data-space="docs">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6.5L20 7.5V18H9z"/><path d="M15.5 3v4.5H20"/><path d="M5.5 7v14H16"/></svg><span class="nav-lbl" data-i18n="an.gDocs">Documents</span><kbd aria-hidden="true">8</kbd>
+        <button type="button" class="nav-it" id="navDocs" data-act="space" data-space="docs">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6.5L20 7.5V18H9z"/><path d="M15.5 3v4.5H20"/><path d="M5.5 7v14H16"/></svg><span class="nav-lbl" data-i18n="an.gDocs">Documents</span><kbd aria-hidden="true">4</kbd>
         </button>
-        <button type="button" class="nav-it wide-only" id="navTime" data-act="space" data-space="time">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span class="nav-lbl" data-i18n="nav.time">Temps &amp; lieux</span><kbd aria-hidden="true">9</kbd>
+        <button type="button" class="nav-it" id="navTime" data-act="space" data-space="time">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span class="nav-lbl" data-i18n="nav.time">Temps &amp; lieux</span><kbd aria-hidden="true">5</kbd>
         </button>
         <button type="button" class="nav-it wide-only" id="navImages" data-act="space" data-space="images">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 3.5h11.5A2.5 2.5 0 0 1 21 6v10"/><path d="m4 18 4-4 3 3 2-2 4 3.5"/></svg><span class="nav-lbl" data-i18n="an.gImages">Images</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="m4 18 5.5-5 4 3.5 2.5-2 4 3.5"/></svg><span class="nav-lbl" data-i18n="ctl.gallery">Galerie</span><kbd aria-hidden="true">6</kbd>
         </button>
-        <!-- On a phone, one Analysis button: five places fit the thumb -->
+        <!-- On a phone, one Analysis button for every view: five places fit the thumb -->
         <button type="button" class="nav-it narrow-only" id="navAnalysis" data-act="space" data-space="analysis">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span class="nav-lbl" data-i18n="tab.analysis">Analyse</span><b class="n" id="anCountAll"></b>
         </button>
@@ -231,7 +219,6 @@
           <div class="fan-tip" id="fanTip" role="tooltip" hidden></div>
           <div class="empty" id="empty"></div>
         </div>
-        <div class="stage-gallery" id="stageGallery" hidden></div>
         <button class="peek" type="button" id="peek" data-act="peek" hidden></button>
         <!-- Legend: folded, the tree keeps its height -->
         <details class="legend-box">

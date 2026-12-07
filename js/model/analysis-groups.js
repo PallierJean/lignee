@@ -12,5 +12,5 @@ export const AN_SPACES = AN_GROUPS.map(([space]) => space);
 /** Theme of Analysis view `view` ('kin' → 'check'); 'check' for an unknown one. */
 export const groupOf = (view) => (AN_GROUPS.find(([, , views]) => views.some(([v]) => v === view)) || AN_GROUPS[0])[0];
 
-/** The view a theme opens on first: the certificates have their own space, the documents start on the research. */
-export const firstView = (space) => (space === 'docs' ? 'tasks' : AN_GROUPS.find(([s]) => s === space)[2][0][0]);
+/** The view a theme opens on first: its first one. */
+export const firstView = (space) => AN_GROUPS.find(([s]) => s === space)[2][0][0];

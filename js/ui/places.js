@@ -387,7 +387,7 @@ export async function locateMissing(refresh, only = null) {
   try {
     await locatePlaces(names, (done, total) => {
       busy = { done, total };
-      if ((S.tab === 'analysis' && S.analysis === 'map') || S.stage === 'map') refresh();
+      if (S.tab === 'analysis' && S.analysis === 'map') refresh();
     });
   } catch (e) {
     toast(t(isOffline() ? 'net.offline' : 'map.failed'), true);

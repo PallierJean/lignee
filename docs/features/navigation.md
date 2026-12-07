@@ -4,21 +4,24 @@
 
 ## Espaces
 
-La navigation propose sept espaces (`SPACES` dans `ui/header.js`) : **Arbre**, **Registre**,
-**Actes**, **Sources**, **Galerie**, **Carte** et **Analyse**. Sur un ordinateur, ils forment une
-colonne à gauche de l'arbre ; sur un téléphone (900 px de large au plus), une barre en bas de
-l'écran (`css/components/nav.css`).
+La navigation propose l'**Arbre**, le **Registre**, puis les thèmes de l'analyse (`AN_GROUPS`
+dans `model/analysis-groups.js`) : **Vérifier**, **Documents**, **Temps & lieux** et **Galerie**
+(`SPACES` dans `ui/header.js`). Chaque thème rouvre la dernière vue vue chez lui, sinon la
+première ; la colonne de l'Analyse ne liste alors que ses vues. Sur un ordinateur, la navigation
+forme une colonne à gauche ; sur un téléphone (900 px de large au plus), une barre en bas de
+l'écran avec Arbre, Registre, Documents, Temps & lieux et **Analyse**, qui liste toutes les vues
+(`css/components/nav.css`). Le nombre de points à vérifier s'affiche sur Vérifier (sur Analyse
+au téléphone).
 
-L'espace courant se déduit de l'état (`space()` dans `state.js`) : `S.tab` (`record`,
-`register` ou `analysis`), `S.analysis` (`acts` pour l'espace Actes) et `S.stage` (`sources`,
-`gallery` ou `map`, montrés à la place de l'arbre). `setSpace()` (`actions/view.js`) passe de l'un à
-l'autre ; `goSpace()` y ajoute un retour à la fiche normale quand elle était en grand. Les classes de
+L'espace courant se déduit de l'état (`space()` dans `state.js`) : `S.tab` (`record`, `register`
+ou `analysis`) et, dans l'analyse, le thème de `S.analysis`. `setSpace()` (`actions/view.js`) passe
+de l'un à l'autre ; il accepte aussi une vue par son nom (`acts`, `sources`, `gallery`, `map`).
+`goSpace()` y ajoute un retour à la fiche normale quand elle était en grand. Les classes de
 `#main` suivent l'espace (`renderSpaces()`) :
 
 | Classe | Effet |
 | --- | --- |
-| `wide` | Le panneau prend la place de l'arbre : Registre, Actes, Analyse, fiche en grand |
-| `full-stage` | Sources, Galerie et Carte en pleine largeur, sans la fiche à côté |
+| `wide` | Le panneau prend la place de l'arbre : Registre, Analyse, fiche en grand |
 | `side-off` | Panneau replié |
 | `sheet` | Téléphone : la fiche ouverte par-dessus l'arbre |
 
@@ -47,7 +50,7 @@ La légende de l'arbre est repliée sous la toile.
 
 | Touche | Effet |
 | --- | --- |
-| `1` à `7` | Ouvre l'espace correspondant, dans l'ordre de la navigation |
+| `1` à `6` | Ouvre l'espace correspondant, dans l'ordre de la navigation |
 | `?` | Liste des commandes |
 | `/` | Recherche |
 | `L` | Écoute la fiche de la personne au centre, ou arrête la lecture |

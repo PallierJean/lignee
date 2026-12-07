@@ -24,7 +24,6 @@ export const S = {
   fan: false,            // fan chart instead of the tree
   line: true,            // halo on the focus person's direct line
   photos: false,         // photo mode: round photos only, the name on hover
-  stage: '',             // shown in place of the tree: '' (the tree), 'gallery' or 'sources'
   filter: '',            // tree filter: '' | 'living' | 'certificate' (other cards faded)
   panel: true,           // record/register panel shown
   sideW: 0,              // computer: width chosen for the side panel (px), 0 = the default
@@ -80,14 +79,13 @@ export const cardEls = new Map();
 export const isLoading = () => S.mode === 'loading';
 
 /**
- * The space shown (navigation column, or bar at the bottom of a phone): 'tree', 'register',
- * 'acts' (the Analysis tab on the certificates), a theme of the analysis ('check', 'docs', 'time',
- * 'images'), or 'sources' / 'gallery' / 'map' (shown in place of the tree).
+ * The space shown (navigation column, or bar at the bottom of a phone): 'tree', 'register', or a
+ * theme of the analysis ('check', 'docs', 'time', 'images').
  */
 export function space() {
   if (S.tab === 'register') return 'register';
-  if (S.tab === 'analysis') return S.analysis === 'acts' ? 'acts' : groupOf(S.analysis);
-  return S.stage || 'tree';
+  if (S.tab === 'analysis') return groupOf(S.analysis);
+  return 'tree';
 }
 
 /** The side panel is wide: register, analysis, or the record when asked to. */

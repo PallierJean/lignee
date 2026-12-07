@@ -228,89 +228,39 @@ describe('nom d’une image', () => {
   });
 });
 
-describe('galerie à la place de l’arbre', () => {
-  test('le bouton de la barre montre toutes les images, Échap ou « Revenir à l’arbre » ramène l’arbre', async () => {
-    const { S } = await import('../js/state.js');
-    const A = await import('../js/actions.js');
-    const { renderAll } = await import('../js/ui/render.js');
-    const { resetApp } = await import('./helpers.js');
-    resetApp();
-    loadTree([
-      person('a', { given: 'Anne', surname: 'Roux', media: [{ id: 'm1', photo: 'data:image/png;base64,A' }, { id: 'm2', photo: 'data:image/png;base64,B', tags: [{ id: 'b', x: 1, y: 1 }] }] }),
-      person('b', { given: 'Paul', surname: 'Roux' }),
-    ]);
-    S.focus = 'a';
-    renderAll();
-    const el = (id) => document.getElementById(id);
-    assert.equal(el('stageGallery').hidden, true);
-    A.toggleStageGallery();
-    assert.equal(el('stageGallery').hidden, false);
-    assert.equal(el('canvas').hidden, true, 'l’arbre reste dessous, caché');
-    assert.equal(el('btnGallery').getAttribute('aria-current'), 'page');
-    assert.match(el('stageGallery').innerHTML, /Galerie <span class="n">2<\/span>/);
-    assert.match(el('stageGallery').innerHTML, /data-group="stage"/);
-    assert.match(el('stageGallery').innerHTML, /Revenir à l’arbre/);
-    A.toggleStageGallery();
-    assert.equal(el('stageGallery').hidden, true);
-    assert.equal(el('canvas').hidden, false);
-    S.stage = '';
-  });
-
-  test('les sources à la place de l’arbre, exclusives de la galerie, filtrées sans toucher au panneau', async () => {
+describe('galerie, sources et carte : des vues de leur thème', () => {
+  test('Galerie, Sources, Carte ouvrent leur vue de l’analyse, le bouton de leur thème allumé', async () => {
     const { S } = await import('../js/state.js');
     const A = await import('../js/actions.js');
     const { renderAll } = await import('../js/ui/render.js');
     const { setLibraryFilter } = await import('../js/ui/analysis.js');
     const { resetApp } = await import('./helpers.js');
     resetApp();
+    localStorage.setItem('lignee.geo.v2', JSON.stringify({ 'Tulle (19)': { lat: 45.27, lon: 1.77 } }));
     loadTree([
-      person('a', { given: 'Anne', surname: 'Roux', sources: [{ kind: 'birth', title: 'Acte de naissance', ref: 'n°3' }] }),
+      person('a', { given: 'Anne', surname: 'Roux', birthPlace: 'Tulle (19)', media: [{ id: 'm1', photo: 'data:image/png;base64,A' }], sources: [{ kind: 'birth', title: 'Acte de naissance', ref: 'n°3' }] }),
       person('b', { given: 'Paul', surname: 'Roux', sources: [{ kind: 'marriage', title: 'Contrat', ref: 'n°9' }] }),
     ]);
     S.focus = 'a';
     renderAll();
     const el = (id) => document.getElementById(id);
-    A.toggleStageGallery();
-    A.toggleStageSources();
-    assert.equal(el('btnGallery').getAttribute('aria-current'), null, 'la galerie laisse la place');
-    assert.equal(el('btnSources').getAttribute('aria-current'), 'page');
-    assert.equal(el('canvas').hidden, true);
-    const out = el('stageGallery').innerHTML;
-    assert.match(out, /Sources <span class="n">2<\/span>/);
-    assert.match(out, /id="sg-lib-q"/);
-    assert.match(out, /data-act="stage-sources">Revenir à l’arbre/);
-    assert.match(out, /Acte de naissance/);
+    const pane = () => el('paneAnalysis').innerHTML;
+    A.goSpace('images');
+    assert.deepEqual([S.tab, S.analysis], ['analysis', 'gallery']);
+    assert.equal(el('navImages').getAttribute('aria-current'), 'page');
+    assert.match(pane(), /data-group="all"/);
+    A.setSpace('sources');
+    assert.equal(S.analysis, 'sources');
+    assert.equal(el('navDocs').getAttribute('aria-current'), 'page', 'les sources : dans les documents');
+    assert.match(pane(), /Acte de naissance/);
     setLibraryFilter(undefined, 'contrat');
-    assert.doesNotMatch(el('sg-libList').innerHTML, /Acte de naissance/);
-    assert.match(el('sg-libList').innerHTML, /Contrat/);
+    assert.doesNotMatch(el('libList').innerHTML, /Acte de naissance/);
     setLibraryFilter(undefined, '');
-    A.toggleStageSources();
-    assert.equal(el('stageGallery').hidden, true);
-    assert.equal(el('canvas').hidden, false);
-  });
-
-  test('la carte en grand, à la place de l’arbre, avec un bouton à droite des sources', async () => {
-    const { S } = await import('../js/state.js');
-    const A = await import('../js/actions.js');
-    const { renderAll } = await import('../js/ui/render.js');
-    const { resetApp } = await import('./helpers.js');
-    resetApp();
-    localStorage.setItem('lignee.geo.v2', JSON.stringify({ 'Tulle (19)': { lat: 45.27, lon: 1.77 } }));
-    loadTree([person('a', { given: 'Anne', surname: 'Roux', birthPlace: 'Tulle (19)' })]);
-    S.focus = 'a';
-    renderAll();
-    const el = (id) => document.getElementById(id);
-    A.toggleStageMap();
-    assert.equal(el('btnMap').getAttribute('aria-current'), 'page');
-    assert.equal(el('btnSources').getAttribute('aria-current'), null);
-    assert.equal(el('canvas').hidden, true);
-    const out = el('stageGallery').innerHTML;
-    assert.match(out, /<h2>Carte<\/h2>/);
-    assert.match(out, /data-act="map-point" data-name="Tulle \(19\)"/);
-    assert.match(out, /data-act="stage-map">Revenir à l’arbre/);
-    A.toggleStageMap();
-    assert.equal(el('stageGallery').hidden, true);
-    assert.equal(el('canvas').hidden, false);
+    A.setSpace('map');
+    assert.equal(el('navTime').getAttribute('aria-current'), 'page', 'la carte : dans le temps et les lieux');
+    assert.match(pane(), /data-act="map-point" data-name="Tulle \(19\)"/);
+    A.goSpace('tree');
+    assert.equal(S.tab, 'record');
     localStorage.removeItem('lignee.geo.v2');
   });
 });

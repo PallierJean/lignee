@@ -971,12 +971,7 @@
   cursor: pointer;
 }
 
-/* Full-size map, in place of the tree: drawn at the size of the screen (ui/render.js),
-   notes and migrations in a column on the right */
-.stage-map {
-  margin-inline: 20px;
-}
-
+/* The map at the size of the screen (ui/analysis.js), notes and migrations in a column on the right */
 .map-split {
   display: flex;
   gap: 24px;

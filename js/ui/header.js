@@ -62,13 +62,12 @@ export function renderControls() {
 }
 
 /**
- * The spaces of the navigation: [space, button, label key, key]. The themes of the analysis on a
- * computer; on a phone, the Analysis button alone (its views all listed).
+ * The spaces of the navigation: [space, button, label key, key]. The tree, the register, then the
+ * themes of the analysis; on a phone, an Analysis button besides lists every view.
  */
-export const SPACES = [['tree', 'navTree', 'nav.tree', '1'], ['register', 'navRegister', 'tab.register', '2'], ['acts', 'navActs', 'an.acts', '3'],
-  ['sources', 'btnSources', 'ctl.sources', '4'], ['gallery', 'btnGallery', 'ctl.gallery', '5'], ['map', 'btnMap', 'ctl.map', '6'],
-  ['check', 'navCheck', 'an.gCheck', '7'], ['docs', 'navDocs', 'an.gDocs', '8'], ['time', 'navTime', 'nav.time', '9'],
-  ['images', 'navImages', 'an.gImages', ''], ['analysis', 'navAnalysis', 'tab.analysis', '']];
+export const SPACES = [['tree', 'navTree', 'nav.tree', '1'], ['register', 'navRegister', 'tab.register', '2'],
+  ['check', 'navCheck', 'an.gCheck', '3'], ['docs', 'navDocs', 'an.gDocs', '4'], ['time', 'navTime', 'nav.time', '5'],
+  ['images', 'navImages', 'ctl.gallery', '6'], ['analysis', 'navAnalysis', 'tab.analysis', '']];
 
 /** Navigation: the current space; the layout of the tree and the side panel follows it. */
 function renderSpaces() {
@@ -83,9 +82,7 @@ function renderSpaces() {
   }
   const wide = S.panel && widePanel();
   $('#main').className = 'main' + (S.panel ? '' : ' side-off') + (S.sheet ? ' sheet' : '')
-    + (wide ? ' wide' : '') + (S.tab === 'record' ? '' : ' space-' + S.tab) + (S.stage ? ' over-tree' : '')
-    // Sources, gallery, map: the whole width, without the record beside them
-    + (S.stage && S.tab === 'record' ? ' full-stage' : '');
+    + (wide ? ' wide' : '') + (S.tab === 'record' ? '' : ' space-' + S.tab);
   // Widths chosen with the grip; the defaults otherwise (css/layout.css)
   const style = $('#main').style;
   if (style.setProperty) {
@@ -110,7 +107,7 @@ function renderSpaces() {
 function renderPeek() {
   const el = $('#peek');
   const p = P(S.focus);
-  el.hidden = !p || isLoading() || !!S.stage || S.tab !== 'record';
+  el.hidden = !p || isLoading() || S.tab !== 'record';
   if (el.hidden) return;
   const years = lifeYears(p);
   const html = `<i class="sx ${esc(p.sex || 'U')}"></i><span class="pk-name">${esc(fullName(p))}</span>`

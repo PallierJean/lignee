@@ -37,8 +37,8 @@ une famille d'exemple vous attend.
 - Annuler et rétablir à tout moment.
 
 ### Explorer votre famille
-- Tout à un clic, sur l'ordinateur comme sur le téléphone : l'arbre, le registre, les actes, les
-  sources, la galerie, la carte et l'analyse, aussi aux touches 1 à 7.
+- Tout à un clic, sur l'ordinateur comme sur le téléphone : l'arbre, le registre, puis l'analyse
+  rangée par thèmes (Vérifier, Documents, Temps & lieux, Galerie), aussi aux touches 1 à 6.
 - L'arbre autour de la personne de votre choix, ses ancêtres et ses descendants, ou toute la
   famille d'un coup.
 - La roue d'ascendance, jusqu'à 10 générations.

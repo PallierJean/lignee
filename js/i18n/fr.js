@@ -1156,9 +1156,6 @@ export const FR = {
   'ins.f.deathPlace': 'Lieu de décès',
   'ins.f.deceased': 'Marqué(e) vivant(e), mais décédé(e) selon l’INSEE',
   'ctl.gallery': 'Galerie',
-  'sg.back': 'Revenir à l’arbre',
-  'ctl.sources': 'Sources',
-  'ctl.map': 'Carte',
   'ctl.fan': 'Éventail',
   'ctl.line': 'Lignée directe',
   'ctl.photos': 'Photos',
@@ -1215,7 +1212,6 @@ export const FR = {
   'time.empty': 'Aucune date connue pour cette personne.',
 
   // Map
-  'map.onStage': 'La carte est affichée en grand à la place de l’arbre.',
   'map.label': 'Carte des lieux et des migrations',
   'map.empty': 'Aucun lieu renseigné dans cet arbre.',
   'map.none': 'Aucun lieu n’est encore localisé.',
