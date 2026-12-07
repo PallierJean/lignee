@@ -100,14 +100,20 @@ function kinView() {
 /* ---------- Consistency ---------- */
 
 function issueHTML(x) {
-  const names = x.code === 'cycle' ? x.ids.map(name).join(' → ') : name(x.ids[0]);
-  const other = x.ids[1] && x.code !== 'cycle' ? name(x.ids[1]) : '';
+  // The people named in the message are links to their record; any other one follows it
+  const named = x.code === 'cycle' ? x.ids : x.ids.slice(0, 2);
+  const names = x.code === 'cycle' ? x.ids.map(personLink).join(' → ') : personLink(x.ids[0]);
+  const other = x.ids[1] && x.code !== 'cycle' ? personLink(x.ids[1]) : '';
   const detail = x.n && x.n.type ? eventLabel(x.n) : x.n;
-  return `<li class="chk ${x.level}"><p>${t('chk.' + x.code, names, other, typeof detail === 'string' ? esc(detail) : detail)}</p>`
-    + `<div class="chk-people">${x.ids.map(personLink).join('')}</div>`
-    + `<div class="row-btns">${x.code === 'occupationTypo' && S.canWrite
-      ? `<button class="btn small" type="button" data-act="chk-occupation" data-id="${esc(x.ids[0])}" data-value="${esc(x.n)}">${t('chk.fix')}</button>` : ''}`
-    + `<button class="btn small quiet" type="button" data-act="chk-ignore" data-key="${esc(issueKey(x))}">${t('chk.ignore')}</button></div></li>`;
+  const more = x.ids.filter((id) => !named.includes(id));
+  const fix = x.code === 'occupationTypo' && S.canWrite
+    ? `<button class="btn small" type="button" data-act="chk-occupation" data-id="${esc(x.ids[0])}" data-value="${esc(x.n)}">${t('chk.fix')}</button>` : '';
+  return `<li class="chk-row ${x.level}"><span class="chk-ico" aria-hidden="true">${x.level === 'error' ? '✕' : '!'}</span>`
+    + `<div class="chk-msg"><p>${t('chk.' + x.code, names, other, typeof detail === 'string' ? esc(detail) : detail)}</p>`
+    + (more.length ? `<small>${t('chk.also')} ${more.map(personLink).join(', ')}</small>` : '') + '</div>'
+    + `<div class="chk-acts">${fix}<button class="icon-btn small chk-x" type="button" data-act="chk-ignore" data-key="${esc(issueKey(x))}" title="${t('chk.ignore')}" aria-label="${t('chk.ignore')}">`
+    + '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 8s2.2-4 6-4 6 4 6 4-2.2 4-6 4-6-4-6-4z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="1.8" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="m2.5 13.5 11-11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>'
+    + '</button></div></li>';
 }
 
 /** Issues of the open tree, less those the user dismissed; and how many were. */
@@ -127,17 +133,20 @@ function recordsTidy() {
 
 function checksView() {
   const { shown: issues, hidden } = shownIssues();
-  const restore = hidden ? `<p class="hint an-hint">${t('chk.hidden', hidden)} <button class="link" type="button" data-act="chk-restore">${t('chk.restore')}</button></p>` : '';
-  if (!issues.length) return `${recordsTidy()}<p class="okmsg an-ok">✓ ${t('chk.none')} ${infoTip('chkInfo', `<span class="ip">${t('chk.scope')}</span>`)}</p>${restore}`;
-  const part = (level, sym) => {
+  const restore = hidden ? `<p class="hint an-hint chk-restore">${t('chk.hidden', hidden)} <button class="link" type="button" data-act="chk-restore">${t('chk.restore')}</button></p>` : '';
+  if (!issues.length) {
+    return `${recordsTidy()}<div class="empty-state ok"><span class="ok-ico" aria-hidden="true">✓</span><h3>${t('chk.none')}</h3>`
+      + `<p>${t('chk.scope')}</p></div>${restore}`;
+  }
+  const part = (level) => {
     const list = issues.filter((x) => x.level === level);
     return list.length
-      ? `<section class="rel"><h3><span aria-hidden="true">${sym}</span> ${t('chk.' + level)} <span class="n">${list.length}</span></h3>`
-        + `<ul class="chks">${list.map(issueHTML).join('')}</ul></section>`
+      ? `<section class="rel chk-part ${level}"><h3><span class="chk-dot" aria-hidden="true"></span>${t('chk.' + level)} <span class="n">${list.length}</span></h3>`
+        + `<ul class="chk-list">${list.map(issueHTML).join('')}</ul></section>`
       : '';
   };
   const count = (level) => issues.filter((x) => x.level === level).length;
-  return noteLine('chkInfo', t('chk.summary', count('error'), count('warn')), t('chk.scope')) + recordsTidy() + part('error', '✕') + part('warn', '!') + restore;
+  return noteLine('chkInfo', t('chk.summary', count('error'), count('warn')), t('chk.scope')) + recordsTidy() + part('error') + part('warn') + restore;
 }
 
 /* ---------- Places ---------- */
