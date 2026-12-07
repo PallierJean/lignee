@@ -92,6 +92,7 @@ lignee/
 │   │   ├── tasks.js            Recherches à faire : liste d'une fiche, de tout l'arbre, regroupements
 │   │   ├── duplicates.js       Doublons probables, fiche fusionnée
 │   │   ├── stats.js            Statistiques de l'arbre
+│   │   ├── analysis-groups.js  Thèmes de l'analyse et leurs vues, chacun un espace de la navigation
 │   │   ├── ephemerides.js      Anniversaires du jour et du mois
 │   │   ├── timeline.js         Frise chronologique
 │   │   ├── history-data.js     Repères historiques de la frise
@@ -142,8 +143,10 @@ lignee/
 │       ├── header.js           En-tête, bandeau, navigation par espaces, barre d'outils
 │       ├── record.js           Fiche détaillée d'une personne, ses recherches à faire
 │       ├── person-dlg.js       Fiche d'une personne en fenêtre, au clic dans l'arbre
+│       ├── person-peek.js      Carte d'une personne au survol de son nom
 │       ├── form.js             Formulaire
 │       ├── register.js         Registre par nom de famille
+│       ├── letters.js          Rangée de lettres A à Z : registre, lieux, actes, sources
 │       ├── search.js           Recherche rapide de l'en-tête
 │       ├── repo-link.js        Bandeau du dépôt GitHub lié et envoi de l'arbre
 │       ├── transfer.js         Fenêtres Importer et Exporter, options du site familial
@@ -152,6 +155,7 @@ lignee/
 │       ├── analysis.js         Espace Analyse
 │       ├── places.js           Carte des lieux en SVG
 │       ├── media.js            Visionneuse de la galerie, identification sur les photos
+│       ├── peek.js             Aperçu agrandi d'une vignette de la galerie, au survol
 │       ├── faces.js            Fenêtre « Visages à identifier » : groupes d'inconnus, portraits à ajouter
 │       ├── reading.js          Lecture d'un document : image, texte lu, corrections
 │       ├── act-fill.js         « Remplir les fiches » : les propositions tirées de l'acte, à accepter ou rejeter
@@ -165,6 +169,7 @@ lignee/
 │       ├── ambient/
 │       │   ├── scenes.js       Liste des scènes, chargée au premier thème animé
 │       │   └── scenes/         Une scène par thème (noel.js, galaxie.js…) et shared.js
+│       ├── to-top.js           Flèche pour remonter en haut des longues listes
 │       └── toast.js            Messages, dont celui qui attend un clic (nouvelle version)
 ├── test/                       Tests (node --test), un fichier par module
 │   ├── setup.js                Faux navigateur minimal (éléments, événements, localStorage)

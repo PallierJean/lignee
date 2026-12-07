@@ -2,14 +2,31 @@
 
 [← Documentation technique](../DEVELOPMENT.md)
 
-Les vues sont rangées en groupes dans une colonne à gauche (`GROUPS` dans `ui/analysis.js`).
-Les actes ont leur propre espace dans la navigation (voir [Navigation](navigation.md)).
+Les vues sont rangées en thèmes (`AN_GROUPS` dans `model/analysis-groups.js`) : **Vérifier**
+(Parenté, Cohérence, Doublons, Statistiques), **Documents** (Actes, Recherches à faire, INSEE,
+Sources, Archives), **Temps & lieux** (Éphémérides, Frise, Lieux, Carte) et **Galerie**. Chaque
+thème est un espace de la navigation ; sur un ordinateur, la colonne de gauche de l'Analyse ne liste
+que les vues du thème ouvert, sur un téléphone toutes (voir [Navigation](navigation.md)).
+
+Chaque vue garde une seule ligne en vue en haut ; ses explications sont derrière une note ⓘ, qui
+s'ouvre au survol ou au focus (`noteLine` et `infoTip` dans `ui/analysis.js`). Les filtres sont des
+boutons à bascule avec leur nombre, comme ceux de l'arbre (`.filter-panel`, `.flt-row`). Le
+Registre, les Lieux, les Actes et les Sources ont une rangée de lettres A à Z (`letterBar` dans
+`ui/letters.js`) : une lettre ne garde que les noms qui commencent par elle, les lettres sans nom
+sont grisées, la même lettre de nouveau montre tout. Partout, survoler le nom d'une personne
+affiche sa carte (portrait, naissance, décès, parents, unions, enfants : `ui/person-peek.js`), et
+une flèche en bas à droite remonte en haut des longues listes (`ui/to-top.js`).
 
 - **Parenté** : le lien entre deux personnes, par le sang ou par alliance, l'ancêtre commun le
   plus proche et le chemin, surligné dans « Tout l'arbre ». Depuis une fiche : « Lien de parenté avec… ».
-- **Cohérence** : erreurs certaines et points à vérifier (limites dans `model/checks.js`). Les dates
-  imprécises ne sont signalées que si l'incohérence est certaine ; « vers » compte pour cinq ans
-  de marge, et le texte libre n'est pas contrôlé.
+  Les deux personnes sont deux cartes (portrait, années, recherche comme dans l'en-tête), avec un
+  bouton ⇄ qui les échange ; le lien s'écrit en grand, puis le chemin se dessine personne par
+  personne, l'ancêtre commun dans la couleur du thème.
+- **Cohérence** : erreurs certaines et points à vérifier (limites dans `model/checks.js`), une ligne
+  par point, les noms cliquables ; l'icône à droite ignore un point (gardé dans ce navigateur), et
+  « Tout réafficher » les ramène. Leur nombre s'affiche sur le bouton Vérifier de la navigation.
+  Les dates imprécises ne sont signalées que si l'incohérence est certaine ; « vers » compte pour
+  cinq ans de marge, et le texte libre n'est pas contrôlé.
   Les liens sont aussi vérifiés : sexe du père et de la mère, grand-parent et petit-enfant à moins
   de 34 ans d'écart, parent connu par une union mais non rattaché, marié sans conjoint, personne sans
   décès de plus de 110 ans (d'après sa naissance ou celle de son premier enfant), nom de naissance
@@ -40,6 +57,10 @@ Les actes ont leur propre espace dans la navigation (voir [Navigation](navigatio
   date de naissance exacte, sans homonyme), « probable » ou une simple piste (`model/insee.js`) ;
   « C'est bien lui / elle » confirme une piste, qui se reporte alors comme un acte sûr (la
   confirmation vaut pour cet acte-là).
+  En haut, la connexion à matchID, « Vérifier N fiches » (une barre suit la vérification) et un
+  compteur par groupe : écarts, à compléter, pistes, conformes. Chaque fiche est une carte : portrait,
+  degré de certitude, un tableau des écarts (valeur de la fiche barrée, valeur de l'INSEE,
+  « Reporter » en bout de ligne), puis l'acte de l'INSEE en encart.
   La vue liste les écarts (date ou lieu de naissance ou de décès, personne marquée vivante), ce qui
   complète la fiche, les prénoms de l'état civil, le nom de naissance et le numéro de l'acte de
   décès ; « Reporter » écrit une valeur dans la fiche, en une action annulable. Les dates s'écrivent
@@ -53,7 +74,15 @@ Les actes ont leur propre espace dans la navigation (voir [Navigation](navigatio
   est gardé par server.js dans `data/matchid.json` (ignoré par git, jamais servi aux pages) et
   renouvelé la veille de son expiration ; les fiches déjà vérifiées restent acquises.
   Routes du serveur local qui relaient ces appels : [Relais vers le fichier des décès](../insee.md).
-- **Actes** (avec `npm start` seulement, comme la vue INSEE) : les actes de décès à demander aux
+- **Actes** : les actes à demander, de décès (avec `npm start` seulement, comme la vue INSEE), de
+  naissance ou de mariage (au choix en haut de la vue, d'après les fiches). Des filtres en boutons
+  (provenance, suivi de la demande), une recherche par nom ou prénom et les lettres A à Z réduisent
+  la liste. Chaque mairie est une carte : son nom, le nombre d'actes, son état (« Demandé », ou
+  « Sans réponse · N sem. » quand une relance aiderait), une ligne par acte (la personne, ce qu'il
+  faut demander, la date de la demande, « + Ajouter aux recherches »), la mairie trouvée en encart
+  avec son e-mail, puis « Copier la liste », « Trouver la mairie » et « Déjà demandé » ou « Relancer ».
+  Les actes de naissance s'écrivent « Acte n°16 · Ville (11) ».
+  Pour les décès : les actes de décès à demander aux
   mairies. Reprend les fiches vérifiées par l'INSEE (acte certain, probable ou confirmé) qui ont un
   numéro d'acte, et les décès d'avant 1970 que l'INSEE ne connaît pas, d'après les fiches (date sûre,
   commune en France ; sans numéro : la mairie retrouve l'acte avec le nom, la date et le lieu,
@@ -108,14 +137,32 @@ Les actes ont leur propre espace dans la navigation (voir [Navigation](navigatio
   fiche » la met au centre de l'arbre, où la recherche se coche, se modifie ou se supprime.
   `treeTasks`, `groupTasks` et `countByKind` dans `model/tasks.js`. Dans la recherche de
   l'en-tête, la commande « Analyse › Recherches à faire » y mène.
-- **Statistiques**, **Éphémérides** (dates exactes seulement ; un 29 février se fête le 28 les
-  années non bissextiles), **Frise** (personne ou famille proche, avec repères historiques,
-  plutôt français, dans `model/history-data.js`) et **Galerie** (toutes les images de l'arbre).
+- **Statistiques** : un tableau de bord, les grands chiffres en tuiles puis les naissances par
+  décennie (par quart de siècle au-delà de 250 ans : `births` dans `model/stats.js`), le détail de
+  chaque colonne au survol, la longévité, la part des fiches complètes, les hommes et les femmes,
+  les noms et les lieux les plus cités.
+- **Éphémérides** (dates exactes seulement ; un 29 février se fête le 28 les années non
+  bissextiles) : aujourd'hui en feuille de calendrier, les personnes du jour en cartes avec leur
+  portrait, puis les 7 prochains jours ; le mois, entre ses flèches, compte ses naissances, unions et
+  décès, puis montre une feuille par jour. Une couleur par sorte de date, et un badge pour les
+  anniversaires ronds (10, 20… 100 ans).
+- **Frise** : le fil d'une vie, une ligne au milieu avec les décennies en jalons. Chaque événement
+  est une carte avec son portrait, d'un côté puis de l'autre ; les repères historiques (plutôt
+  français, `model/history-data.js`) sont des pastilles sur la ligne, avec l'âge qu'avait la
+  personne. Pour la personne seule, la frise ajoute ce qui est arrivé à ses proches pendant sa vie
+  (naissances des frères et sœurs, enfants et petits-enfants, décès des parents, grands-parents,
+  conjoints, frères et sœurs, enfants : `closeOnes` dans `model/timeline.js`) ; pour la famille
+  proche, parents, frères et sœurs, conjoints et enfants ont leurs propres événements. Une vie qui
+  continue finit sur « Aujourd'hui », avec l'âge atteint. Sur un écran étroit, la ligne passe à
+  gauche.
 - **Lieux** : chaque lieu cité, avec son nombre de mentions, rangé par numéro de département, puis par
-  ville, puis par lieu-dit (les lieux sans département à la fin). On corrige la ville, le lieu-dit ou le
+  ville, puis par lieu-dit (les lieux sans département à la fin), en petites tuiles côte à côte ; la
+  première lettre de chaque ville prend une couleur tirée de celle du thème. On corrige la ville, le lieu-dit ou le
   département, puis « Renommer partout » : naissances, décès, événements et unions suivent, en une
   seule action annulable. Donner le nom d'un lieu existant réunit les deux.
-- **Carte** : lieux et migrations (du lieu de naissance d'un parent à celui de son enfant).
+- **Carte** : lieux et migrations (du lieu de naissance d'un parent à celui de son enfant), à la
+  taille de l'écran, les notes et les migrations dans une colonne à droite sur un grand écran
+  (`analysisMapSize`) ; elle se redessine quand la fenêtre change de taille.
   Le bouton « Localiser » envoie les noms des lieux, et eux seuls, à OpenStreetMap (Nominatim),
   un par seconde. Rien ne part sans ce clic. Les coordonnées sont gardées dans ce navigateur
   (clé `lignee.geo.v1`). Le fond est un contour simplifié de la France, sans fichier externe.
@@ -124,8 +171,9 @@ Les actes ont leur propre espace dans la navigation (voir [Navigation](navigatio
   dans chaque nature, un en-tête par famille (« BOURREL - 7 actes ») précède ses actes, les fiches sans nom à la fin ; avec sa vignette et les fiches qui le citent, et pour quel fait (`sourceLibrary`
   dans `ui/analysis.js`). Un acte de mariage cité par les deux époux n'apparaît qu'une fois. Dans
   le formulaire, un document partagé l'indique : le modifier le modifie pour toutes ces fiches.
-  Deux filtres : la nature du document, et une recherche dans le titre, le lieu, la cote, la note et
-  les noms des personnes qui le citent. Les archives n'y sont pas : elles ont leur vue.
+  Trois filtres : la nature du document (des boutons, avec leur nombre), une recherche dans le titre,
+  le lieu, la cote, la note et les noms des personnes qui le citent, et les lettres A à Z du nom de
+  ces personnes. Les archives n'y sont pas : elles ont leur vue.
 - **Archives** : les sources de nature « Archives familiales » (`ARCHIVE_KIND` dans
   `model/people.js`) : papiers de famille, et images classées depuis la galerie. Même liste que
   Sources, par famille, avec la recherche mais sans choix de nature. Ce sont toujours des sources,
@@ -136,7 +184,8 @@ Les actes ont leur propre espace dans la navigation (voir [Navigation](navigatio
   le retirer lui retire sa citation, sauf la dernière personne (sans elle, l'archive disparaîtrait).
   « Remettre dans la galerie » en refait l'image de galerie, avec ses repères, son verso, sa légende et
   sa lecture ; « Supprimer l'archive » la retire des fiches après confirmation ; tout est annulable.
-- **Galerie** : toutes les images de l'arbre, rangées à part des fiches (voir
+- **Galerie** : toutes les images de l'arbre, en grandes vignettes ; au survol, un aperçu trois fois
+  plus grand (`ui/peek.js`). Rangées à part des fiches (voir
   [Galerie](../data-format.md#galerie-media)). La première case ajoute des photos à la galerie de
   l'arbre, sans personne identifiée ; la même case, sur une fiche, ajoute des photos où la personne
   est identifiée (sans repère, à placer ensuite sur son visage). Une seule image s'ouvre d'abord
