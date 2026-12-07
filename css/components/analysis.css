@@ -2246,14 +2246,14 @@
   background: var(--surface);
 }
 
-.chips {
+.flt-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
 }
 
-.chips-l {
+.flt-l {
   min-width: 7.5em;
   font-size: .75rem;
   font-weight: 700;
@@ -2262,40 +2262,12 @@
   color: var(--muted);
 }
 
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: .8125rem;
-  cursor: pointer;
-}
-
-.chip:hover {
-  border-color: var(--accent);
-}
-
-.chip .n {
-  padding: 0 6px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--line) 60%, transparent);
+/* The tree's filter buttons, a count in each */
+.flt-row .btn .n {
+  margin-left: 2px;
   font-family: var(--f-mono);
   font-size: .7188rem;
-}
-
-.chip[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
-.chip[aria-pressed="true"] .n {
-  background: color-mix(in srgb, var(--accent-ink) 25%, transparent);
+  opacity: .75;
 }
 
 /* The search, small, with its magnifier; the letters beside it */
