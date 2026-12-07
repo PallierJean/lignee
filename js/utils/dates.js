@@ -2,13 +2,18 @@
  * Freely entered dates: "12/03/1932", "03/1932", "1932", "12 mars 1932", "1er mars 1932",
  * "mars 1932", "vers 1850", "avant 1901", "après 1790" (or "about", "before", "after").
  * They are shown in the interface language, in the format "04 Août 1961".
+ * Dates of the republican calendar ("12 vendémiaire an III", republican.js) stay as written,
+ * followed by their Gregorian equivalent, which every computation uses.
  * Remaining free text is shown as is.
  */
 import { t, DICT } from '../i18n.js';
-import { norm } from './helpers.js';
+import { norm, editDistance } from './helpers.js';
+import { parseRepublican, toGregorian, republicanSpan, withoutEquivalent } from './republican.js';
 
-/** Year contained in the date, or null. */
+/** Year contained in the date (the Gregorian one for a republican date), or null. */
 export function yearOf(s) {
+  const p = dateParts(s);
+  if (p) return p.y;
   const m = /(\d{4})/.exec(s || '');
   return m ? +m[1] : null;
 }
@@ -36,13 +41,37 @@ const validDay = (d, m, y) => m >= 1 && m <= 12 && d >= 1 && d <= new Date(Date.
 // Months written in full, in French and English, ignoring case and accents
 const MONTH_NUMBER = new Map(Object.values(DICT).flatMap((d) => d.months.map((name, i) => [norm(name), i + 1])));
 
+// Worth reading as a republican date: the word "an" (or "year") is in it
+const REPUBLICAN_HINT = /(^|[\s'’])(an|year)\s/i;
+
+/** The republican date written in `rest`: as parseRepublican(), but quicker on other texts. */
+const republican = (rest) => (REPUBLICAN_HINT.test(rest) ? parseRepublican(rest) : null);
+
+/** yyyymmdd number → milliseconds, for a middle day. */
+const msOf = (n) => Date.UTC(Math.floor(n / 10000), Math.floor(n / 100) % 100 - 1, n % 100);
+
+/**
+ * Parts of a republican date: the Gregorian day for a full date; for a month or a year,
+ * which covers parts of two Gregorian months or years, the year of its middle day and `span`,
+ * its first and last days. `rep` keeps the republican parts.
+ */
+function republicanParts(q, rep) {
+  if (rep.d) return { q, ...toGregorian(rep.y, rep.m, rep.d), rep };
+  const span = republicanSpan(rep);
+  const middle = new Date((msOf(span.lo) + msOf(span.hi)) / 2);
+  return { q, y: middle.getUTCFullYear(), rep, span };
+}
+
 /**
  * Recognised date: { q, y, m?, d? } for "dd/mm/yyyy", "mm/yyyy", "yyyy", "dd month yyyy"
- * or "month yyyy", with or without a prefix. null for free text or an impossible date
- * (31/02/1900, 13/1900).
+ * or "month yyyy", with or without a prefix. A republican date adds `rep` (and `span`), with the
+ * Gregorian year, month and day. null for free text or an impossible date (31/02/1900, 13/1900,
+ * 31 brumaire an II).
  */
 export function dateParts(s) {
   const { q, rest } = splitQualifier(s);
+  const rep = republican(rest);
+  if (rep) return rep.invalid ? null : republicanParts(q, rep);
   let m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(rest);
   if (m) return validDay(+m[1], +m[2], +m[3]) ? { q, y: +m[3], m: +m[2], d: +m[1] } : null;
   m = /^(\d{1,2})\/(\d{4})$/.exec(rest);
@@ -58,17 +87,6 @@ export function dateParts(s) {
   return m ? { q, y: +m[1] } : null;
 }
 
-/** Edits between two words (Levenshtein). */
-function edits(a, b) {
-  let prev = Array.from({ length: b.length + 1 }, (x, j) => j);
-  for (let i = 1; i <= a.length; i++) {
-    const cur = [i];
-    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    prev = cur;
-  }
-  return prev[b.length];
-}
-
 // Months as written, in each language: [norm(name), name]
 const MONTH_NAMES = Object.values(DICT).flatMap((d) => d.months.map((name) => [norm(name), name]));
 
@@ -78,7 +96,7 @@ function monthName(word) {
   const exact = MONTH_NAMES.find(([n]) => n === w);
   if (exact) return capitalized(exact[1]);
   if (w.length < 4) return '';
-  const scored = MONTH_NAMES.map(([n, name]) => [edits(w, n), name]);
+  const scored = MONTH_NAMES.map(([n, name]) => [editDistance(w, n), name]);
   const fewest = Math.min(...scored.map(([d]) => d));
   if (fewest > (w.length <= 5 ? 1 : 2)) return '';
   // As close to two months ("septembr": septembre, september): the one of the interface's language
@@ -102,6 +120,8 @@ export function tidyDate(s) {
   const word = before.toLowerCase().replace(/^apres/, 'après');
   const prefix = word.charAt(0).toUpperCase() + word.slice(1);
   const two = (n) => String(+n).padStart(2, '0');
+  // Republican: as written, without a Gregorian equivalent in brackets (the display adds it)
+  if (republican(rest)) return prefix + withoutEquivalent(rest);
   // In figures: the month written in words ("4/7/1961" → "04 Juillet 1961"); a date that doesn't exist stays in figures
   let m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(rest);
   if (m) return prefix + longDate(two(m[1]) + '/' + two(m[2]) + '/' + m[3]);
@@ -116,9 +136,14 @@ export function tidyDate(s) {
   return /^\d{4}$/.test(rest) ? prefix + rest : text;
 }
 
-/** True if the date has the form dd/mm/yyyy, mm/yyyy or "dd month yyyy" but doesn't exist. */
+/**
+ * True if the date has the form dd/mm/yyyy, mm/yyyy, "dd month yyyy" or of a republican date
+ * but doesn't exist ("31 brumaire an II", "an XX").
+ */
 export function isImpossibleDate(s) {
   const { rest } = splitQualifier(s);
+  const rep = republican(rest);
+  if (rep) return !!rep.invalid;
   const words = /^\d{1,2}\s+(\p{L}+)\s+\d{4}$/u.exec(rest);
   const shaped = /^\d{1,2}\/(\d{1,2}\/)?\d{4}$/.test(rest) || (words && MONTH_NUMBER.has(norm(words[1])));
   return !!shaped && !dateParts(s);
@@ -135,13 +160,31 @@ export function shortDate(s) {
 
 const capitalized = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** Long form for the detailed record: "04 Août 1961", "Mars 1932", "vers 1850". */
+/** A yyyymmdd number in words: "3 octobre 1794", without the year if `year` is false. */
+function dayText(n, year = true) {
+  const y = Math.floor(n / 10000);
+  return t('date.day', n % 100, t('months')[Math.floor(n / 100) % 100 - 1], year ? y : '');
+}
+
+/** Gregorian equivalent of a republican date: "3 octobre 1794", "du 22 septembre au 21 octobre 1794". */
+function gregorianText(p) {
+  if (!p.span) return dayText(p.y * 10000 + p.m * 100 + p.d);
+  const { lo, hi } = p.span;
+  const sameYear = Math.floor(lo / 10000) === Math.floor(hi / 10000);
+  return t('date.span', dayText(lo, !sameYear), dayText(hi));
+}
+
+/**
+ * Long form for the detailed record: "04 Août 1961", "Mars 1932", "vers 1850"; a republican
+ * date as written, with its Gregorian equivalent: "12 vendémiaire an III (3 octobre 1794)".
+ */
 export function longDate(s) {
   const { q, rest } = splitQualifier(s);
   if (!rest) return String(s || '').trim();
   const months = t('months').map(capitalized);
   const prefix = q ? t('date.' + q) : '';
   const p = dateParts(s);
+  if (p && p.rep) return prefix + withoutEquivalent(rest).replace(/\s+/g, ' ') + ' (' + gregorianText(p) + ')';
   if (p && p.d) return prefix + String(p.d).padStart(2, '0') + ' ' + months[p.m - 1] + ' ' + p.y;
   if (p && p.m) return prefix + months[p.m - 1] + ' ' + p.y;
   return prefix + rest; // year alone, free text or impossible date: as entered
@@ -155,14 +198,14 @@ export function fullDate(s) {
 
 /**
  * Bounds of a date as yyyymmdd numbers: { lo, hi }, or null for free text.
- * "1932" covers the year, "vers" adds five years on each side, "avant" and "après"
+ * "1932" covers the year, a republican month or year its Gregorian days, "vers" adds five years on each side, "avant" and "après"
  * leave one side open. Checks only flag what these bounds make certain.
  */
 export function dateBounds(s) {
   const p = dateParts(s);
   if (!p) return null;
-  const lo = p.y * 10000 + (p.m || 1) * 100 + (p.d || 1);
-  const hi = p.y * 10000 + (p.m || 12) * 100 + (p.d || 31);
+  const lo = p.span ? p.span.lo : p.y * 10000 + (p.m || 1) * 100 + (p.d || 1);
+  const hi = p.span ? p.span.hi : p.y * 10000 + (p.m || 12) * 100 + (p.d || 31);
   if (p.q === 'abt') return { lo: lo - 50000, hi: hi + 50000 };
   if (p.q === 'bef') return { lo: -Infinity, hi };
   if (p.q === 'aft') return { lo, hi: Infinity };

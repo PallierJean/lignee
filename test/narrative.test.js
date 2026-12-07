@@ -22,6 +22,9 @@ describe('livret', () => {
     assert.equal(whenText('Octobre 1863'), 'en Octobre 1863');
     assert.equal(whenText('printemps 1944 ?'), 'printemps 1944 ?');
     assert.equal(whenText('03/1932'), 'en Mars 1932');
+    assert.equal(whenText('12 vendémiaire an III'), 'le 12 vendémiaire an III (3 octobre 1794)');
+    assert.equal(whenText('brumaire an VIII'), 'en brumaire an VIII (du 23 octobre au 21 novembre 1799)');
+    assert.equal(whenText('an III'), 'en l’an III (du 22 septembre 1794 au 22 septembre 1795)');
   });
 
   test('fiche presque vide : pas de phrase qui répète le nom', () => {

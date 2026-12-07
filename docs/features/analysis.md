@@ -21,7 +21,10 @@ Les actes ont leur propre espace dans la navigation (voir [Navigation](navigatio
   jeune fille tout en majuscules (« ROUX »), jour et mois sur deux
   chiffres, mois en toutes lettres bien orthographié avec ses accents (« 4/7/1961 » devient
   « 04 Juillet 1961 », « avant 3 aout 1914 » devient « Avant 03 Août 1914 »). Chaque
-  fiche enregistrée est déjà écrite ainsi.
+  fiche enregistrée est déjà écrite ainsi. Une date du calendrier républicain (« 12 vendémiaire
+  an III ») garde l'écriture de l'acte : seul le préfixe prend sa majuscule et un équivalent
+  grégorien recopié entre parenthèses est retiré. Elle est contrôlée sur son équivalent grégorien ;
+  un jour qui n'existe pas (« 31 brumaire an II », « 11 nivôse an XIV ») est une date impossible.
 
 - **Doublons** : fiches au même prénom usuel et au même nom, sans date contradictoire. La fusion
   reporte enfants, unions et identifications sur la fiche gardée ; elle s'annule. « Ce n'est pas

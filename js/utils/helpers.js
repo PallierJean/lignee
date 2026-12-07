@@ -10,6 +10,17 @@ export const rid = (prefix) =>
 export const norm = (s) =>
   String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
+/** Edits between two words (Levenshtein). */
+export function editDistance(a, b) {
+  let prev = Array.from({ length: b.length + 1 }, (x, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
 /** A first name or a family name with a capital to each word: "marie-lou" → "Marie-Lou", "o'neil" → "O'Neil". */
 export const capitalName = (s) =>
   String(s ?? '').trim().replace(/\s+/g, ' ').replace(/(^|[\s\-'’])(\p{Ll})/gu, (m, sep, c) => sep + c.toUpperCase());

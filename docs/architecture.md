@@ -69,6 +69,7 @@ lignee/
 │   │   ├── dom.js              Sélection, échappement HTML
 │   │   ├── helpers.js          Identifiants, recherche sans accents, file d'attente
 │   │   ├── dates.js            Lecture et affichage des dates
+│   │   ├── republican.js       Calendrier républicain : lecture, équivalent grégorien
 │   │   └── image.js            Réduction des photos
 │   ├── model/
 │   │   ├── people.js           Noms, âges, parents, conjoints, enfants, événements, sources

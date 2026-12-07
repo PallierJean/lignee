@@ -41,7 +41,7 @@ const capLower = (s) => (s && s === s.toLowerCase() ? cap(s) : s);
 
 /**
  * A date as the form reads it: "le 3 mai 1872" → "3 mai 1872", "vers le 1er mai 1850" → "vers 1 mai 1850",
- * "en 1901" → "1901".
+ * "en 1901" → "1901", "en l'an III" → "l'an III".
  */
 export function cleanDate(s) {
   return str(s).replace(/[.,;]+$/, '')
@@ -121,7 +121,7 @@ action:
 - "unknown": anything else.
 person: given (first names), surname, sex ("M" or "F", from the words used, e.g. "née", "fille", "il"),
 birthDate, birthPlace, deathDate, deathPlace, occupation. Dates without "le" or "en": "12 mars 1820", "1 mai 1880"
-(not "1er"), "vers 1850", "1901". A place is only the town ("à Hautefort" → "Hautefort").
+(not "1er"), "vers 1850", "1901"; a republican date as said: "12 vendémiaire an III". A place is only the town ("à Hautefort" → "Hautefort").
 Leave out the fields not said. Never invent anything.
 
 Examples:
@@ -199,7 +199,11 @@ const kinOf = (word) => {
   return k ? { relation: k[1], sex: k[2], union: k[3] || '' } : null;
 };
 
-const DATE = String.raw`(?:le |en |on |in |depuis |since )?((?:vers |avant |après |about |before |after )?(?:\d{1,2}(?:er)? )?(?:[a-zéû]+ )?\d{4}|\d{1,2}[-/.]\d{1,2}[-/.](?:\d{4}|\d{2}))`;
+// A year of the republican calendar, in roman figures, in figures or in words: "an III", "an 3", "an trois"
+const REPUBLICAN_YEAR = String.raw`an (?:[ivx]+|\d{1,2}|un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze)${R}`;
+// "12 vendémiaire an III", "1er jour complémentaire de l'an IV", "l'an II"
+const REPUBLICAN = String.raw`(?:\d{1,2}(?:er|e)? |premier )?(?:(?:jours? )?[a-zéèêûô]+ (?:compl[ée]mentaires? )?)?(?:de l['’]|l['’])?${REPUBLICAN_YEAR}`;
+const DATE = String.raw`(?:le |en |on |in |depuis |since )?((?:vers |avant |après |about |before |after )?(?:${REPUBLICAN}|(?:\d{1,2}(?:er)? )?(?:[a-zéû]+ )?\d{4})|\d{1,2}[-/.]\d{1,2}[-/.](?:\d{4}|\d{2}))`;
 // A place, and its department said in figures after it: "à Confolens, 16", "à Confolens (16)"
 const PLACE = String.raw`(?:,?\s+(?:à|a|au|en|at|in) ([^,;.()]+?(?:\s*,\s*(?:\d{1,3}|2[AB])(?=[,;.\s]|$)|\s*\([^()]*\))?))?`;
 const BORN = String.raw`(?:n[ée]e?|born)`;

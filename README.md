@@ -24,6 +24,8 @@ une famille d'exemple vous attend.
   d'exemple (16 personnes), quelques centaines de Ko pour un arbre de plusieurs centaines de
   personnes. Il s'envoie par e-mail, se range sur une clé USB et se rouvre tel quel.
 - **En français et en anglais**, dates comprises : « vers 1850 » ou « about 1850 ».
+- **Le calendrier républicain** : « 12 vendémiaire an III » se saisit comme dans l'acte, au
+  clavier, à la voix ou par GEDCOM, et s'affiche avec sa date d'aujourd'hui, « 3 octobre 1794 ».
 
 ## Ce que vous pouvez faire
 

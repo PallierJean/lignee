@@ -62,6 +62,32 @@ describe('dates GEDCOM', () => {
     assert.equal(fromGedDate('INT ABT MAR 1850 (texte)'), 'vers 03/1850');
     for (const d of ['31/02/1900', 'printemps 1944', 'vers printemps 1944']) assert.equal(fromGedDate(toGedDate(d)), d);
   });
+
+  test('calendrier républicain : @#DFRENCH R@, dans les deux sens', () => {
+    assert.equal(toGedDate('12 vendémiaire an III'), '@#DFRENCH R@ 12 VEND 3');
+    assert.equal(toGedDate('vers 3 frimaire an 2'), 'ABT @#DFRENCH R@ 3 FRIM 2');
+    assert.equal(toGedDate('1er jour complémentaire de l’an IV'), '@#DFRENCH R@ 1 COMP 4');
+    assert.equal(toGedDate('thermidor an II'), '@#DFRENCH R@ THER 2');
+    assert.equal(toGedDate('avant an XIV'), 'BEF @#DFRENCH R@ 14');
+    assert.equal(toGedDate('31 brumaire an II'), '(31 brumaire an II)');
+    assert.equal(fromGedDate('@#DFRENCH R@ 12 VEND 3'), '12 vendémiaire an III');
+    assert.equal(fromGedDate('@#DFRENCH R@ 1 FLOR 5'), '1er floréal an V');
+    assert.equal(fromGedDate('@#dfrench r@ 3 comp 4'), '3e jour complémentaire an IV');
+    assert.equal(fromGedDate('ABT @#DFRENCH R@ BRUM 8'), 'vers brumaire an VIII');
+    assert.equal(fromGedDate('AFT @#DFRENCH R@ 14'), 'après an XIV');
+    assert.equal(fromGedDate('@#DFRENCH R@ 12 XXXX 3'), '@#DFRENCH R@ 12 XXXX 3', 'mois inconnu : gardé tel quel');
+    assert.equal(fromGedDate('@#DFRENCH R@ 12 3'), '@#DFRENCH R@ 12 3');
+  });
+
+  test('calendrier républicain : l’arobase de l’échappement n’est pas doublée', () => {
+    loadTree([person('p1', { given: 'Jean', surname: 'Lacoste', sex: 'M', birthDate: '12 vendémiaire an III', deathDate: 'vers @ 1850' })]);
+    const ged = buildGedcom();
+    assert.match(ged, /2 DATE @#DFRENCH R@ 12 VEND 3\r\n/);
+    assert.match(ged, /2 DATE \(vers @@ 1850\)\r\n/);
+    const back = parseGedcom(ged).people[0].data;
+    assert.equal(back.birthDate, '12 vendémiaire an III');
+    assert.equal(back.deathDate, 'vers @ 1850');
+  });
 });
 
 describe('export GEDCOM', () => {

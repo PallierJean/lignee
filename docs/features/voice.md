@@ -21,6 +21,9 @@ réalise.
   déjà connue est complétée.
 - **Modifier une personne** : « Génie Desgorces est morte vers 1890 à la Borie », « Jean Maury
   était cultivateur ».
+- **Dates du calendrier républicain**, gardées telles que dites : « Jean Lacoste est né le
+  12 vendémiaire an III à Hautefort », « née en l'an trois », « le premier jour complémentaire de
+  l'an IV » (voir [Format des données](../data-format.md#date)).
 
 Chercher et ouvrir se font tout de suite. **Un ajout ou une modification ouvre le formulaire
 habituel, rempli avec ce qui a été dit** : rien n'est enregistré avant le clic sur Enregistrer, et

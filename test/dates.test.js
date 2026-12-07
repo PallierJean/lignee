@@ -1,6 +1,6 @@
 import { test, describe, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { yearOf, splitQualifier, shortDate, longDate, fullDate, dateParts, isImpossibleDate, tidyDate } from '../js/utils/dates.js';
+import { yearOf, splitQualifier, shortDate, longDate, fullDate, dateParts, dateBounds, isImpossibleDate, tidyDate } from '../js/utils/dates.js';
 import { setLang } from '../js/i18n.js';
 
 afterEach(() => setLang('fr'));
@@ -145,4 +145,51 @@ test('dates mises en forme : jour et mois sur deux chiffres, mois bien écrit', 
   assert.equal(tidyDate('apres 1900'), 'Après 1900', 'l’accent remis');
   for (const free of ['1932', '28', 'mais 1920', '4 Agosto 1961', '']) assert.equal(tidyDate(free), free, free);
   assert.equal(dateParts(tidyDate('4 jUIllet 1961')).d, 4, 'toujours lue');
+});
+
+describe('calendrier républicain : dans les dates de Lignée', () => {
+  test('dateParts donne la date grégorienne, et garde la républicaine', () => {
+    assert.deepEqual(dateParts('vers 12 vendémiaire an III'), { q: 'abt', y: 1794, m: 10, d: 3, rep: { y: 3, m: 1, d: 12 } });
+    assert.deepEqual(fullDate('18 brumaire an VIII'), { y: 1799, m: 11, d: 9 });
+    assert.equal(dateParts('31 brumaire an II'), null);
+  });
+
+  test('mois et année : l’année du milieu, les bornes exactes', () => {
+    assert.equal(yearOf('an III'), 1795);
+    assert.equal(yearOf('vendémiaire an III'), 1794);
+    assert.deepEqual(dateBounds('nivôse an III'), { lo: 17941221, hi: 17950119 });
+    assert.deepEqual(dateBounds('avant an V'), { lo: -Infinity, hi: 17970921 });
+    assert.deepEqual(dateBounds('après an V'), { lo: 17960922, hi: Infinity });
+    assert.deepEqual(dateBounds('vers an V'), { lo: 17910922, hi: 18020921 });
+  });
+
+  test('impossible : signalé par la cohérence', () => {
+    assert.equal(isImpossibleDate('31 brumaire an II'), true);
+    assert.equal(isImpossibleDate('avant an XX'), true);
+    assert.equal(isImpossibleDate('12 vendémiaire an III'), false);
+  });
+
+  test('affichée telle que saisie, avec son équivalent', () => {
+    assert.equal(longDate('12 vendémiaire an III'), '12 vendémiaire an III (3 octobre 1794)');
+    assert.equal(longDate('1 vendémiaire an I'), '1 vendémiaire an I (22 septembre 1792)');
+    assert.equal(longDate('germinal an V'), 'germinal an V (du 21 mars au 19 avril 1797)');
+    assert.equal(longDate('an III'), 'an III (du 22 septembre 1794 au 22 septembre 1795)');
+    assert.equal(longDate('avant   3 frimaire an 2'), 'avant 3 frimaire an 2 (23 novembre 1793)');
+    assert.equal(longDate('12 vendémiaire an III (2 octobre 1794)'), '12 vendémiaire an III (3 octobre 1794)', 'équivalent faux remplacé');
+    assert.equal(longDate('31 brumaire an II'), '31 brumaire an II');
+    assert.equal(shortDate('vers 12 vendémiaire an III'), 'v. 1794');
+  });
+
+  test('en anglais : le même texte, l’équivalent en anglais', () => {
+    setLang('en');
+    assert.equal(longDate('vers 12 vendémiaire an III'), 'about 12 vendémiaire an III (3 October 1794)');
+    assert.equal(longDate('germinal an V'), 'germinal an V (21 March to 19 April 1797)');
+  });
+
+  test('mise en forme : le texte saisi reste, sans l’équivalent', () => {
+    assert.equal(tidyDate('12 vendémiaire an III'), '12 vendémiaire an III');
+    assert.equal(tidyDate('  vers 3  frimaire an 2 '), 'Vers 3 frimaire an 2');
+    assert.equal(tidyDate('12 vendémiaire an III (3 octobre 1794)'), '12 vendémiaire an III');
+    assert.equal(tidyDate('an XIV'), 'an XIV');
+  });
 });

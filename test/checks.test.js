@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test, describe } from 'node:test';
-import { findIssues, findCycles } from '../js/model/checks.js';
+import { findIssues, findCycles, tidyPatches } from '../js/model/checks.js';
 import { example, loadTree, person } from './helpers.js';
 
 const NOW = new Date(2026, 9, 30);
@@ -186,5 +186,29 @@ describe('checks kept in memory', () => {
     setLang(lang === 'fr' ? 'en' : 'fr');
     assert.notEqual(currentIssues(), before, 'another language');
     setLang(lang);
+  });
+});
+
+describe('calendrier républicain', () => {
+  test('les âges se calculent sur la date grégorienne', () => {
+    loadTree([
+      person('m', { sex: 'F', birthDate: '12 vendémiaire an III', deathDate: '1800' }),
+      person('a', { motherId: 'm', birthDate: '1801' }),
+      person('b', { birthDate: '31 brumaire an II' }),
+    ]);
+    const found = findIssues(NOW);
+    assert.ok(found.some((x) => x.code === 'parentTooYoung' && x.n === 7 && x.ids[0] === 'a'));
+    assert.ok(found.some((x) => x.code === 'bornAfterDeath' && x.ids[0] === 'a'));
+    assert.ok(found.some((x) => x.code === 'badDate' && x.n === '31 brumaire an II'));
+  });
+
+  test('« Mettre en forme » garde les dates républicaines telles qu’écrites', () => {
+    loadTree([
+      person('a', { given: 'Jean', surname: 'LACOSTE', birthDate: '12 vendémiaire an III', deathDate: '1er jour complémentaire de l’an IV' }),
+      person('b', { given: 'Anne', surname: 'MAURY', birthDate: 'vers an V', deathDate: '18 brumaire an VIII (9 novembre 1799)' }),
+    ]);
+    assert.deepEqual(tidyPatches(), [
+      { collection: 'people', id: 'b', patch: { birthDate: 'Vers an V', deathDate: '18 brumaire an VIII' } },
+    ]);
   });
 });

@@ -326,6 +326,22 @@ s'affichent au format `04 Août 1961`. Ce qui n'est pas reconnu (`Javier 1950`, 
 reste du texte libre, affiché tel quel et ignoré par les calculs. L'export GEDCOM les convertit
 (`12 MAR 1932`, `ABT 1850`…).
 
+Les dates du calendrier républicain (1792-1805) se lisent aussi (`js/utils/republican.js`) :
+`12 vendémiaire an III`, `3 frimaire an 2`, `1er jour complémentaire de l'an IV`, `brumaire an VIII`,
+`an XIV`, avec ou sans accents ni majuscules, l'année en chiffres romains, en chiffres ou en lettres
+(`an trois`), le mois abrégé (`vend.`, `germ.`), les jours complémentaires (sansculottides, ou
+`jour de la vertu`… `jour de la révolution`), et les mêmes préfixes (`vers`, `avant`, `après`).
+Elles restent enregistrées telles que saisies et s'affichent suivies de leur équivalent grégorien,
+dans la langue de l'interface : `12 vendémiaire an III (3 octobre 1794)`, `germinal an V (du 21 mars
+au 19 avril 1797)`. Tous les calculs (tri, âges, cohérence, frise, statistiques, INSEE…) utilisent
+cet équivalent ; un mois ou une année couvre tous ses jours grégoriens. La conversion suit la table
+des 1er vendémiaire des ans I à XIV (ans III, VII et XI sextiles : six jours complémentaires) et
+s'arrête au 10 nivôse an XIV (31 décembre 1805) ; au-delà, ou un jour qui n'existe pas
+(`31 brumaire an II`), la date est signalée comme impossible. Un équivalent recopié entre
+parenthèses après la date est ignoré, et retiré à l'enregistrement. En GEDCOM, elles passent par
+l'échappement de calendrier `@#DFRENCH R@` (`@#DFRENCH R@ 12 VEND 3`, `ABT @#DFRENCH R@ BRUM 8`,
+mois `VEND` … `FRUC`, `COMP` pour les jours complémentaires), à l'export comme à l'import.
+
 ### Lieu
 
 Les lieux (`birthPlace`, `deathPlace`, lieu d'un événement ou d'une union) restent un texte, au
