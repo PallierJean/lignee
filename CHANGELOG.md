@@ -1,5 +1,111 @@
 # Changelog
 
+## [4.16.0](https://github.com/PallierJean/lignee/compare/v4.15.1...v4.16.0) (2026-12-07)
+
+### Features
+
+* A navigation without duplicates, by theme ([2f4f6b9](https://github.com/PallierJean/lignee/commit/2f4f6b9471daf7d6df9c1af41a92a7a70bb92a66))
+* The analysis themes as spaces of the navigation ([c8773d2](https://github.com/PallierJean/lignee/commit/c8773d240a8734f225e176bdfd6ea78c2a0f84ce))
+* A fuller timeline, with the close ones and more landmarks ([628228e](https://github.com/PallierJean/lignee/commit/628228e5533b26fd9077262a148802b8b105d3eb))
+* The timeline as the thread of a life ([7b75eb8](https://github.com/PallierJean/lignee/commit/7b75eb8547eb153bff30e3b88abdb88f9e7c5732))
+* A livelier anniversaries view ([02c3215](https://github.com/PallierJean/lignee/commit/02c3215920cc1e15d5352e5dea90b44c04bec689))
+* One card per town hall in the Certificates view ([7dfbe42](https://github.com/PallierJean/lignee/commit/7dfbe42545076492f594336107a0f86bd23b0aec))
+* Filter the sources by the surnames' initial, A to Z ([b4263fd](https://github.com/PallierJean/lignee/commit/b4263fd77f8fc6625187eaece5c7680a3de0c99f))
+* A clearer INSEE view, one card per record ([099d05c](https://github.com/PallierJean/lignee/commit/099d05cb0e9bca911c56117f41914c616c125e5d))
+* A clearer kinship view, with the path from one person to the other ([e37ac4a](https://github.com/PallierJean/lignee/commit/e37ac4a81a9b7fc6c2bf405b96bd7f5928bc87a4))
+* The towns' first letter in a colour of the theme ([0999b95](https://github.com/PallierJean/lignee/commit/0999b9571212b3c25f555ee48b6ea1bfdb44c81b))
+* The towns' first letter in sky blue in the Places view ([973c5f2](https://github.com/PallierJean/lignee/commit/973c5f20053840f3cba3d92b160bae38a6f8d022))
+* The sources' kinds as filter buttons ([adb52d6](https://github.com/PallierJean/lignee/commit/adb52d66e0bec67046c69fe84a8cd65df8df8357))
+* A person's card on hover ([ecbd7bf](https://github.com/PallierJean/lignee/commit/ecbd7bf99320b9360e2c122979041ed3367b794b))
+* A quieter, clearer checks view ([e1ba539](https://github.com/PallierJean/lignee/commit/e1ba539ab75e2ecb636ddc4bafd294eeba8c0ea4))
+* The explanations of every analysis view behind an info note ([6fdbccf](https://github.com/PallierJean/lignee/commit/6fdbccfbc6f51ae5abb024a7dcfd2043073b0fb4))
+* An arrow back to the top of long lists ([7d0cbea](https://github.com/PallierJean/lignee/commit/7d0cbea79b9e9ee5394bc2a79f0cf3f927efad76))
+* A much larger preview of the gallery's photos on hover ([f6398cd](https://github.com/PallierJean/lignee/commit/f6398cd09b099aed6e96a4f649317c224b1dba24))
+* The certificate type joins the filters ([97c6ce2](https://github.com/PallierJean/lignee/commit/97c6ce2784d6591414103399eca2ea5b30ecd9cc))
+* A simpler, quieter research view ([49aed20](https://github.com/PallierJean/lignee/commit/49aed20f5448cfd6b9bd02ae8ec93bd3f9181caf))
+* Lighter filters in the Certificates view ([903d56c](https://github.com/PallierJean/lignee/commit/903d56cef30aa6ef948f02d79aa69ed5e9cc21e2))
+* Statistics as a dashboard ([e05f992](https://github.com/PallierJean/lignee/commit/e05f9926159ba40815bc5d34578dd190f2c284d7))
+* Filter the certificates by the surnames' initial, A to Z ([ffc07b2](https://github.com/PallierJean/lignee/commit/ffc07b27e18555fca78cc3552ee4a2fe09df7a67))
+* Filter the places by the towns' initial, A to Z ([4600917](https://github.com/PallierJean/lignee/commit/4600917e9a7d6f802f8925eb881fb26508b52178))
+* Larger gallery thumbnails, and a large preview on hover ([be075dd](https://github.com/PallierJean/lignee/commit/be075dddfa7ab95a991933481c7b2d023674c723))
+* Lighter Certificates view, its explanations behind an info note ([9aebf0e](https://github.com/PallierJean/lignee/commit/9aebf0e2562f634f98cf8205f01d0b1e94ddf768))
+* Filter the register by the surnames' initial, A to Z ([1d5326c](https://github.com/PallierJean/lignee/commit/1d5326c7617f4fe76df52a830310fd6bbb515d60))
+* Search the certificates by name ([a3b6326](https://github.com/PallierJean/lignee/commit/a3b6326b7dfd154bc98f525fe390c61c490c1fd3))
+* Show the places as small tiles side by side ([25cd262](https://github.com/PallierJean/lignee/commit/25cd262955fb59f8f97f4c7230adf1eb2be256ba))
+* Write every birth record as "Acte n°16 · Town (11)" ([e366a61](https://github.com/PallierJean/lignee/commit/e366a61f50e46766a9d47c9d95d6e60cfd1e6392))
+* Start the repository address with https://github.com/ ([01961bf](https://github.com/PallierJean/lignee/commit/01961bff0f4c380cc8ca457804e7f041cd343290))
+* Export a read-only family site to share with relatives ([5610737](https://github.com/PallierJean/lignee/commit/5610737dcff6fff51189c5b6333d4bc17d7c96bc))
+* Install lignee on a phone and open it without network ([707aaa7](https://github.com/PallierJean/lignee/commit/707aaa761e52a9f8490ab9cc7baf5750069cc852))
+* Keep a list of research to do on each record ([63a90bd](https://github.com/PallierJean/lignee/commit/63a90bd8536e1b8045074b1d03ffc4b726141d9c))
+* Fill the records from an act read ([f5f242a](https://github.com/PallierJean/lignee/commit/f5f242a08b6e746a3a3d7a61c64b60399694fdf8))
+* Read dates of the French republican calendar ([54ea083](https://github.com/PallierJean/lignee/commit/54ea083810ab81816102042aa24fb207f394414e))
+
+### Bug Fixes
+
+* A lighter list of the next seven days ([e0df3b1](https://github.com/PallierJean/lignee/commit/e0df3b1cb12595b38a89ad40b7ea43ab4c968ca2))
+* Show the siblings in the close family's timeline ([1929e9a](https://github.com/PallierJean/lignee/commit/1929e9a3e2cadf0171b79bc24707311681f0a49d))
+* Draw the Analysis map after the full-size one ([026d8dd](https://github.com/PallierJean/lignee/commit/026d8dd8f5653712160b0be76a855efcd4da0744))
+* Show the certificates' filters as the tree's filter buttons ([a7bc6ff](https://github.com/PallierJean/lignee/commit/a7bc6ff110f79de649713650ea4fc9e2f5826ccb))
+* Draw the Analysis map at the size of its view ([d6a159e](https://github.com/PallierJean/lignee/commit/d6a159eadab50774014818b28fe634c3c389e97a))
+* Let the server start again ([416fc3d](https://github.com/PallierJean/lignee/commit/416fc3d8c74433abac72b74e9340f79d918816f8))
+
+### Code Refactoring
+
+* Take an act's year from the republican calendar ([f44907d](https://github.com/PallierJean/lignee/commit/f44907d65014b9966515a6e6c3eaa03a211f6a50))
+
+---
+
+### Nouveautés
+
+* Un menu sans doublons, rangé par thème ([2f4f6b9](https://github.com/PallierJean/lignee/commit/2f4f6b9471daf7d6df9c1af41a92a7a70bb92a66))
+* Les thèmes de l'analyse dans le menu de gauche ([c8773d2](https://github.com/PallierJean/lignee/commit/c8773d240a8734f225e176bdfd6ea78c2a0f84ce))
+* Une frise plus étoffée, avec les proches et plus de repères ([628228e](https://github.com/PallierJean/lignee/commit/628228e5533b26fd9077262a148802b8b105d3eb))
+* La frise devient un fil de vie vertical ([7b75eb8](https://github.com/PallierJean/lignee/commit/7b75eb8547eb153bff30e3b88abdb88f9e7c5732))
+* Des éphémérides plus vivantes ([02c3215](https://github.com/PallierJean/lignee/commit/02c3215920cc1e15d5352e5dea90b44c04bec689))
+* Une carte par mairie dans la vue Actes ([7dfbe42](https://github.com/PallierJean/lignee/commit/7dfbe42545076492f594336107a0f86bd23b0aec))
+* Filtre A à Z par nom dans la vue Sources, à côté de la recherche ([b4263fd](https://github.com/PallierJean/lignee/commit/b4263fd77f8fc6625187eaece5c7680a3de0c99f))
+* Une vue INSEE plus claire, une carte par fiche ([099d05c](https://github.com/PallierJean/lignee/commit/099d05cb0e9bca911c56117f41914c616c125e5d))
+* Une vue Parenté plus claire, avec le chemin d'une personne à l'autre ([e37ac4a](https://github.com/PallierJean/lignee/commit/e37ac4a81a9b7fc6c2bf405b96bd7f5928bc87a4))
+* La première lettre des villes prend une couleur tirée du thème, lisible sur chaque fond ([0999b95](https://github.com/PallierJean/lignee/commit/0999b9571212b3c25f555ee48b6ea1bfdb44c81b))
+* Dans la vue Lieux, la première lettre de chaque ville est en bleu ciel ([973c5f2](https://github.com/PallierJean/lignee/commit/973c5f20053840f3cba3d92b160bae38a6f8d022))
+* Dans la vue Sources, les natures d'actes deviennent des boutons filtres avec leur nombre ([adb52d6](https://github.com/PallierJean/lignee/commit/adb52d66e0bec67046c69fe84a8cd65df8df8357))
+* La fiche d'une personne apparaît au survol de son nom dans une fiche ou une liste ([ecbd7bf](https://github.com/PallierJean/lignee/commit/ecbd7bf99320b9360e2c122979041ed3367b794b))
+* Vue Cohérence refaite : une ligne par point, noms cliquables, « Ignorer » discret ([e1ba539](https://github.com/PallierJean/lignee/commit/e1ba539ab75e2ecb636ddc4bafd294eeba8c0ea4))
+* Dans toutes les vues de l'Analyse, les explications passent dans une bulle ⓘ à côté d'une ligne courte ([6fdbccf](https://github.com/PallierJean/lignee/commit/6fdbccfbc6f51ae5abb024a7dcfd2043073b0fb4))
+* Une flèche en bas à droite pour remonter en haut des longues listes ([7d0cbea](https://github.com/PallierJean/lignee/commit/7d0cbea79b9e9ee5394bc2a79f0cf3f927efad76))
+* L'aperçu des photos au survol est bien plus grand, presque toute la fenêtre ([f6398cd](https://github.com/PallierJean/lignee/commit/f6398cd09b099aed6e96a4f649317c224b1dba24))
+* Décès, Naissances et Mariages rejoignent les filtres de la vue Actes ([97c6ce2](https://github.com/PallierJean/lignee/commit/97c6ce2784d6591414103399eca2ea5b30ecd9cc))
+* Vue « Recherches à faire » épurée : filtres en boutons, et un accueil quand rien n'est encore noté ([49aed20](https://github.com/PallierJean/lignee/commit/49aed20f5448cfd6b9bd02ae8ec93bd3f9181caf))
+* Filtres de la vue Actes plus clairs : pastilles avec leur nombre, recherche et lettres dans un seul panneau ([903d56c](https://github.com/PallierJean/lignee/commit/903d56cef30aa6ef948f02d79aa69ed5e9cc21e2))
+* Les statistiques en tableau de bord : grands chiffres, naissances au fil du temps, classements côte à côte ([e05f992](https://github.com/PallierJean/lignee/commit/e05f9926159ba40815bc5d34578dd190f2c284d7))
+* Filtre de A à Z sur les noms dans la vue Actes ([ffc07b2](https://github.com/PallierJean/lignee/commit/ffc07b27e18555fca78cc3552ee4a2fe09df7a67))
+* Filtre de A à Z sur les lieux ([4600917](https://github.com/PallierJean/lignee/commit/4600917e9a7d6f802f8925eb881fb26508b52178))
+* Vignettes de la galerie plus grandes, et grand aperçu au survol ([be075dd](https://github.com/PallierJean/lignee/commit/be075dddfa7ab95a991933481c7b2d023674c723))
+* Vue Actes allégée : les explications dans une bulle ⓘ au survol ([9aebf0e](https://github.com/PallierJean/lignee/commit/9aebf0e2562f634f98cf8205f01d0b1e94ddf768))
+* Filtre de A à Z sur l'initiale des noms dans le registre ([1d5326c](https://github.com/PallierJean/lignee/commit/1d5326c7617f4fe76df52a830310fd6bbb515d60))
+* Recherche par nom ou prénom dans les actes ; dans les sources, les mots dans n'importe quel ordre ([a3b6326](https://github.com/PallierJean/lignee/commit/a3b6326b7dfd154bc98f525fe390c61c490c1fd3))
+* Les lieux s'affichent en petites tuiles côte à côte ([25cd262](https://github.com/PallierJean/lignee/commit/25cd262955fb59f8f97f4c7230adf1eb2be256ba))
+* Les actes de naissance s'affichent tous « Acte n°16 · Ville (11) » ([e366a61](https://github.com/PallierJean/lignee/commit/e366a61f50e46766a9d47c9d95d6e60cfd1e6392))
+* L'adresse du dépôt est préremplie avec https://github.com/ ([01961bf](https://github.com/PallierJean/lignee/commit/01961bff0f4c380cc8ca457804e7f041cd343290))
+* Ajoute le site familial, une copie de l'arbre en lecture seule à envoyer à ses proches, personnes vivantes masquées ([5610737](https://github.com/PallierJean/lignee/commit/5610737dcff6fff51189c5b6333d4bc17d7c96bc))
+* Lignée s'installe sur le téléphone et s'ouvre sans réseau, en mairie comme aux archives ([707aaa7](https://github.com/PallierJean/lignee/commit/707aaa761e52a9f8490ab9cc7baf5750069cc852))
+* Ajoute sur chaque fiche une liste de recherches à faire, à cocher une fois faites, et leur liste pour tout l'arbre dans l'espace Analyse ([63a90bd](https://github.com/PallierJean/lignee/commit/63a90bd8536e1b8045074b1d03ffc4b726141d9c))
+* Remplit les fiches d'après un acte lu : le modèle de langue de l'ordinateur propose les personnes, dates, lieux et liens, à accepter ou rejeter un par un ([f5f242a](https://github.com/PallierJean/lignee/commit/f5f242a08b6e746a3a3d7a61c64b60399694fdf8))
+* Lit les dates du calendrier républicain (« 12 vendémiaire an III ») et les affiche avec leur équivalent grégorien ([54ea083](https://github.com/PallierJean/lignee/commit/54ea083810ab81816102042aa24fb207f394414e))
+
+### Corrections
+
+* Une liste des 7 prochains jours plus légère ([e0df3b1](https://github.com/PallierJean/lignee/commit/e0df3b1cb12595b38a89ad40b7ea43ab4c968ca2))
+* Les frères et sœurs apparaissent dans la frise de la famille proche ([1929e9a](https://github.com/PallierJean/lignee/commit/1929e9a3e2cadf0171b79bc24707311681f0a49d))
+* La carte de l'Analyse s'affiche de nouveau après la carte en grand ([026d8dd](https://github.com/PallierJean/lignee/commit/026d8dd8f5653712160b0be76a855efcd4da0744))
+* Les filtres de la vue Actes sont des boutons comme ceux de l'arbre, sur une ligne ([a7bc6ff](https://github.com/PallierJean/lignee/commit/a7bc6ff110f79de649713650ea4fc9e2f5826ccb))
+* La carte de l'Analyse n'est plus étirée ni floue ([d6a159e](https://github.com/PallierJean/lignee/commit/d6a159eadab50774014818b28fe634c3c389e97a))
+* Le serveur local démarre de nouveau. ([416fc3d](https://github.com/PallierJean/lignee/commit/416fc3d8c74433abac72b74e9340f79d918816f8))
+
+### Refontes
+
+* L'année d'un acte daté du calendrier républicain est maintenant exacte au jour près. ([f44907d](https://github.com/PallierJean/lignee/commit/f44907d65014b9966515a6e6c3eaa03a211f6a50))
+
 ## [4.15.1](https://github.com/PallierJean/lignee/compare/v4.15.0...v4.15.1) (2026-12-07)
 
 ### Code Refactoring
