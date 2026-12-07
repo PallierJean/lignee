@@ -804,6 +804,49 @@
   color: var(--muted);
 }
 
+/* The close ones' births and deaths: lighter cards */
+.tl-ev.family {
+  --tl-k: var(--muted);
+}
+
+.tl-ev.family.birth {
+  --tl-k: color-mix(in srgb, var(--accent) 60%, var(--muted));
+}
+
+.tl-ev.family .tl-card {
+  padding: 6px 10px;
+  background: var(--paper);
+  box-shadow: none;
+  font-size: .875rem;
+}
+
+.tl-ev.family .tl-card img {
+  width: 30px;
+  height: 30px;
+}
+
+.tl-ev.family .tl-card .link {
+  font-weight: 500;
+}
+
+/* Today closes the thread of a life still going on */
+.tl-now {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.tl-now span {
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  font-size: .875rem;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
 /* History: a small pill on the line, the person's age then */
 .tl-hist {
   position: relative;
@@ -877,7 +920,8 @@
   }
 
   .tl-dec,
-  .tl-hist {
+  .tl-hist,
+  .tl-now {
     justify-content: flex-start;
     padding-left: 30px;
   }

@@ -39,4 +39,21 @@ describe('frise', () => {
     assert.ok(births.includes('Naissance · Jacques MARTIN'));
     assert.ok(timelineOf('m', true).some((r) => r.label === 'Naissance · Marie ROUX'));
   });
+
+  test('ses proches dans sa vie : naissances et décès vus d’elle, pendant sa vie seulement', () => {
+    loadTree([
+      person('gp', { given: 'Paul', surname: 'Roux', sex: 'M', birthDate: '1900', deathDate: '1995' }),
+      person('f', { given: 'Marc', surname: 'Roux', sex: 'M', birthDate: '1930', deathDate: '1985', fatherId: 'gp' }),
+      person('a', { given: 'Lise', surname: 'Roux', sex: 'F', birthDate: '1960', fatherId: 'f' }),
+      person('s', { given: 'Jean', surname: 'Roux', sex: 'M', birthDate: '1965', fatherId: 'f' }),
+      person('old', { given: 'Luc', surname: 'Roux', sex: 'M', birthDate: '1955', fatherId: 'f' }),
+      person('c', { given: 'Zoé', surname: 'Roux', sex: 'F', birthDate: '1990', motherId: 'a' }),
+    ]);
+    const labels = timelineOf('a', false, new Date(2026, 0, 1)).filter((r) => r.kind === 'family').map((r) => `${r.year} ${r.label}`);
+    assert.deepEqual(labels.sort(), [
+      '1965 Naissance de son frère Jean ROUX', '1985 Décès de son père Marc ROUX',
+      '1990 Naissance de sa fille Zoé ROUX', '1995 Décès de son grand-père Paul ROUX',
+    ], 'le frère né avant elle n’y est pas');
+    assert.ok(!timelineOf('a', true).some((r) => r.kind === 'family'), 'pas en famille proche : ils y sont déjà');
+  });
 });
