@@ -244,8 +244,20 @@ describe('onglet Analyse', () => {
     assert.ok(!view('dups').includes('data-act="dup-merge"'));
   });
 
+  test('statistiques : naissances par décennie, par quart de siècle sur plus de 250 ans', async () => {
+    const { births } = await import('../js/model/stats.js');
+    const people = (years) => new Map(years.map((y, i) => [String(i), { birthDate: y }]));
+    assert.deepEqual(births(people(['1902', '1915', '1919', 'vers 1931', ''])).map((b) => [b.from, b.n]), [[1900, 1], [1910, 2], [1920, 0], [1930, 1]]);
+    assert.deepEqual(births(people(['1610', '1990'])).map((b) => b.from).slice(0, 2), [1600, 1625]);
+    assert.deepEqual(births(people(['', 'inconnue'])), []);
+  });
+
   test('statistiques, éphémérides, frise, carte, galerie', () => {
-    assert.ok(view('stats').includes('Lieux les plus cités'));
+    const stats = view('stats');
+    assert.ok(stats.includes('Lieux les plus cités'));
+    assert.match(stats, /<div class="st-tile"><span class="st-big">\d+<\/span><span class="st-label">Personnes<\/span>/, 'les grands chiffres en tuiles');
+    assert.ok(stats.includes('Naissances au fil du temps'));
+    assert.match(stats, /class="st-col" title="\d{4}–\d{4} : \d+ naissances?"/, 'une colonne par décennie, son détail au survol');
     S.calMonth = 6;
     assert.ok(view('cal').includes('juin'));
     assert.ok(view('time').includes('Naissance'));

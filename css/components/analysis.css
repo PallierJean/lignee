@@ -1941,3 +1941,295 @@
   align-items: center;
   gap: 8px;
 }
+
+/* ---------- Statistics: a dashboard ---------- */
+.st-board {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* The figures that matter, large, in tiles */
+.st-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.st-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.st-big {
+  font-family: var(--f-display);
+  font-size: 2.25rem;
+  line-height: 1.1;
+  color: var(--accent);
+}
+
+.st-label {
+  font-size: .8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--ink);
+}
+
+.st-sub {
+  font-size: .8125rem;
+  color: var(--muted);
+}
+
+/* Men and women: one bar in two parts, a gap between them */
+.st-split {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--line);
+}
+
+.st-split i {
+  display: block;
+  height: 100%;
+}
+
+.st-split .m,
+.st-track.m i {
+  background: var(--male);
+}
+
+.st-split .f,
+.st-track.f i {
+  background: var(--female);
+}
+
+.st-card {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.st-card h3 {
+  margin-top: 0;
+}
+
+.st-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+}
+
+/* Births over time: thin columns on a baseline, a year under some of them */
+.st-cols {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 160px;
+  padding-bottom: 18px;
+}
+
+.st-col {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.st-col i {
+  display: block;
+  width: 100%;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--accent);
+  opacity: .85;
+}
+
+.st-col:hover i {
+  opacity: 1;
+  background: var(--halo);
+}
+
+.st-col small {
+  position: absolute;
+  left: 0;
+  bottom: -18px;
+  font-family: var(--f-mono);
+  font-size: .625rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Rankings: position, name, bar beside it, count */
+.st-rank {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.st-rank li {
+  display: grid;
+  grid-template-columns: 1.5em minmax(0, 11em) 1fr 2.5em;
+  align-items: center;
+  gap: 8px;
+  font-size: .875rem;
+}
+
+.st-pos {
+  font-family: var(--f-mono);
+  font-size: .75rem;
+  color: var(--muted);
+  text-align: right;
+}
+
+.st-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-track {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--line) 55%, transparent);
+  overflow: hidden;
+}
+
+.st-track i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--accent);
+}
+
+.st-rank li:first-child .st-track i {
+  background: var(--halo);
+}
+
+.st-n {
+  font-family: var(--f-mono);
+  font-size: .8125rem;
+  text-align: right;
+  color: var(--ink);
+}
+
+/* Generations: a column each, its people above, children per parent below */
+.st-gens {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  min-height: 170px;
+}
+
+.st-gen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  max-width: 80px;
+}
+
+.st-gen-n {
+  font-family: var(--f-mono);
+  font-size: .8125rem;
+}
+
+.st-gen-bar {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 110px;
+}
+
+.st-gen-bar i {
+  display: block;
+  width: 100%;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--accent);
+}
+
+.st-gen small {
+  display: block;
+  height: 1.3em;
+  font-size: .75rem;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.st-gen .st-kids:not(:empty)::before {
+  content: "↳ ";
+}
+
+/* Ancestors found: a funnel, each generation's bar centred, as full as it is found */
+.st-funnel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.st-fun-row {
+  display: grid;
+  grid-template-columns: 2.5em 1fr 5.5em;
+  align-items: center;
+  gap: 8px;
+  font-size: .8125rem;
+}
+
+.st-fun-gen {
+  font-family: var(--f-mono);
+  color: var(--muted);
+}
+
+.st-fun-track {
+  display: flex;
+  justify-content: center;
+  height: 14px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--line) 55%, transparent);
+  overflow: hidden;
+}
+
+.st-fun-track i {
+  display: block;
+  height: 100%;
+  border-radius: 7px;
+  background: var(--accent);
+}
+
+.st-fun-n {
+  font-family: var(--f-mono);
+  text-align: right;
+}
+
+/* Longevity: everyone, men, women */
+.st-life {
+  display: grid;
+  grid-template-columns: 8em 1fr auto;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: .875rem;
+}
+
+.st-life b {
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}

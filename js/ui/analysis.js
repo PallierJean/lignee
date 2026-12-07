@@ -933,42 +933,69 @@ export function restartInsee() {
 
 /* ---------- Statistics ---------- */
 
-function bars(rows) {
-  const max = Math.max(...rows.map((r) => r.n), 1);
-  return '<div class="bars">' + rows.map((r) => '<div class="bar-row">'
-    + `<span class="bl" title="${esc(r.name)}">${esc(r.name)}</span>`
-    + `<span class="bt"><i data-style="width:${(r.n / max) * 100}%"></i></span><span class="bv">${r.n}</span></div>`).join('') + '</div>';
-}
-
 function statsView() {
   const st = treeStats();
-  const fact = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
-  const overview = [
-    [t('stat.people'), st.people], [t('stat.unions'), st.unions], [t('stat.men'), st.sexes.M], [t('stat.women'), st.sexes.F],
-    ...(st.sexes.U ? [[t('stat.unknown'), st.sexes.U]] : []), [t('stat.living'), st.living],
-  ];
   const long = st.longevity;
-  const longRows = [[t('stat.longAll'), long.all], [t('stat.men'), long.M], [t('stat.women'), long.F]]
-    .filter(([, v]) => v !== null).map(([label, v]) => fact(label, t('about', decimal(v))));
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+  // The ancestors found over all the generations climbed, as a share of the places to fill
+  const found = st.completeness.reduce((n, r) => n + r.found, 0);
+  const expected = st.completeness.reduce((n, r) => n + r.expected, 0);
+  const years = st.births.length ? [st.births[0].from, st.births.at(-1).to] : null;
+  const tile = (value, label, sub = '', extra = '') => `<div class="st-tile"><span class="st-big">${value}</span>`
+    + `<span class="st-label">${label}</span>${sub ? `<span class="st-sub">${sub}</span>` : ''}${extra}</div>`;
+  // Men and women in one bar, each part as wide as its share
+  const split = st.people ? `<span class="st-split" title="${esc(t('stat.men'))} ${st.sexes.M} · ${esc(t('stat.women'))} ${st.sexes.F}">`
+    + `<i class="m" data-style="width:${pct(st.sexes.M, st.people)}%"></i><i class="f" data-style="width:${pct(st.sexes.F, st.people)}%"></i></span>` : '';
+  const tiles = tile(st.people, t('stat.people'), t('stat.sexLine', st.sexes.M, st.sexes.F, st.sexes.U), split)
+    + tile(st.unions, t('stat.unions'), t('stat.livingLine', st.living))
+    + tile(st.generations.length, t('stat.gensTile'), years ? t('stat.yearsLine', years[0], Math.min(years[1], new Date().getFullYear())) : '')
+    + (long.n ? tile(t('stat.ageBig', Math.round(long.all)), t('stat.longevity'), [long.M !== null ? `♂ ${Math.round(long.M)}` : '', long.F !== null ? `♀ ${Math.round(long.F)}` : ''].filter(Boolean).join(' · ')) : '')
+    + (expected ? tile(pct(found, expected) + ' %', t('stat.complete'), t('stat.completeLine', st.completeness.length)) : '');
+  let html = `<div class="st-tiles">${tiles}</div>`;
 
-  let html = `<section class="rel"><h3>${t('stat.overview')}</h3><dl class="facts">${overview.map(([a, b]) => fact(a, b)).join('')}</dl></section>`;
-  if (st.surnames.length) html += `<section class="rel"><h3>${t('stat.surnames')}</h3>${bars(st.surnames)}</section>`;
-  if (st.places.length) html += `<section class="rel"><h3>${t('stat.places')}</h3>${bars(st.places)}</section>`;
-  html += `<section class="rel"><h3>${t('stat.longevity')}</h3>`
-    + (long.n
-      ? `<dl class="facts">${longRows.join('')}</dl><p class="hint an-hint">${t('stat.longN', long.n)}<br>${t('stat.oldest', personLink(long.oldest.id), long.oldest.age)}</p>`
-      : `<p class="unknown">${t('stat.noLong')}</p>`) + '</section>';
-  html += `<section class="rel"><h3>${t('stat.gens')}</h3><dl class="facts">`
-    + st.generations.map((g) => fact(t('stat.gen', g.gen), t('stat.genLine', g.people, g.parents ? decimal(g.children / g.parents) : ''))).join('')
-    + `</dl><p class="hint an-hint">${t('stat.gensHint')}</p></section>`;
-  if (st.completeness.length) {
-    html += `<section class="rel"><h3>${t('stat.complete')}</h3><div class="bars">`
-      + st.completeness.map((r) => `<div class="bar-row"><span class="bl">${t('stat.gen', r.gen)}</span>`
-        + `<span class="bt" title="${t('percent', Math.round(r.pct * 10) / 10)}"><i data-style="width:${r.pct}%"></i></span>`
-        + `<span class="bv">${t('stat.completeRow', r.found, r.expected)}</span></div>`).join('')
-      + `</div><p class="hint an-hint">${t('stat.completeHint', name(S.focus))}</p></section>`;
+  // Births decade after decade: columns, the busiest the highest
+  if (st.births.length > 1) {
+    const max = Math.max(...st.births.map((b) => b.n), 1);
+    const every = Math.ceil(st.births.length / 12); // a year written under one column in `every`
+    html += `<section class="rel st-card"><h3>${t('stat.births')}</h3><div class="st-cols" role="img" aria-label="${esc(t('stat.births'))}">`
+      + st.births.map((b, i) => `<span class="st-col" title="${esc(t('stat.birthsBar', b.from, b.to, b.n))}"><i data-style="height:${(b.n / max) * 100}%"></i>`
+        + `<small>${i % every ? '' : b.from}</small></span>`).join('') + '</div></section>';
   }
-  return html;
+
+  // Names and places side by side
+  const ranked = (rows) => {
+    const max = Math.max(...rows.map((r) => r.n), 1);
+    return '<ol class="st-rank">' + rows.map((r, i) => `<li><span class="st-pos">${i + 1}</span><span class="st-name" title="${esc(r.name)}">${esc(r.name)}</span>`
+      + `<span class="st-track"><i data-style="width:${(r.n / max) * 100}%"></i></span><span class="st-n">${r.n}</span></li>`).join('') + '</ol>';
+  };
+  const pair = [st.surnames.length ? `<section class="rel st-card"><h3>${t('stat.surnames')}</h3>${ranked(st.surnames)}</section>` : '',
+    st.places.length ? `<section class="rel st-card"><h3>${t('stat.places')}</h3>${ranked(st.places)}</section>` : ''].join('');
+  if (pair) html += `<div class="st-pair">${pair}</div>`;
+
+  // Generations: people in each, and children per parent; ancestors found as a funnel
+  const gmax = Math.max(...st.generations.map((g) => g.people), 1);
+  const gens = st.generations.length ? `<section class="rel st-card"><h3>${t('stat.gens')}</h3><div class="st-gens">`
+    + st.generations.map((g) => `<div class="st-gen" title="${esc(t('stat.genLine', g.people, g.parents ? decimal(g.children / g.parents) : ''))}">`
+      + `<span class="st-gen-n">${g.people}</span><span class="st-gen-bar"><i data-style="height:${(g.people / gmax) * 100}%"></i></span>`
+      + `<small>${t('stat.genShort', g.gen)}</small><small class="st-kids">${g.parents ? decimal(g.children / g.parents) : ''}</small></div>`).join('')
+    + `</div><p class="hint an-hint">${t('stat.gensHint')}</p></section>` : '';
+  const funnel = st.completeness.length ? `<section class="rel st-card"><h3>${t('stat.complete')}</h3><div class="st-funnel">`
+    + st.completeness.map((r) => `<div class="st-fun-row" title="${t('percent', Math.round(r.pct * 10) / 10)}"><span class="st-fun-gen">${t('stat.genShort', r.gen)}</span>`
+      + `<span class="st-fun-track"><i data-style="width:${r.pct}%"></i></span><span class="st-fun-n">${t('stat.completeRow', r.found, r.expected)}</span></div>`).join('')
+    + `</div><p class="hint an-hint">${t('stat.completeHint', name(S.focus))}</p></section>` : '';
+  if (gens || funnel) html += `<div class="st-pair">${gens}${funnel}</div>`;
+
+  // Longevity: men and women side by side, and the oldest
+  if (long.n) {
+    const lmax = Math.max(long.M || 0, long.F || 0, long.all || 0, 1);
+    const row = (label, v, cls) => (v === null ? '' : `<div class="st-life"><span>${label}</span><span class="st-track ${cls}"><i data-style="width:${(v / lmax) * 100}%"></i></span><b>${t('about', decimal(v))}</b></div>`);
+    html += `<section class="rel st-card"><h3>${t('stat.longevity')}</h3>`
+      + row(t('stat.longAll'), long.all, '') + row(t('stat.men'), long.M, 'm') + row(t('stat.women'), long.F, 'f')
+      + `<p class="hint an-hint">${t('stat.longN', long.n)}<br>${t('stat.oldest', personLink(long.oldest.id), long.oldest.age)}</p></section>`;
+  } else {
+    html += `<section class="rel st-card"><h3>${t('stat.longevity')}</h3><p class="unknown">${t('stat.noLong')}</p></section>`;
+  }
+  return `<div class="st-board">${html}</div>`;
 }
 
 /* ---------- Anniversaries ---------- */
