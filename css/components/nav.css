@@ -64,7 +64,7 @@
   stroke-width: 2.1;
 }
 
-/* Its key (1 to 7), shown on hover */
+/* Its key (1 to 9), shown on hover */
 .nav-it kbd {
   position: absolute;
   top: 3px;
@@ -81,7 +81,7 @@
   opacity: 1;
 }
 
-/* Number of points to check, on the Analysis icon */
+/* Number of points to check, on the Check icon (Analysis on a phone) */
 .nav-it .n {
   position: absolute;
   top: 4px;
@@ -98,6 +98,18 @@
 }
 
 .nav-it .n:empty {
+  display: none;
+}
+
+/* Before the themes of the analysis: a thin line */
+.nav-sep {
+  height: 1px;
+  margin: 4px 10px;
+  background: var(--line);
+}
+
+/* The phone's single Analysis button: the themes stand for it on a computer */
+.nav-it.narrow-only {
   display: none;
 }
 
@@ -121,8 +133,13 @@
   }
 
   /* Sources and gallery: from the Analysis space on a phone, five places fit the thumb */
-  .nav-it.wide-only {
+  .nav-it.wide-only,
+  .nav-sep {
     display: none;
+  }
+
+  .nav-it.narrow-only {
+    display: flex;
   }
 
   .nav-it {

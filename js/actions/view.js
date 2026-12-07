@@ -1,4 +1,5 @@
 /** Display actions: focus person, tabs, generations, zoom, panel, theme, language, undo / redo. */
+import { AN_SPACES, groupOf, firstView } from '../model/analysis-groups.js';
 import { ZOOMS, narrow } from '../config.js';
 import { S, savePrefs, space } from '../state.js';
 import { $ } from '../utils/dom.js';
@@ -72,17 +73,26 @@ export function setTab(tab) {
 
 /** Views of the Analysis tab other than the certificates, the last one seen: the "Analysis" space reopens it. */
 let lastAnalysis = 'kin';
+const lastOf = {}; // the last view seen in each theme of the analysis
 
 /**
- * Goes to a space of the navigation ('tree', 'register', 'acts', 'analysis', 'sources', 'gallery',
- * 'map'). On a computer, the register and the analysis open in a wide panel beside the tree; on a
+ * Goes to a space of the navigation ('tree', 'register', 'acts', 'analysis', a theme of the
+ * analysis 'check' / 'docs' / 'time' / 'images', 'sources', 'gallery', 'map'). On a computer, the register and the analysis open in a wide panel beside the tree; on a
  * phone, in place of the tree, and the Back button comes back to the tree. `fromHistory`: the Back
  * button already went back.
  */
 export function setSpace(name, fromHistory) {
   const before = space();
-  if (S.tab === 'analysis' && S.analysis !== 'acts') lastAnalysis = S.analysis;
+  if (S.tab === 'analysis' && S.analysis !== 'acts') {
+    lastAnalysis = S.analysis;
+    lastOf[groupOf(S.analysis)] = S.analysis;
+  }
   if (name === 'register') S.tab = 'register';
+  else if (AN_SPACES.includes(name)) {
+    // A theme of the analysis: the view last seen in it, or its first
+    S.tab = 'analysis';
+    S.analysis = lastOf[name] || firstView(name);
+  }
   else if (name === 'acts') {
     S.tab = 'analysis';
     S.analysis = 'acts';

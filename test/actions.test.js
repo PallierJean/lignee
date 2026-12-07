@@ -942,18 +942,27 @@ describe('événements de la page', () => {
     }
   });
 
-  test('navigation: the spaces, their keys 1 to 7, the analysis view kept apart from the certificates', () => {
+  test('navigation: the spaces, their keys 1 to 9, the themes of the analysis, the certificates apart', () => {
     S.panel = false;
     click({ act: 'space', space: 'acts' });
     assert.deepEqual([S.tab, S.analysis, S.panel], ['analysis', 'acts', true], 'the certificates: the analysis, opened in its panel');
     assert.equal(el('navActs').getAttribute('aria-current'), 'page');
-    assert.equal(el('navAnalysis').getAttribute('aria-current'), null);
+    assert.equal(el('navDocs').getAttribute('aria-current'), null);
     A.setAnalysisView('time');
-    assert.equal(el('navAnalysis').getAttribute('aria-current'), 'page', 'another view: the Analysis space');
+    assert.equal(el('navTime').getAttribute('aria-current'), 'page', 'the timeline: the Time and places theme');
+    assert.equal(el('navAnalysis').getAttribute('aria-current'), 'page', 'on a phone, the Analysis button stands for every theme');
+    assert.match(html('paneAnalysis'), /<span class="an-gl">Temps et lieux<\/span>/);
+    assert.doesNotMatch(html('paneAnalysis'), /<span class="an-gl">Vérifier<\/span>/, 'only the views of the theme');
     key('3');
     assert.equal(S.analysis, 'acts');
     key('7');
-    assert.equal(S.analysis, 'time', 'the Analysis space reopens the last view seen');
+    assert.equal(S.analysis, 'kin', 'a theme not opened yet: its first view');
+    key('8');
+    assert.equal(S.analysis, 'tasks', 'the documents start on the research, the certificates having their own space');
+    key('9');
+    assert.equal(S.analysis, 'time', 'a theme reopens the last view seen in it');
+    click({ act: 'space', space: 'images' });
+    assert.equal(S.analysis, 'gallery');
     key('6');
     assert.deepEqual([S.tab, S.stage], ['record', 'map']);
     assert.match(el('main').className, /\bover-tree\b/, 'no tree tools over the map');

@@ -1,4 +1,5 @@
 /** Header (open tree, summary, save status), banner and tree toolbar. */
+import { AN_SPACES } from '../model/analysis-groups.js';
 import { renderRepoBanner, savedRepo } from './repo-link.js';
 import { lastExport } from '../services/exported.js';
 import { EXPORT_STALE, BANNER_SNOOZE, narrow } from '../config.js';
@@ -60,20 +61,26 @@ export function renderControls() {
   fitToolbar();
 }
 
-/** The spaces, in the order of their keys 1 to 7: [space, button, label key]. */
-export const SPACES = [['tree', 'navTree', 'nav.tree'], ['register', 'navRegister', 'tab.register'], ['acts', 'navActs', 'an.acts'],
-  ['sources', 'btnSources', 'ctl.sources'], ['gallery', 'btnGallery', 'ctl.gallery'], ['map', 'btnMap', 'ctl.map'],
-  ['analysis', 'navAnalysis', 'tab.analysis']];
+/**
+ * The spaces of the navigation: [space, button, label key, key]. The themes of the analysis on a
+ * computer; on a phone, the Analysis button alone (its views all listed).
+ */
+export const SPACES = [['tree', 'navTree', 'nav.tree', '1'], ['register', 'navRegister', 'tab.register', '2'], ['acts', 'navActs', 'an.acts', '3'],
+  ['sources', 'btnSources', 'ctl.sources', '4'], ['gallery', 'btnGallery', 'ctl.gallery', '5'], ['map', 'btnMap', 'ctl.map', '6'],
+  ['check', 'navCheck', 'an.gCheck', '7'], ['docs', 'navDocs', 'an.gDocs', '8'], ['time', 'navTime', 'nav.time', '9'],
+  ['images', 'navImages', 'an.gImages', ''], ['analysis', 'navAnalysis', 'tab.analysis', '']];
 
 /** Navigation: the current space; the layout of the tree and the side panel follows it. */
 function renderSpaces() {
   const now = space();
-  SPACES.forEach(([name, id, label], i) => {
+  for (const [name, id, label, key] of SPACES) {
     const el = $('#' + id);
-    if (now === name) el.setAttribute('aria-current', 'page');
+    // The phone's Analysis button stands for every theme
+    const on = now === name || (name === 'analysis' && AN_SPACES.includes(now));
+    if (on) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
-    el.title = t('nav.key', t(label), i + 1);
-  });
+    el.title = key ? t('nav.key', t(label), key) : t(label);
+  }
   const wide = S.panel && widePanel();
   $('#main').className = 'main' + (S.panel ? '' : ' side-off') + (S.sheet ? ' sheet' : '')
     + (wide ? ' wide' : '') + (S.tab === 'record' ? '' : ' space-' + S.tab) + (S.stage ? ' over-tree' : '')
