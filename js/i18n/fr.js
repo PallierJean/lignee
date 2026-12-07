@@ -1380,7 +1380,6 @@ export const FR = {
   'hist.taskDelete': 'suppression d’une recherche',
   // Every record's research (ui/analysis.js)
   'an.tasks': 'Recherches à faire',
-  'tasks.by': 'Regrouper les recherches',
   'tasks.by.person': 'Par personne',
   'tasks.by.place': 'Par lieu',
   'tasks.allKinds': 'Toutes',
@@ -1390,7 +1389,11 @@ export const FR = {
   'tasks.status.all': 'Toutes',
   'tasks.hint': (n) => (n ? `${n} recherche${s(n)} à faire dans les fiches. ` : '')
     + 'Ajoutez-en depuis la partie « Recherches » d’une fiche, ou depuis les actes à demander.',
-  'tasks.none': 'Aucune recherche à faire pour l’instant.',
+  'tasks.emptyTitle': 'Aucune recherche en cours',
+  'tasks.emptyText': 'Notez ici ce qu’il vous reste à trouver : un mariage à chercher, un acte à demander, un recensement à consulter. Ajoutez-en depuis la partie « Recherches » d’une fiche, ou avec « + Ajouter aux recherches » dans les actes à demander.',
+  'tasks.emptyActs': 'Voir les actes à demander',
+  'tasks.summary': (open, done) => `${open} à faire` + (done ? ` · ${done} faite${s(done)}` : ''),
+  'tasks.byShort': 'Regrouper',
   'tasks.noneShown': 'Aucune recherche ne correspond à ces choix.',
   'tasks.noPlace': 'Lieu non précisé',
   'tasks.record': 'Ouvrir la fiche',

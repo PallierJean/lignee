@@ -1345,7 +1345,6 @@ export const EN = {
   'hist.taskDelete': 'research deleted',
   // Every record's research (ui/analysis.js)
   'an.tasks': 'Research to do',
-  'tasks.by': 'Group the research',
   'tasks.by.person': 'By person',
   'tasks.by.place': 'By place',
   'tasks.allKinds': 'All',
@@ -1355,7 +1354,11 @@ export const EN = {
   'tasks.status.all': 'All',
   'tasks.hint': (n) => (n ? `${n} research task${sEn(n)} to do in the records. ` : '')
     + 'Add some from the "Research" part of a record, or from the certificates to request.',
-  'tasks.none': 'No research to do for now.',
+  'tasks.emptyTitle': 'No research under way',
+  'tasks.emptyText': 'Note here what is left to find: a marriage to look for, a certificate to request, a census to check. Add some from the "Research" part of a record, or with "+ Add to research" in the certificates to request.',
+  'tasks.emptyActs': 'See the certificates to request',
+  'tasks.summary': (open, done) => `${open} to do` + (done ? ` · ${done} done` : ''),
+  'tasks.byShort': 'Group',
   'tasks.noneShown': 'No research matches these choices.',
   'tasks.noPlace': 'No place given',
   'tasks.record': 'Open the record',

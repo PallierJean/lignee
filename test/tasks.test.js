@@ -195,35 +195,37 @@ describe('recherches : vue de l’analyse', () => {
     A.setAnalysisView('tasks');
     let out = html('paneAnalysis');
     assert.match(out, /data-view="tasks" aria-pressed="true">Recherches à faire/);
-    assert.match(out, /2 recherches à faire dans les fiches/);
+    assert.match(out, /2 à faire · 1 faite/);
+    assert.match(out, /data-act="tasks-status" data-key="open" aria-pressed="true">À faire <span class="n">2<\/span>/, 'les filtres en boutons, comme ceux de l’arbre');
     assert.match(out, /Jean BERTRAND<\/button> <span class="n">1<\/span>/);
     assert.match(out, /data-act="focus" data-id="b">Ouvrir la fiche/);
     assert.doesNotMatch(out, /Demander l’acte de décès/, 'les faites sont cachées');
 
     bind();
     el('photoZoom').hidden = true;
-    fire('click', { target: Object.assign(new FakeElement('', 'button'), { dataset: { act: 'tasks-by', by: 'place' } }) });
+    fire('click', { target: Object.assign(new FakeElement('', 'button'), { dataset: { act: 'tasks-by', key: 'place' } }) });
     out = html('paneAnalysis');
     assert.match(out, /<h3>Tulle \(19\) <span class="n">1<\/span>/);
     assert.match(out, /<h3>Lieu non précisé <span class="n">1<\/span>/);
 
-    fire('change', { target: Object.assign(new FakeElement('tasks-kind', 'select'), { dataset: {}, value: 'census' }) });
+    fire('click', { target: Object.assign(new FakeElement('', 'button'), { dataset: { act: 'tasks-kind', key: 'census' } }) });
     out = html('paneAnalysis');
-    assert.match(out, /<option value="census" selected>Recensement \(1\)/);
+    assert.match(out, /data-key="census" aria-pressed="true">Recensement <span class="n">1<\/span>/);
     assert.doesNotMatch(out, /Trouver le mariage/);
 
-    fire('change', { target: Object.assign(new FakeElement('tasks-status', 'select'), { dataset: {}, value: 'done' }) });
+    fire('click', { target: Object.assign(new FakeElement('', 'button'), { dataset: { act: 'tasks-status', key: 'done' } }) });
     setTasksFilter({ kind: 'zzz', by: 'zzz', status: 'zzz' });
     out = html('paneAnalysis');
     assert.match(out, /Demander l’acte de décès/);
-    assert.doesNotMatch(out, /id="tasks-kind"/, 'une seule catégorie : pas de menu');
+    assert.doesNotMatch(out, /data-act="tasks-kind"/, 'une seule catégorie : pas de choix');
 
-    for (const id of ['a', 'b']) S.people.get(id).tasks = [];
-    setTasksFilter({ status: 'open', by: 'person' });
-    assert.match(html('paneAnalysis'), /Aucune recherche à faire pour l’instant/);
-    setTasksFilter({ status: 'done' });
+    // Rien de fait : l'état « Faites » ne montre rien (sans toucher aux recherches du modèle)
+    for (const id of ['a', 'b']) S.people.get(id).tasks = S.people.get(id).tasks.map((x) => ({ ...x, done: false }));
+    setTasksFilter({ status: 'done', kind: 'all' });
     assert.match(html('paneAnalysis'), /Aucune recherche ne correspond/);
-    setTasksFilter({ status: 'open' });
+    for (const id of ['a', 'b']) S.people.get(id).tasks = [];
+    setTasksFilter({ status: 'open', by: 'person', kind: 'all' });
+    assert.match(html('paneAnalysis'), /class="empty-state".*Aucune recherche en cours.*data-view="acts"/s, 'rien de noté : à quoi sert la vue, et par où commencer');
   });
 
   test('« Recherches à faire » dans la recherche de commandes', () => {
