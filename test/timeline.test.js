@@ -55,5 +55,7 @@ describe('frise', () => {
       '1990 Naissance de sa fille Zoé ROUX', '1995 Décès de son grand-père Paul ROUX',
     ], 'le frère né avant elle n’y est pas');
     assert.ok(!timelineOf('a', true).some((r) => r.kind === 'family'), 'pas en famille proche : ils y sont déjà');
+    const family = timelineOf('a', true).filter((r) => r.kind === 'birth').map((r) => r.label);
+    assert.ok(family.includes('Naissance · Jean ROUX') && family.includes('Naissance · Luc ROUX'), 'la famille proche compte les frères et sœurs');
   });
 });

@@ -5,11 +5,12 @@ import { t, getLang } from '../i18n.js';
 import { P, fullName, birthFullName, partnersOf, childrenOf, siblingsOf, eventsOf, eventLabel, isDead, unionTypeLabel, UNION_ENDS } from './people.js';
 import { HISTORY } from './history-data.js';
 
-/** People on the timeline: the person alone, or with parents, spouses and children. */
+/** People on the timeline: the person alone, or with parents, siblings, spouses and children. */
 function peopleOf(id, family) {
   if (!family) return [id];
   const p = P(id);
-  return [...new Set([id, p.fatherId, p.motherId, ...partnersOf(id).map((x) => x.id), ...childrenOf(id)])].filter((x) => x && S.people.has(x));
+  return [...new Set([id, p.fatherId, p.motherId, ...siblingsOf(id).map((x) => x.id), ...partnersOf(id).map((x) => x.id), ...childrenOf(id)])]
+    .filter((x) => x && S.people.has(x));
 }
 
 /**
