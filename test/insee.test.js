@@ -8,7 +8,7 @@ import {
 } from '../js/model/insee.js';
 import { inseePending, checkInsee, inseeResults, inseeMatch, ignoreInsee, forgetInsee, resetInseeMemo } from '../js/services/insee.js';
 import { resetHistory } from '../js/services/history.js';
-import { renderAnalysis, startInsee, inseeSendCode, inseeSendAuth, copyActs, exportActsCsv, findActsHall, findAllActsHalls, resetActsHalls, setActsCc, setActsKind, setActsStatus, askedPatches, remindPatches } from '../js/ui/analysis.js';
+import { renderAnalysis, startInsee, inseeSendCode, inseeSendAuth, copyActs, exportActsCsv, findActsHall, findAllActsHalls, resetActsHalls, setActsCc, setActsKind, setActsQuery, setActsStatus, askedPatches, remindPatches } from '../js/ui/analysis.js';
 import { REQ_KEY } from '../js/config.js';
 import { findTownHall, findArchives, resetTownHalls } from '../js/services/town-hall.js';
 import { setLang } from '../js/i18n.js';
@@ -584,6 +584,16 @@ describe('actes de décès à demander, par commune', () => {
     await copyActs(0);
     assert.equal(copied, 'Mairie de Limoges (87)\n- Bertrand Lucien Marcel, né(e) le 12 Mars 1920, décédé(e) le 04 Juillet 1995, acte n° 412');
     setActsKind('all');
+
+    // La recherche par nom, les mots dans n'importe quel ordre
+    setActsQuery('petit rose');
+    shown = html('paneAnalysis');
+    assert.match(shown, /Octeville/);
+    assert.doesNotMatch(shown, /Limoges/, 'les autres actes cachés');
+    assert.match(shown, /id="acts-q" type="search" value="petit rose"/);
+    setActsQuery('zzz');
+    assert.match(html('paneAnalysis'), /Aucun acte pour cette recherche/);
+    setActsQuery('');
 
     // « Déjà demandé » : gardé dans la fiche ; un second clic l'annule
     const day = new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
