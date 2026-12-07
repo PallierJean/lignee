@@ -1365,6 +1365,7 @@ export const FR = {
   'rj.label': 'Aller à une partie de la fiche',
   'rj.facts': 'Identité',
   'rj.family': 'Famille',
+  'nav.time': 'Temps & lieux',
   'an.gCheck': 'Vérifier',
   'an.gDocs': 'Documents',
   'an.gTime': 'Temps et lieux',

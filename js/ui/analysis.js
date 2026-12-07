@@ -1,4 +1,5 @@
 /** "Analysis" tab: kinship, consistency, statistics, anniversaries. */
+import { AN_GROUPS, groupOf } from '../model/analysis-groups.js';
 import { S } from '../state.js';
 import { facesButton } from './faces.js';
 import { $, esc, setHTML } from '../utils/dom.js';
@@ -29,7 +30,7 @@ import { buildActsCsv } from '../services/csv.js';
 import { findTownHall, townHallSearchUrl, findArchives, archivesSearchUrl } from '../services/town-hall.js';
 import { departmentName } from '../model/departments.js';
 import { birthActRows, marriageActRows, hasBirthDocument, hasMarriageDocument, FREE_AFTER } from '../model/civil-acts.js';
-import { CC_KEY } from '../config.js';
+import { CC_KEY, narrow } from '../config.js';
 import { sleep, norm, isOffline } from '../utils/helpers.js';
 import { longDate, dateParts } from '../utils/dates.js';
 import {
@@ -41,12 +42,8 @@ import {
 import { sourcesOfPerson } from '../model/sources.js';
 
 // The views, in four groups: checking the tree, the documents, time and places, the images
-const GROUPS = [
-  ['an.gCheck', [['kin', 'an.kin'], ['checks', 'an.checks'], ['dups', 'an.dups'], ['stats', 'an.stats']]],
-  ['an.gDocs', [['acts', 'an.acts'], ['tasks', 'an.tasks'], ['insee', 'an.insee'], ['sources', 'an.sources'], ['archives', 'an.archives']]],
-  ['an.gTime', [['cal', 'an.cal'], ['time', 'an.time'], ['places', 'an.places'], ['map', 'an.map']]],
-  ['an.gImages', [['gallery', 'an.gallery']]],
-];
+/** The themes of the analysis and their views: [label key, views]. */
+const GROUPS = AN_GROUPS.map(([, label, views]) => [label, views]);
 /** Every view of the Analysis tab: [view, label key]. */
 export const VIEWS = GROUPS.flatMap(([, views]) => views);
 
@@ -1427,7 +1424,10 @@ export const onStageRefresh = (fn) => {
 
 export function renderAnalysis() {
   const count = S.people.size ? shownIssues().shown.length : 0;
-  $('#anCount').textContent = count ? String(count) : '';
+  for (const id of ['#anCount', '#anCountAll']) {
+    const el = $(id);
+    if (el) el.textContent = count ? String(count) : '';
+  }
   if (S.tab !== 'analysis') return;
   if (!S.people.size) {
     $('#paneAnalysis').innerHTML = `<p class="nofocus">${t('an.empty')}</p>`;
@@ -1435,7 +1435,9 @@ export function renderAnalysis() {
   }
   if (!S.kinA && P(S.focus)) S.kinA = S.focus;
   // A column of the views beside the content when the panel is wide, rows of buttons otherwise
-  const nav = GROUPS.map(([group, views]) => `<div class="an-grp"><span class="an-gl">${t(group)}</span><div class="an-items">`
+  // On a computer the navigation picks the theme: only its views here; on a phone, every view
+  const theme = AN_GROUPS.find(([space]) => space === groupOf(S.analysis))[1];
+  const nav = GROUPS.filter(([group]) => narrow() || group === theme).map(([group, views]) => `<div class="an-grp"><span class="an-gl">${t(group)}</span><div class="an-items">`
     + views.map(([view, label]) => `<button type="button" data-act="analysis-view" data-view="${view}" aria-pressed="${S.analysis === view}">${t(label)}</button>`).join('')
     + '</div></div>').join('');
   const body = {

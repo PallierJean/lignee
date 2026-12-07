@@ -1330,6 +1330,7 @@ export const EN = {
   'rj.label': 'Go to a part of the record',
   'rj.facts': 'Identity',
   'rj.family': 'Family',
+  'nav.time': 'Time & places',
   'an.gCheck': 'Check',
   'an.gDocs': 'Documents',
   'an.gTime': 'Time and places',

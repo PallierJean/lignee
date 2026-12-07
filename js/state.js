@@ -2,6 +2,7 @@
  * Shared application state.
  * A single object S, read and modified by the other modules.
  */
+import { groupOf } from './model/analysis-groups.js';
 import { ZOOMS, THEMES, TEXT_SIZES, TREE_FILTERS, PREF_KEY, DEFAULT_TREE } from './config.js';
 
 export const S = {
@@ -80,12 +81,12 @@ export const isLoading = () => S.mode === 'loading';
 
 /**
  * The space shown (navigation column, or bar at the bottom of a phone): 'tree', 'register',
- * 'acts' (the Analysis tab on the certificates), 'analysis', or 'sources' / 'gallery' / 'map'
- * (shown in place of the tree).
+ * 'acts' (the Analysis tab on the certificates), a theme of the analysis ('check', 'docs', 'time',
+ * 'images'), or 'sources' / 'gallery' / 'map' (shown in place of the tree).
  */
 export function space() {
   if (S.tab === 'register') return 'register';
-  if (S.tab === 'analysis') return S.analysis === 'acts' ? 'acts' : 'analysis';
+  if (S.tab === 'analysis') return S.analysis === 'acts' ? 'acts' : groupOf(S.analysis);
   return S.stage || 'tree';
 }
 

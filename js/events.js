@@ -513,12 +513,12 @@ const DIALOGS = () => [
 ];
 
 /**
- * Commands of the search field: the spaces (keys 1 to 7), each view of the analysis, and the
+ * Commands of the search field: the spaces (keys 1 to 9), each view of the analysis, and the
  * actions otherwise in menus. Labels in the current language.
  */
 function commandList() {
   const mod = /Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘' : 'Ctrl+';
-  const list = SPACES.map(([name, , label], i) => ({ id: 'space-' + name, label: t(label), key: String(i + 1), run: () => A.goSpace(name) }));
+  const list = SPACES.map(([name, , label, key]) => ({ id: 'space-' + name, label: t(label), key, run: () => A.goSpace(name) }));
   for (const [view, label] of VIEWS) {
     if (view === 'acts') continue;
     list.push({ id: 'an-' + view, label: t('cmd.analysis', t(label)), key: '', run: () => {
@@ -903,10 +903,10 @@ export function bindEvents() {
       onFindInput();
       return;
     }
-    // 1 to 7: the spaces of the navigation
-    if (/^[1-7]$/.test(ev.key) && !typing(ev.target) && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !blocked && !S.edit) {
+    // 1 to 9: the spaces of the navigation
+    if (/^[1-9]$/.test(ev.key) && !typing(ev.target) && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !blocked && !S.edit) {
       ev.preventDefault();
-      A.goSpace(SPACES[+ev.key - 1][0]);
+      A.goSpace(SPACES.find((x) => x[3] === ev.key)[0]);
       return;
     }
     // L: the record read aloud, or the reading stopped
