@@ -1009,6 +1009,8 @@ export const EN = {
   'acts.fileSuffix.birth': 'birth-certificates',
   'acts.fileSuffix.marriage': 'marriage-certificates',
   'acts.status': 'Requests',
+  'acts.searchPlaceholder': 'Surname, given name…',
+  'acts.noneFound': 'No certificate for this search.',
   'acts.noneShown': 'No certificate for these two choices.',
   'acts.status.all': (n) => `All (${n})`,
   'acts.status.todo': (n) => `To request (${n})`,

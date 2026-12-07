@@ -712,6 +712,10 @@ describe('bibliothèque de sources : filtres', () => {
     assert.ok(list().includes('Recensement 1906') && !list().includes('Mariage'));
     setLibraryFilter('', 'lyon');
     assert.ok(list().includes('Mariage') && !list().includes('Recensement'));
+    setLibraryFilter('', 'marie durand');
+    assert.ok(list().includes('Paris'), 'prénom puis nom');
+    setLibraryFilter('', 'durand marie');
+    assert.ok(list().includes('Paris'), 'nom puis prénom');
     setLibraryFilter('', 'durand');
     assert.ok(list().includes('Paris') && !list().includes('Mariage'), 'recherche par personne');
     setLibraryFilter('', 'zzz');

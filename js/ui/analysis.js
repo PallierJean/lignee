@@ -3,7 +3,7 @@ import { S } from '../state.js';
 import { facesButton } from './faces.js';
 import { $, esc, setHTML } from '../utils/dom.js';
 import { t, getLang } from '../i18n.js';
-import { P, fullName, longName, lifeYears, eventLabel, allMedia, sourcesOf, factLabel, photoSrc, SOURCE_KINDS, ARCHIVE_KIND, surname, maiden, given } from '../model/people.js';
+import { P, fullName, longName, queryWords, matchesWords, lifeYears, eventLabel, allMedia, sourcesOf, factLabel, photoSrc, SOURCE_KINDS, ARCHIVE_KIND, surname, maiden, given } from '../model/people.js';
 import { relationship } from '../model/kinship.js';
 import { currentIssues, tidyPatches } from '../model/checks.js';
 import { treeStats } from '../model/stats.js';
@@ -369,11 +369,29 @@ function chosenFilters(groups, asked) {
 const byKind = (groups, kind) => (kind === 'all' ? groups : keepRows(groups, (g, r) => rowKind(g, r) === kind));
 const byStatus = (groups, status, asked) => (status === 'all' ? groups : keepRows(groups, (g, r) => rowStatus(r, asked) === status));
 
-/** The groups shown: the certificates of the kind and status chosen (both menus at once). */
+// Search of the view: the certificates of the people whose name (or place, date) holds every word
+let actsQuery = '';
+const byQuery = (groups) => {
+  const words = queryWords(actsQuery);
+  return words.length ? keepRows(groups, (g, r) => (r.people || [r.id]).some((id) => P(id) && matchesWords(P(id), words))) : groups;
+};
+
+/** The groups shown: the certificates of the kind and status chosen (both menus at once), and searched. */
 function shownActGroups(groups = actGroups()) {
   const asked = requestedActs();
   const { kind, status } = chosenFilters(groups, asked);
-  return byStatus(byKind(groups, kind), status, asked);
+  return byQuery(byStatus(byKind(groups, kind), status, asked));
+}
+
+/** Searches the certificates by name; the field keeps the cursor through the redraw. */
+export function setActsQuery(query) {
+  actsQuery = query;
+  renderAnalysis();
+  const field = document.getElementById('acts-q');
+  if (field) {
+    field.focus();
+    field.setSelectionRange?.(field.value.length, field.value.length);
+  }
 }
 
 /** Whether every certificate of group `g` was already requested. */
@@ -453,7 +471,8 @@ function actsMenus(groups) {
   const statuses = ACT_STATUSES.filter((k) => k !== 'all' && all.status[k]);
   const menus = (kinds.length > 1 ? filterMenu('acts-kind', 'acts.kind', kinds, actCounts(byStatus(groups, status, asked), asked).kind, kind) : '')
     + (statuses.length > 1 ? filterMenu('acts-status', 'acts.status', statuses, actCounts(byKind(groups, kind), asked).status, status) : '');
-  return menus ? `<div class="acts-menus">${menus}</div>` : '';
+  const search = `<label class="fld acts-q"><span>${t('lib.search')}</span><input id="acts-q" type="search" value="${esc(actsQuery)}" placeholder="${t('acts.searchPlaceholder')}" autocomplete="off"></label>`;
+  return `<div class="acts-menus">${menus}${search}</div>`;
 }
 
 /** A certificate in plain text, as written in a request to the town hall; `former`: town of death if since merged. */
@@ -529,7 +548,7 @@ function actsView() {
     + `<button class="btn small" type="button" data-act="acts-csv">${t('acts.csv')}</button></div>`
     + (hallsBusy ? `<p class="hint an-hint">${t('acts.hallsProgress', hallsBusy.done, hallsBusy.total)}</p>` : '')
     + readyBlock(groups)
-    + (groups.length ? '' : `<p class="nofocus">${t('acts.noneShown')}</p>`)
+    + (groups.length ? '' : `<p class="nofocus">${t(queryWords(actsQuery).length ? 'acts.noneFound' : 'acts.noneShown')}</p>`)
     + groups.map((g, i) => {
       const asked = requestedActs();
       const done = isRequested(g, asked);
@@ -1116,9 +1135,11 @@ function archiveTools(sid) {
 const familyOf = ({ cites }) => (cites[0] ? surname(P(cites[0].id)) || maiden(P(cites[0].id)) : '');
 
 function libraryList(all, archives = false) {
-  const q = norm(libQuery).trim();
-  const text = ({ src, cites }) => norm([src.title, src.place, src.ref, src.note, readText(src), ...cites.map((c) => fullName(P(c.id)))].filter(Boolean).join(' '));
-  const list = all.filter((x) => (archives || !libKind || kindOf(x.src) === libKind) && (!q || text(x).includes(q)));
+  // Every word of the search, in any order, as in the header's search: "raymond besserves" finds Raymond Victor BESSERVES
+  const words = queryWords(libQuery);
+  const text = ({ src, cites }) => norm([src.title, src.place, src.ref, src.note, readText(src),
+    ...cites.flatMap((c) => [fullName(P(c.id)), maiden(P(c.id))])].filter(Boolean).join(' '));
+  const list = all.filter((x) => (archives || !libKind || kindOf(x.src) === libKind) && (!words.length || words.every((w) => text(x).includes(w))));
   if (!list.length) return `<p class="nofocus">${t('lib.noMatch')}</p>`;
   const kinds = [...new Set(list.map((x) => kindOf(x.src)))];
   const shown = []; // archives in the order shown: the viewer's arrows follow it

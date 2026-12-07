@@ -18,7 +18,7 @@ import {
 import { renderRegister } from './ui/register.js';
 import { renderStageGallery } from './ui/render.js';
 import {
-  startLocate, placeRowValue, startInsee, restartInsee, inseeSendCode, inseeSendAuth, inseeOtherEmail, copyActs, exportActsCsv, findActsHall, findAllActsHalls, setActsCc, setActsKind, setActsStatus, setActsType, askedPatches, remindPatches, setLibraryFilter, VIEWS, actTask, setTasksFilter,
+  startLocate, placeRowValue, startInsee, restartInsee, inseeSendCode, inseeSendAuth, inseeOtherEmail, copyActs, exportActsCsv, findActsHall, findAllActsHalls, setActsCc, setActsKind, setActsStatus, setActsType, setActsQuery, askedPatches, remindPatches, setLibraryFilter, VIEWS, actTask, setTasksFilter,
 } from './ui/analysis.js';
 import { departmentHint, departmentFromCity } from './ui/form.js';
 import {
@@ -749,6 +749,7 @@ export function bindEvents() {
       if (label) label.textContent = departmentHint(ev.target.id.slice(0, -'-dept'.length));
     }
     if (ev.target.id === 'lib-q' || ev.target.id === 'sg-lib-q') setLibraryFilter(undefined, ev.target.value);
+    if (ev.target.id === 'acts-q') setActsQuery(ev.target.value);
     if (ev.target.id === 'map-year') setMapYear(ev.target.value);
     if (ev.target.id === 'tagFind') onTagFind(ev.target.value);
     if (ev.target.classList && ev.target.classList.contains('fc-find')) onFacesFind(+ev.target.dataset.g, ev.target.value);

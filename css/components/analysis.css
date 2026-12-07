@@ -1606,6 +1606,18 @@
   font-size: .8125rem;
 }
 
+/* Menus and search of the certificates and research views, side by side */
+.acts-menus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 8px 0 10px;
+}
+
+.acts-menus .fld {
+  flex: 1 1 200px;
+}
+
 /* Research to do of the whole tree: by person or by place, then the menus */
 .tasks-by {
   margin: 4px 0 12px;

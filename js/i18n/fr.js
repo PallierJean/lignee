@@ -1038,6 +1038,8 @@ export const FR = {
   'acts.fileSuffix.birth': 'actes-naissance',
   'acts.fileSuffix.marriage': 'actes-mariage',
   'acts.status': 'Demandes',
+  'acts.searchPlaceholder': 'Nom, prénom…',
+  'acts.noneFound': 'Aucun acte pour cette recherche.',
   'acts.noneShown': 'Aucun acte pour ces deux choix.',
   'acts.status.all': (n) => `Toutes (${n})`,
   'acts.status.todo': (n) => `À demander (${n})`,
