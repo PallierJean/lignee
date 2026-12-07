@@ -40,6 +40,12 @@ export async function pool(items, limit, worker) {
   await Promise.all(runners);
 }
 
+/**
+ * True if the device says it has no network (navigator.onLine): a feature needing Internet then
+ * says so instead of failing. Only "offline" is sure: "online" may still be a network without Internet.
+ */
+export const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
+
 /** Marks an error whose message was already shown, so it isn't reported twice. Returns it. */
 export function markReported(e) {
   if (e && typeof e === 'object') e.reported = true;

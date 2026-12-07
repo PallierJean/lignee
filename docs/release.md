@@ -67,7 +67,13 @@ navigateur efface l'arbre. Les arbres sont dans l'IndexedDB du navigateur, qui p
 « Famille Bertrand (exemple) ». Elle ne remplace jamais un arbre existant, et le bandeau « Retirer les exemples » l'efface.
 
 `scripts/build-site.sh` prépare le dossier `_site/` : seuls les fichiers de l'application et la famille
-d'exemple y figurent, jamais vos arbres de `data/arbres/`, avec la politique de sécurité dans la page. Une seule
+d'exemple y figurent, jamais vos arbres de `data/arbres/`, avec la politique de sécurité dans la page.
+Il écrit aussi dans `_site/sw.js` (`node scripts/precache.mjs _site`) la liste des fichiers gardés pour
+le hors-ligne et la version : celle de `package.json`, suivie d'une empreinte de ces fichiers. Chaque
+site publié différent a donc son service worker et son cache, et les téléphones où Lignée est installée
+proposent « Recharger » à leur prochaine ouverture avec du réseau (voir
+[Application installée, hors connexion](features/offline.md)). La CI installe Node (`.nvmrc`) avant
+cette étape. Une seule
 activation : Settings > Pages > Source : GitHub Actions, puis Actions > CI > Run workflow.
 
 L'import et la sauvegarde sur GitHub sont décrits dans [GitHub](features/github.md).

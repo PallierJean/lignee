@@ -1310,4 +1310,10 @@ export const FR = {
   'tasks.noPlace': 'Lieu non précisé',
   'tasks.record': 'Ouvrir la fiche',
   'tasks.link': (n) => `${n} recherche${s(n)} à faire dans les fiches ›`,
+  'app.update': 'Une nouvelle version de Lignée est prête.',
+  'app.reload': 'Recharger',
+  'app.offlineReady': 'Lignée est prête à fonctionner sans connexion sur cet appareil.',
+  'net.offline': 'Pas de connexion à Internet : cette fonction en a besoin. Réessayez une fois connecté.',
+  'net.offlineVoice': 'Pas de connexion à Internet : la voix dans le navigateur en a besoin pour charger ses modèles. Réessayez une fois connecté.',
+  'repo.offline': 'Pas de connexion à Internet : les modifications restent dans cet arbre et partiront sur GitHub au retour du réseau.',
 };

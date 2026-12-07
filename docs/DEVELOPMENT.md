@@ -28,6 +28,7 @@ dépendance, aucune étape de compilation : Node.js 26 suffit pour la lancer et 
 - [Visages reconnus](features/faces.md) : la galerie suggère qui est sur une photo ; OpenCV sur l'ordinateur.
 - [Commandes à la voix](features/voice.md) : chercher, ouvrir, ajouter, modifier en parlant ; Whisper et Qwen sur l'appareil.
 - [Thèmes](features/themes.md) : clair et sombre, fêtes et saisons, univers, accessibilité.
+- [Application installée, hors connexion](features/offline.md) : manifeste, service worker, fichiers gardés, nouvelles versions, fonctions qui demandent le réseau.
 - [GitHub](features/github.md) : ouvrir et sauvegarder un arbre dans un dépôt ; pas à pas pour les utilisateurs : [Garder son arbre sur GitHub](guide-github.md).
 
 ## Livrer

@@ -29,7 +29,7 @@ import { findTownHall, townHallSearchUrl, findArchives, archivesSearchUrl } from
 import { departmentName } from '../model/departments.js';
 import { birthActRows, marriageActRows, hasBirthDocument, hasMarriageDocument, FREE_AFTER } from '../model/civil-acts.js';
 import { CC_KEY } from '../config.js';
-import { sleep, norm } from '../utils/helpers.js';
+import { sleep, norm, isOffline } from '../utils/helpers.js';
 import { longDate, dateParts } from '../utils/dates.js';
 import {
   inseeQuery, inseeSignature, deathDifferences, actDateText, actPlace, deathActsByCommune, recordDeathAct, hasDeathDocument,
@@ -671,7 +671,7 @@ function hallBlock(g) {
   if (!found) return '';
   if (found.busy) return `<p class="hint an-hint">${t('acts.hallBusy')}</p>`;
   const search = `<a href="${esc(searchUrl(g, found))}" target="_blank" rel="noopener noreferrer">${t('acts.hallSearch')}</a>`;
-  if (found.error) return `<p class="hint an-hint">${t('acts.hallError')} ${search}</p>`;
+  if (found.error) return `<p class="hint an-hint">${t(found.offline ? 'net.offline' : 'acts.hallError')} ${search}</p>`;
   if (found.none) return `<p class="hint an-hint">${t(g.archives ? 'acts.archivesNone' : 'acts.hallNone')} ${search}</p>`;
   const { hall } = found;
   const link = (url, label) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
@@ -690,7 +690,7 @@ async function lookUpHall(g) {
     const hall = await (g.archives ? findArchives(g.dept) : findTownHall(city, g.dept));
     halls.set(hallKey(g), hall ? { hall } : { none: true, city });
   } catch (e) {
-    halls.set(hallKey(g), { error: true, city });
+    halls.set(hallKey(g), { error: true, offline: isOffline(), city });
   }
 }
 
@@ -806,7 +806,7 @@ export async function startInsee() {
     });
   } catch (e) {
     if (e.login) login = { ...login, needed: true };
-    toast(e.login ? t('ins.loginNeeded') : t('ins.failed', e.message), true);
+    toast(e.login ? t('ins.loginNeeded') : isOffline() ? t('net.offline') : t('ins.failed', e.message), true);
   }
   inseeBusy = null;
   renderAnalysis();

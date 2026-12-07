@@ -20,3 +20,14 @@
   background: var(--danger);
   color: var(--surface);
 }
+
+/* Message with a button (new version ready): stays until acted on */
+.toast.with-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.toast.with-action .btn {
+  flex: none;
+}

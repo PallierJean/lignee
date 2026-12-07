@@ -185,6 +185,21 @@ describe('fichiers de l’application', () => {
     }
   });
 
+  test('application installable : manifeste et service worker servis, autorisés par la CSP', async () => {
+    const manifest = await fetch(base + 'manifest.webmanifest');
+    assert.equal(manifest.status, 200);
+    assert.match(manifest.headers.get('content-type'), /^application\/manifest\+json/);
+    assert.equal((await manifest.json()).display, 'standalone');
+    const sw = await fetch(base + 'sw.js');
+    assert.equal(sw.status, 200);
+    assert.match(sw.headers.get('content-type'), /^text\/javascript/);
+    // Not built: the worker served here does nothing (no cache with the local server)
+    assert.match(await sw.text(), /^const VERSION = 'dev';$/m);
+    const csp = sw.headers.get('content-security-policy');
+    assert.match(csp, /worker-src 'self'/);
+    assert.match(csp, /manifest-src 'self'/);
+  });
+
   test('méthodes non prévues', async () => {
     assert.equal((await fetch(base, { method: 'POST' })).status, 405);
     assert.equal((await api('', { method: 'DELETE' })).status, 405);

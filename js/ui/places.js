@@ -7,6 +7,7 @@
 import { S } from '../state.js';
 import { $, esc } from '../utils/dom.js';
 import { t } from '../i18n.js';
+import { isOffline } from '../utils/helpers.js';
 import { P, fullName, lifeYears } from '../model/people.js';
 import { cityUses, migrations, datedBirths, parsePlace } from '../model/places.js';
 import { departmentCode, departmentName } from '../model/departments.js';
@@ -387,7 +388,7 @@ export async function locateMissing(refresh, only = null) {
       if ((S.tab === 'analysis' && S.analysis === 'map') || S.stage === 'map') refresh();
     });
   } catch (e) {
-    toast(t('map.failed'), true);
+    toast(t(isOffline() ? 'net.offline' : 'map.failed'), true);
   }
   busy = null;
   refresh();

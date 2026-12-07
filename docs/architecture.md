@@ -7,12 +7,16 @@
 ```
 lignee/
 ├── index.html                  Structure de la page
+├── manifest.webmanifest        Application installable : nom, icônes, couleurs (voir features/offline.md)
+├── sw.js                       Service worker : garde les fichiers pour ouvrir Lignée sans réseau (site seulement)
 ├── package.json                Scripts npm start et npm test, version de Node (26 ou plus)
 ├── .nvmrc                      Version de Node pour nvm (26)
 ├── .gitignore                  Exclut vos arbres et photos du dépôt
 ├── .github/workflows/ci.yml    Intégration continue : tests, puis version automatique
 ├── .releaserc.json             Réglages du calcul des versions
 ├── scripts/build-site.sh       Prépare le site GitHub Pages
+├── scripts/precache.mjs        Fichiers gardés hors connexion et version, écrits dans le sw.js du site
+├── scripts/make-icons.sh       Tire les icônes PNG de l'application de leurs SVG (Chrome sans interface)
 ├── scripts/release-notes.mjs   Notes de version, en anglais puis en français
 ├── scripts/check-french.mjs    Vérifie que chaque commit des notes a son texte français
 ├── renovate.json               Mises à jour automatiques proposées par Renovate
@@ -26,7 +30,8 @@ lignee/
 ├── scripts/whisper-worker.py   Programme Whisper lancé par voice.js, gardé en mémoire
 ├── scripts/piper-worker.py     Programme Piper lancé par voice.js : un texte lu, en WAV
 ├── assets/
-│   └── favicon.svg             Icône de l'onglet
+│   ├── favicon.svg             Icône de l'onglet
+│   └── icons/                  Icônes de l'application installée : SVG, PNG 192 et 512, maskable
 ├── images/
 │   └── avatar_femme.jpeg, avatar_homme.jpeg, avatar_neutre.jpeg   Avatars par défaut des fiches
 ├── css/
@@ -96,6 +101,7 @@ lignee/
 │   │   ├── narrative.js        Récit du livret de famille de l'arbre
 │   │   ├── family-book.js      Livret de famille d'une personne
 │   │   ├── draft.js            Vérification du formulaire avant l'enregistrement
+│   │   ├── offline.js          Hors connexion : requêtes servies par le cache de sw.js, nom du cache
 │   │   └── generations.js      Génération de chaque personne (arbre complet, statistiques)
 │   ├── services/
 │   │   ├── storage.js          Enregistrement et collection d'arbres : choisit le mode ci-dessous
@@ -148,12 +154,13 @@ lignee/
 │       ├── listen.js           Boutons « Écouter » : fiche, source, traduction
 │       ├── trees.js            Fenêtre Mes arbres : ouvrir, créer, renommer, supprimer
 │       ├── spouse-pick.js      Choix d'un conjoint existant
+│       ├── offline.js          Service worker enregistré (mode navigateur), « Recharger » à une nouvelle version, réseau suivi
 │       ├── theme.js            Thème choisi, couleurs, calque animé
 │       ├── ambient.js          Animation des thèmes : lance la scène, une image à la fois
 │       ├── ambient/
 │       │   ├── scenes.js       Liste des scènes, chargée au premier thème animé
 │       │   └── scenes/         Une scène par thème (noel.js, galaxie.js…) et shared.js
-│       └── toast.js            Messages
+│       └── toast.js            Messages, dont celui qui attend un clic (nouvelle version)
 ├── test/                       Tests (node --test), un fichier par module
 │   ├── setup.js                Faux navigateur minimal (éléments, événements, localStorage)
 │   └── helpers.js              Famille d'exemple, arbre en mémoire
@@ -360,6 +367,32 @@ sequenceDiagram
     end
   else thème fixe
     AM->>AM: animation arrêtée, calque retiré
+  end
+```
+
+### Application installée, hors connexion
+
+En mode navigateur seulement, `ui/offline.js` enregistre `sw.js` une fois l'arbre ouvert. Le
+service worker garde tous les fichiers de l'application dans un cache par version et y répond ;
+`api/`, `data/` et les autres sites vont toujours au réseau. Détail : [Application installée,
+hors connexion](features/offline.md).
+
+```mermaid
+sequenceDiagram
+  participant M as main.js
+  participant O as ui/offline.js
+  participant SW as sw.js
+  participant C as Cache lignee-<version>
+  M->>O: setupOffline() après le choix du stockage
+  alt mode file (serveur local)
+    O->>O: service worker et caches de Lignée retirés
+  else mode local
+    O->>SW: register('sw.js', module)
+    SW->>C: install : tous les fichiers (FILES), sans le cache HTTP
+    SW->>SW: activate : caches des autres versions supprimés
+    Note over SW,C: ensuite, page et modules viennent du cache ; api/, data/, autres sites : réseau
+    SW-->>O: nouvelle version installée, en attente
+    O-->>O: toast « Recharger » → skip-waiting → rechargement
   end
 ```
 
