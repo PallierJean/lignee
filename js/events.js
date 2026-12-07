@@ -18,7 +18,7 @@ import {
 import { renderRegister } from './ui/register.js';
 import { renderStageGallery } from './ui/render.js';
 import {
-  startLocate, placeRowValue, startInsee, restartInsee, inseeSendCode, inseeSendAuth, inseeOtherEmail, copyActs, exportActsCsv, findActsHall, findAllActsHalls, setActsCc, setActsKind, setActsStatus, setActsType, setActsQuery, askedPatches, remindPatches, setLibraryFilter, VIEWS, actTask, setTasksFilter,
+  startLocate, placeRowValue, startInsee, restartInsee, inseeSendCode, inseeSendAuth, inseeOtherEmail, copyActs, exportActsCsv, findActsHall, findAllActsHalls, setActsCc, setActsKind, setActsStatus, setActsType, setActsQuery, askedPatches, remindPatches, setLibraryFilter, renderAnalysis, VIEWS, actTask, setTasksFilter,
 } from './ui/analysis.js';
 import { departmentHint, departmentFromCity } from './ui/form.js';
 import {
@@ -596,6 +596,7 @@ export function bindEvents() {
     clearTimeout(resized);
     resized = setTimeout(() => {
       if (S.stage === 'map') renderStageGallery();
+      else if (S.tab === 'analysis' && S.analysis === 'map') renderAnalysis();
     }, 150);
   });
   defineDialogs(DIALOGS());
