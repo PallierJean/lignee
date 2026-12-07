@@ -85,6 +85,8 @@ export const EN = {
   'tab.record': 'Record',
   'tab.register': 'Register',
   'reg.searchLabel': 'Search the register',
+  'reg.letters': 'Surnames by initial',
+  'reg.allLetters': 'All',
   'reg.searchPlaceholder': 'Surname, given name, place or occupation',
   'close': 'Close',
   'cancel': 'Cancel',

@@ -140,6 +140,20 @@ describe('rendu général', () => {
     assert.ok(html('reglist').includes('&lt;zzz&gt;'));
   });
 
+  test('registre : les noms par initiale, de A à Z', () => {
+    loadTree([person('a', { given: 'Jean', surname: 'Roux' }), person('b', { given: 'Anne', surname: 'Émery' }), person('c', { given: 'Paul', surname: 'Durand' })]);
+    S.query = '';
+    S.regLetter = 'E';
+    renderAll();
+    assert.ok(html('reglist').includes('Anne') && !html('reglist').includes('Jean'), 'Émery sous E');
+    assert.match(html('reglist'), /data-letter="E" aria-pressed="true">E</);
+    assert.match(html('reglist'), /data-letter="Z" aria-pressed="false" disabled>Z</, 'lettre sans nom grisée');
+    S.regLetter = 'Z'; // plus aucun nom sous cette lettre : tous
+    renderAll();
+    assert.equal(S.regLetter, '');
+    assert.ok(html('reglist').includes('Jean') && html('reglist').includes('Anne'));
+  });
+
   test('roue d’ascendance à la place de l’arbre', () => {
     S.fan = true;
     renderAll();

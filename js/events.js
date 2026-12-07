@@ -206,6 +206,10 @@ const CLICK_ACTIONS = {
 
   // Tree and navigation
   focus: (el) => A.setFocus(el.dataset.id, !!el.closest('#reglist')),
+  'reg-letter': (el) => {
+    S.regLetter = S.regLetter === el.dataset.letter ? '' : el.dataset.letter; // a second click shows them all again
+    renderRegister();
+  },
   tab: (el) => A.setTab(el.dataset.tab),
   space: (el) => A.goSpace(el.dataset.space),
   listen: (el) => toggleListen(el),
