@@ -1202,8 +1202,32 @@ export function renderAnalysis() {
     + views.map(([view, label]) => `<button type="button" data-act="analysis-view" data-view="${view}" aria-pressed="${S.analysis === view}">${t(label)}</button>`).join('')
     + '</div></div>').join('');
   const body = {
-    kin: kinView, checks: checksView, places: placesView, dups: dupsView, insee: inseeView, acts: actsView, tasks: tasksView, stats: statsView, cal: calView, time: timeView, map: () => (S.stage === 'map' ? `<p class="nofocus">${t('map.onStage')}</p>` : mapView()), gallery: galleryView, sources: () => sourcesView(), archives: () => sourcesView(true),
+    kin: kinView, checks: checksView, places: placesView, dups: dupsView, insee: inseeView, acts: actsView, tasks: tasksView, stats: statsView, cal: calView, time: timeView, map: () => (S.stage === 'map' ? `<p class="nofocus">${t('map.onStage')}</p>` : mapView(analysisMapSize())), gallery: galleryView, sources: () => sourcesView(), archives: () => sourcesView(true),
   }[S.analysis]();
+  const before = S.analysis === 'map' && analysisMapSize();
   setHTML($('#paneAnalysis'), `<div class="an-layout"><nav class="an-nav" aria-label="${t('an.views')}" lang="${getLang()}">${nav}</nav>`
     + `<div class="an-body">${body}</div></div>`);
+  // The map drawn before its place was known (first opening, panel resized): drawn again at its size
+  const after = S.analysis === 'map' && analysisMapSize();
+  if (after && after.w !== (before && before.w)) renderAnalysis();
+}
+
+const MAP_SIDE = 320; // the column beside a wide map (css: .map-side)
+
+/**
+ * Size of the map in the Analysis view, one unit for one pixel: the width of the view's content, as
+ * high as the window below it; the notes in a column beside it when it is wide. The default size
+ * until the view is on screen.
+ */
+function analysisMapSize() {
+  const body = document.querySelector('#paneAnalysis .an-body');
+  const width = body ? body.clientWidth : 0;
+  if (!width) return undefined;
+  const side = width >= 900;
+  const top = body.getBoundingClientRect ? body.getBoundingClientRect().top : 0;
+  return {
+    w: Math.max(300, width - (side ? MAP_SIDE + 24 : 0)),
+    h: Math.max(320, Math.min(900, (window.innerHeight || 800) - Math.max(0, top) - 120)),
+    side,
+  };
 }

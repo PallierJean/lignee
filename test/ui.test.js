@@ -11,7 +11,7 @@ import { onFindInput, onFindKey, pickFind, showAllFind, closeFind, refreshFind }
 import { onPickInput, onPickKey, closePick } from '../js/ui/person-pick.js';
 import { resetHistory } from '../js/services/history.js';
 import { setLang } from '../js/i18n.js';
-import { mapZoom, mapFit, mapPick, mapDrag, mapPlay, setMapYear, tilesSVG } from '../js/ui/places.js';
+import { mapZoom, mapFit, mapPick, mapDrag, mapPlay, setMapYear, tilesSVG, mapView } from '../js/ui/places.js';
 import { example, loadTree, person, resetApp, html } from './helpers.js';
 import { markExported } from '../js/services/exported.js';
 import { EXPORT_KEY } from '../js/config.js';
@@ -258,11 +258,13 @@ describe('onglet Analyse', () => {
     assert.ok(out.includes('class="pt"'));
     assert.ok(out.includes('class="mv"'));
     assert.ok(out.includes('Introuvables : Nantes'));
+    assert.match(out, /class="map[^"]*" viewBox="0 0 800 /, 'dessinée à la largeur de la vue, pas étirée');
     assert.ok(out.includes('Principales migrations'));
     assert.ok(out.includes('© les contributeurs d’<a href="https://www.openstreetmap.org/copyright"'), 'mention de la licence ODbL');
   });
 
   test('carte : fond OpenStreetMap, tuiles alignées sur la projection', () => {
+    mapView(); // la carte de 340 × 360 par défaut
     // Monde entier sur une tuile de 256 pixels : la tuile 0/0/0, centrée
     const one = tilesSVG({ lon: 0, lat: 0, k: 256 / 360 });
     assert.match(one, /href="https:\/\/tile\.openstreetmap\.org\/0\/0\/0\.png" x="42\.0" y="52\.0" width="256\.6"/);
