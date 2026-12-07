@@ -40,6 +40,7 @@ import { isPersonPick, onPickInput, onPickKey, closePick } from './ui/person-pic
 import { confirmRepoSave, saveRepo, forgetRepo, chooseRepoSave, closeRepoDiff } from './ui/repo-link.js';
 import { applyUpdate } from './ui/offline.js';
 import { onPeekOver, hidePeek } from './ui/peek.js';
+import { onPersonPeekOver, hidePersonPeek } from './ui/person-peek.js';
 import { onScrollToTop, scrollListTop, hideToTop } from './ui/to-top.js';
 import { openPrint, closePrint, updatePrintInfo, printTree, printFamilyBook } from './ui/print.js';
 import {
@@ -630,13 +631,18 @@ export function bindEvents() {
   document.addEventListener('mouseover', (ev) => {
     highlightTag(ev.target, true);
     onPeekOver(ev.target); // larger preview of a gallery thumbnail
+    onPersonPeekOver(ev.target); // a person's card on a link to them
   });
   // The preview goes as soon as the page moves or a click opens the viewer
   document.addEventListener('scroll', (ev) => {
     hidePeek();
+    hidePersonPeek();
     onScrollToTop(ev.target); // the arrow back to the top of a long list
   }, true);
-  document.addEventListener('mousedown', hidePeek, true);
+  document.addEventListener('mousedown', () => {
+    hidePeek();
+    hidePersonPeek();
+  }, true);
   // Reading a document: hovering a line of text lights it up on the image
   document.addEventListener('mouseover', (ev) => {
     const line = ev.target.closest && ev.target.closest('#readCard [data-line]');
