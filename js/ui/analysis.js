@@ -641,25 +641,36 @@ function actsView() {
     + (hallsBusy ? `<p class="hint an-hint">${t('acts.hallsProgress', hallsBusy.done, hallsBusy.total)}</p>` : '')
     + readyBlock(groups)
     + (groups.length ? '' : `<p class="nofocus">${t(queryWords(actsQuery).length ? 'acts.noneFound' : 'acts.noneShown')}</p>`)
-    + groups.map((g, i) => {
-      const asked = requestedActs();
-      const done = isRequested(g, asked);
-      const rows = g.rows.map(({ id, act, former, people }, r) => `<li>${(people || [id]).map(personLink).join(' & ')} <small>${actRowText(act, former)}</small>`
-        + (asked[id] ? ` <small class="acts-asked">✓ ${t('acts.askedOn', esc(longDate(asked[id].on)))}`
-          + (asked[id].reminded ? t('acts.remindedOn', esc(longDate(asked[id].reminded))) : '') + '</small>' : '')
-        // Kept with the record's research to do, without leaving this list
-        + (S.canWrite && !hasActTask(g, g.rows[r]) ? ` <button class="link act-task" type="button" data-act="act-task" data-i="${i}" data-r="${r}">${t('task.fromAct')}</button>` : '')
-        + '</li>').join('');
-      const weeks = lateWeeks(g, asked);
-      return `<section class="rel acts-town${done && !weeks ? ' done' : ''}"><h3>${esc(groupTitle(g))} <span class="n">${g.rows.length}</span></h3>`
-        + (g.former.length ? `<p class="hint an-hint">${t('acts.former', esc(g.former.join(', ')))}</p>` : '')
-        + `<ul class="ins-diffs">${rows}</ul>`
-        + `<div class="row-btns"><button class="btn small" type="button" data-act="acts-copy" data-i="${i}">${t('acts.copy')}</button>`
-        + (canLookUp(g) && !halls.has(hallKey(g)) ? `<button class="btn small" type="button" data-act="acts-hall" data-i="${i}">${t(g.archives ? 'acts.findArchives' : 'acts.findHall')}</button>` : '')
-        + `<button class="btn small toggle" type="button" data-act="acts-asked" data-i="${i}" aria-pressed="${done}">${done ? '✓ ' : ''}${t('acts.asked')}</button>`
-        + (weeks ? `<button class="btn small primary" type="button" data-act="acts-remind" data-i="${i}">${t('acts.remind')}</button>` : '')
-        + `</div>${weeks ? `<p class="hint an-hint acts-late">${t('acts.lateFor', weeks)}</p>` : ''}${hallBlock(g)}</section>`;
-    }).join('');
+    + groups.map(actsTown).join('');
+}
+
+const ICON_HALL = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6.5 8 3l6 3.5M3 13.5h10M4 7.5v4.5M6.7 7.5v4.5M9.3 7.5v4.5M12 7.5v4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_COPY = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
+
+/** One town hall (or archives) as a card: its state at the top, a row per certificate, then what to do. */
+function actsTown(g, i) {
+  const asked = requestedActs();
+  const done = isRequested(g, asked);
+  const weeks = lateWeeks(g, asked);
+  const rows = g.rows.map(({ id, act, former, people }, r) => `<li><div class="at-who">${(people || [id]).map(personLink).join(' & ')}<small>${actRowText(act, former)}</small></div>`
+    + '<div class="at-side">'
+    + (asked[id] ? `<small class="acts-asked">✓ ${t('acts.askedOn', esc(longDate(asked[id].on)))}`
+      + (asked[id].reminded ? t('acts.remindedOn', esc(longDate(asked[id].reminded))) : '') + '</small>' : '')
+    // Kept with the record's research to do, without leaving this list
+    + (S.canWrite && !hasActTask(g, g.rows[r]) ? `<button class="btn small quiet act-task" type="button" data-act="act-task" data-i="${i}" data-r="${r}">${t('task.fromAct')}</button>` : '')
+    + '</div></li>').join('');
+  const state = weeks ? `<span class="at-state late">${t('acts.stateLate', weeks)}</span>`
+    : done ? `<span class="at-state ok">✓ ${t('acts.stateAsked')}</span>` : '';
+  const find = canLookUp(g) && !halls.has(hallKey(g))
+    ? `<button class="btn small" type="button" data-act="acts-hall" data-i="${i}">${t(g.archives ? 'acts.findArchives' : 'acts.findHall')}</button>` : '';
+  return `<section class="rel acts-town${done && !weeks ? ' done' : ''}${weeks ? ' late' : ''}">`
+    + `<div class="at-head"><span class="at-ico">${ICON_HALL}</span><h3>${esc(groupTitle(g))}</h3><span class="at-n">${t('acts.n', g.rows.length)}</span>${state}</div>`
+    + (g.former.length ? `<p class="at-former">${t('acts.former', esc(g.former.join(', ')))}</p>` : '')
+    + `<ul class="at-rows">${rows}</ul>`
+    + `${weeks ? `<p class="hint an-hint acts-late">${t('acts.lateFor', weeks)}</p>` : ''}${hallBlock(g)}`
+    + `<div class="at-foot"><button class="btn small quiet" type="button" data-act="acts-copy" data-i="${i}">${ICON_COPY} ${t('acts.copy')}</button>${find}`
+    + `<span class="at-end">${weeks ? `<button class="btn small primary" type="button" data-act="acts-remind" data-i="${i}">${t('acts.remind')}</button>` : ''}`
+    + `<button class="btn small toggle" type="button" data-act="acts-asked" data-i="${i}" aria-pressed="${done}">${done ? '✓ ' : ''}${t('acts.asked')}</button></span></div></section>`;
 }
 
 /* ---------- Research to do (the records' tasks, model/tasks.js) ---------- */
@@ -798,9 +809,9 @@ function hallBlock(g) {
   const details = [
     hall.email && esc(hall.email), hall.phone && esc(hall.phone), hall.form && link(hall.form, t('acts.hallForm')), hall.site && link(hall.site, t('acts.hallSite')),
   ].filter(Boolean).join(' · ');
-  return `<p class="hint an-hint">${esc(hall.name)}${details ? ' : ' + details : ''} <small>(${t('acts.hallSource')})</small></p>`
-    + (hall.email ? `<div class="row-btns"><a class="btn small primary" href="${esc(mailTo(hall.email, g))}">${t('acts.mail')}</a></div>`
-      : `<p class="hint an-hint">${t('acts.hallNoEmail')}</p>`);
+  return `<div class="at-hall"><p><b>${esc(hall.name)}</b>${details ? `<span>${details}</span>` : ''}<small>${t('acts.hallSource')}</small></p>`
+    + (hall.email ? `<a class="btn small primary" href="${esc(mailTo(hall.email, g))}">${t('acts.mail')}</a>`
+      : `<p class="hint">${t('acts.hallNoEmail')}</p>`) + '</div>';
 }
 
 /** Looks group `g`'s town hall (or department archives) up in the service-public.fr directory and keeps what was found. */

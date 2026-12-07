@@ -77,7 +77,7 @@ describe('actes de naissance et de mariage à demander', () => {
     assert.match(out, /data-type="birth" aria-pressed="true">Naissances <span class="n">2<\/span>/);
     assert.match(out, /data-type="marriage" aria-pressed="false">Mariages <span class="n">1<\/span>/);
     assert.match(out, /2 actes de naissance à demander à 2 mairies/);
-    assert.match(out, /Jean ROUX<\/button> <small>naissance le 02 Janvier 1900<\/small>/);
+    assert.match(out, /Jean ROUX<\/button><small>naissance le 02 Janvier 1900<\/small>/);
     assert.doesNotMatch(out, /Paul ROUX/, 'moins de 75 ans');
     let copied = null;
     Object.defineProperty(globalThis, 'navigator', { value: { clipboard: { writeText: async (x) => { copied = x; } } }, configurable: true });
@@ -93,7 +93,7 @@ describe('actes de naissance et de mariage à demander', () => {
 
     setActsType('marriage');
     out = html('paneAnalysis');
-    assert.match(out, /Jean ROUX<\/button> & <button[^>]*>Anne ROUX<\/button> <small>mariage le 04 Mai 1925<\/small>/);
+    assert.match(out, /Jean ROUX<\/button> & <button[^>]*>Anne ROUX<\/button><small>mariage le 04 Mai 1925<\/small>/);
     await copyActs();
     assert.equal(copied, 'Mairie de Tulle (19)\n- Mariage de Roux Jean et de Petit Anne, le 04 Mai 1925 (numéro d’acte inconnu)');
     await A.setActRequests(askedPatches(0));
