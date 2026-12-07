@@ -1209,4 +1209,10 @@ export const FR = {
   'listen.noVoice': 'Aucune voix n’est installée sur cet appareil pour lire à voix haute. Ajoutez-en une dans les réglages du système (synthèse vocale).',
   'legend.title': 'Légende',
   'listen.noVoiceLinux': 'Chrome sous Linux ne voit pas les voix installées sur l’ordinateur : lancez-le avec l’option --enable-speech-dispatcher, ou ouvrez Lignée dans Firefox.',
+  'app.update': 'Une nouvelle version de Lignée est prête.',
+  'app.reload': 'Recharger',
+  'app.offlineReady': 'Lignée est prête à fonctionner sans connexion sur cet appareil.',
+  'net.offline': 'Pas de connexion à Internet : cette fonction en a besoin. Réessayez une fois connecté.',
+  'net.offlineVoice': 'Pas de connexion à Internet : la voix dans le navigateur en a besoin pour charger ses modèles. Réessayez une fois connecté.',
+  'repo.offline': 'Pas de connexion à Internet : les modifications restent dans cet arbre et partiront sur GitHub au retour du réseau.',
 };

@@ -36,6 +36,7 @@ import { onFindInput, onFindKey, closeFind, pickFind, showAllFind, setCommands, 
 import { toggleVoice, startVoice, closeVoice, pickVoice, newVoice, saveVoice, cancelVoice, toggleVoiceReply, answerConsent, understand, voiceOpen } from './ui/voice.js';
 import { isPersonPick, onPickInput, onPickKey, closePick } from './ui/person-pick.js';
 import { confirmRepoSave, saveRepo, forgetRepo, chooseRepoSave, closeRepoDiff } from './ui/repo-link.js';
+import { applyUpdate } from './ui/offline.js';
 import { openPrint, closePrint, updatePrintInfo, printTree, printFamilyBook } from './ui/print.js';
 import {
   openTrees, closeTrees, switchTree, newTree, askTree, cancelTreeEdit, submitRename, confirmDeleteTree,
@@ -427,6 +428,7 @@ const CLICK_ACTIONS = {
   'repo-keep-mine': once(() => saveRepo(true, 'mine')),
   'repo-keep-theirs': once(() => saveRepo(true, 'theirs')),
   'repo-forget': () => forgetRepo(),
+  'app-reload': () => applyUpdate(),
   'import-repo-pick': once((el) => pickRepoBackup(+el.dataset.i)),
   'import-go': once(() => importGo(false)),
   'import-new': once(() => importGo(true)),

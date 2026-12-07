@@ -16,6 +16,7 @@ import { connectServices } from './ui/connect.js';
 import { checkHtr } from './services/htr.js';
 import { checkFaces } from './services/faces.js';
 import { initVoice } from './ui/voice.js';
+import { setupOffline, watchNetwork } from './ui/offline.js';
 import * as A from './actions.js';
 
 /** Shows the version number, taken from package.json. Without it, nothing is shown. */
@@ -44,6 +45,10 @@ async function init() {
     await loadLocal();
   }
   afterData();
+
+  // 1a. Installed application: browser mode keeps its files for working offline (ui/offline.js)
+  setupOffline();
+  watchNetwork();
 
   // 2. Reading handwriting on this computer (local server with Kraken): the buttons appear once known
   checkHtr().then(({ ready }) => ready && renderAll()).catch(() => {});

@@ -85,6 +85,32 @@ Safari). C'est tout.
 - Pour le retrouver partout et ne jamais le perdre, reliez-le à un dépôt GitHub gratuit :
   suivez le guide [Garder son arbre sur GitHub](docs/guide-github.md).
 
+#### Sur votre téléphone, même sans réseau
+
+Lignée s'installe sur l'écran d'accueil comme une application, et s'ouvre ensuite sans
+connexion : pratique en mairie ou aux archives, où le réseau manque souvent.
+
+1. Sur le téléphone, ouvrez <https://pallierjean.github.io/lignee/> une première fois **avec
+   du réseau**, et attendez le message « Lignée est prête à fonctionner sans connexion ».
+2. Installez-la :
+   - **Android (Chrome)** : touchez le menu **⋮** en haut à droite, puis **Ajouter à l'écran
+     d'accueil** (ou **Installer l'application**), puis **Installer** ;
+   - **iPhone (Safari)** : touchez le bouton **Partager** (le carré avec une flèche), puis
+     **Sur l'écran d'accueil**, puis **Ajouter**.
+3. L'icône Lignée apparaît avec vos autres applications. Touchez-la : Lignée s'ouvre en plein
+   écran, avec ou sans réseau.
+
+Sans réseau, tout ce qui se passe dans le téléphone marche : consulter, ajouter et modifier des
+fiches, ajouter des photos d'actes. Ce qui a besoin d'Internet le dit clairement : la
+sauvegarde sur GitHub attend le retour du réseau et repart toute seule, la localisation des
+lieux sur la carte et la recherche d'une mairie demandent de réessayer une fois connecté.
+
+Quand une nouvelle version de Lignée est publiée, un message « Une nouvelle version de Lignée
+est prête » apparaît en bas de l'écran : touchez **Recharger**.
+
+L'arbre reste dans le téléphone : comme sur l'ordinateur, exportez une sauvegarde de temps en
+temps, ou reliez-le à GitHub pour le retrouver aussi sur votre ordinateur.
+
 ### Version sur votre ordinateur : vos arbres et vos photos dans des fichiers
 
 Lignée tourne alors sur votre machine, et vos arbres et vos photos sont rangés dans le dossier

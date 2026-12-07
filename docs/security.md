@@ -15,6 +15,7 @@ un clic de sa part.
 | Un texte saisi ou importé (GEDCOM, sauvegarde, dépôt GitHub) exécute du code | Échappement du HTML, politique de sécurité du contenu |
 | Un autre site affiche Lignée dans un cadre pour piéger les clics | `frame-ancestors 'none'`, refus de démarrer dans un cadre |
 | Deux onglets s'écrasent mutuellement | Version de l'arbre vérifiée à chaque enregistrement |
+| Une copie ancienne d'un arbre, gardée pour le hors-ligne, en écrase un plus récent | Le service worker ne garde que les fichiers de l'application, jamais `api/` ni `data/`, et n'existe pas avec le serveur local |
 | Un jeton ou un arbre personnel se retrouve dans le dépôt public | `.gitignore`, jetons jamais enregistrés par la page |
 
 Hors périmètre : Lignée n'a **pas de comptes ni de mots de passe**. Quiconque accède au serveur
@@ -28,8 +29,8 @@ local ou au navigateur accède aux arbres. Ne l'exposez pas sur un réseau.
   arbres.
 - **Contrôle de l'en-tête `Origin`** : une requête envoyée par un autre site est refusée, ce qui
   empêche d'écrire des fichiers à distance.
-- **Liste blanche des fichiers servis** : `index.html`, `package.json`, `assets/`, `css/`,
-  `images/`, `js/` et la famille d'exemple. Tout le reste (`.git`, `.env.test`,
+- **Liste blanche des fichiers servis** : `index.html`, `package.json`, `manifest.webmanifest`,
+  `sw.js`, `assets/`, `css/`, `images/`, `js/` et la famille d'exemple. Tout le reste (`.git`, `.env.test`,
   `data/matchid.json`, chemins qui sortent du projet) répond 403. Les arbres ne passent que par
   l'API `/api/trees`.
 - **Noms de fichiers nettoyés** (`safeName`) : un nom d'arbre ou de personne ne peut pas créer
@@ -68,6 +69,7 @@ Envoyée par `server.js` dans un en-tête, et ajoutée dans la page du site GitH
 | --- | --- |
 | `default-src 'self'`, `script-src 'self'`, `style-src 'self'`, `font-src 'self'` | Seuls les fichiers de l'application se chargent : pas de script, de style ni de police d'un autre site |
 | `img-src 'self' data: blob: https://tile.openstreetmap.org` | Images de l'application et photos intégrées à l'arbre, tuiles de la carte (`tile.openstreetmap.org`) |
+| `manifest-src 'self'`, `worker-src 'self'` | Le manifeste et le service worker de l'application installée, servis par le site lui-même (voir plus bas) |
 | `media-src 'self' blob:` | Serveur local seulement : la voix de Piper qui lit une fiche à voix haute |
 | `connect-src` | Seulement l'application, OpenStreetMap (Nominatim), l'annuaire de service-public.fr et GitHub (`api.github.com`, `raw.githubusercontent.com`) |
 | `object-src 'none'`, `base-uri 'none'`, `form-action 'none'` | Ni plugin, ni changement de l'adresse de base, ni envoi de formulaire |
@@ -92,6 +94,28 @@ donc de démarrer dans le cadre d'un autre site et propose de l'ouvrir dans un o
 `Referrer-Policy: strict-origin` : un autre site ne reçoit que l'adresse du serveur
 (`http://localhost:…`), jamais le chemin de la page. Les tuiles d'OpenStreetMap l'exigent : demandées
 sans Referer, elles sont remplacées par une image « Access blocked ».
+
+## Application installée (service worker)
+
+Sur le site GitHub Pages, `sw.js` garde les fichiers de l'application pour l'ouvrir sans réseau
+(détail : [Application installée, hors connexion](features/offline.md)) :
+
+- il ne garde et ne sert que les fichiers de l'application, listés à la construction du site
+  (`scripts/precache.mjs`) ; jamais les routes `api/`, jamais `data/` (arbres, photos), jamais
+  une réponse d'un autre site (GitHub, OpenStreetMap, modèles de la voix) : ces requêtes
+  passent au réseau sans être lues ni gardées. Les arbres du mode navigateur restent dans
+  l'IndexedDB, comme sans service worker ;
+- il n'agit que dans son dossier (`scope` : `./`, soit `/lignee/` sur GitHub Pages) ;
+- avec le serveur local, aucun service worker n'est enregistré, et celui d'une visite passée est
+  retiré avec ses caches : les arbres viennent toujours du disque, et la vérification de version
+  (`ETag` / `If-Match`) ne voit jamais une copie ancienne ;
+- chaque version publiée a son propre cache ; les anciens sont supprimés quand la nouvelle prend
+  la main. Les caches des autres outils (modèles de la voix) ne sont jamais touchés.
+
+Sur GitHub Pages, l'origine `https://pallierjean.github.io` est commune aux sites du compte (voir
+« Données dans le navigateur ») : le service worker de Lignée, limité à `/lignee/`, ne voit pas
+les requêtes d'un autre site du compte, mais celui-ci pourrait lire le cache de Lignée, qui ne
+contient que des fichiers publics.
 
 ## Textes saisis et fichiers importés
 

@@ -12,7 +12,7 @@
  */
 import { S, savePrefs } from '../state.js';
 import { $, esc, setHTML } from '../utils/dom.js';
-import { norm } from '../utils/helpers.js';
+import { norm, isOffline } from '../utils/helpers.js';
 import { t } from '../i18n.js';
 import { P, longName, lifeYears, given, surname, maiden, unionBetween, partnersOf } from '../model/people.js';
 import { FIELDS, parseCommand, parseReply, parseDetails, parseChoice, isGoodbye, isNoise, fixName, soundKey } from '../model/voice.js';
@@ -199,12 +199,15 @@ export async function startVoice(agreed = false) {
   try {
     text = await listen(samples, { lang: S.lang === 'en' ? 'en' : 'fr', hint: hint('command'), onProgress: progress });
   } catch (e) {
-    return set({ phase: 'done', note: t('voice.failed', esc(e.message)) });
+    return set({ phase: 'done', note: failure(e) });
   }
   if (st.phase !== 'hearing') return;
   if (!text) return set({ phase: 'done', note: t('voice.nothing') });
   understand(text, { spoken: true });
 }
+
+/** Why listening or understanding failed: no network (a model to download), or the error itself. */
+const failure = (e) => (isOffline() ? t('net.offlineVoice') : t('voice.failed', esc(e.message)));
 
 function showLevel(v) {
   level = v;
@@ -236,7 +239,7 @@ export async function understand(text, { model = !refused, spoken = false } = {}
   try {
     res = await understandText(text, { model, onProgress: progress });
   } catch (e) {
-    return set({ phase: 'done', text, note: t('voice.failed', esc(e.message)) });
+    return set({ phase: 'done', text, note: failure(e) });
   }
   if (st.phase !== 'thinking' || st.text !== text) return;
   const command = { ...res.command, person: await placesHeard(res.command.person) };

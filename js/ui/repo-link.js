@@ -5,7 +5,7 @@
 import { S, treeName } from '../state.js';
 import { REPO_KEY } from '../config.js';
 import { $, esc } from '../utils/dom.js';
-import { norm } from '../utils/helpers.js';
+import { norm, isOffline } from '../utils/helpers.js';
 import {
   buildPortableBackup, convertPhotos, opSet, opDelete, inBatch, storePhotos, saveLocal, beginAction, commitAction, mapOf,
 } from '../services/storage.js';
@@ -359,6 +359,11 @@ async function sendRepo(confirmed, prefer, { auto = false, label = '' } = {}) {
     return;
   }
   S.repoConflicts = null;
+  if (isOffline()) {
+    waitForNetwork(auto);
+    return;
+  }
+  S.repoWaitsNetwork = false;
   S.repoError = '';
   S.repoSaving = true;
   renderRepoBanner();
@@ -392,12 +397,37 @@ async function sendRepo(confirmed, prefer, { auto = false, label = '' } = {}) {
     link.merged = 0;
     if (changed || !auto) toast(changed ? t('repo.merged', changed) : t('repo.saved'));
   } catch (e) {
+    S.repoSaving = false;
+    if (isOffline()) {
+      waitForNetwork(auto); // the connection dropped during the send
+      return;
+    }
     S.repoError = t('tr.repoErr.' + (e.code || 'failed'));
     if (auto) toast(t('repo.autoFailed'), true);
   } finally {
     S.repoSaving = false;
   }
   renderRepoBanner();
+}
+
+/**
+ * No network: nothing is sent, the banner says so, and the save starts again when the network
+ * comes back (networkChanged). The message shows once, not at each change made offline.
+ */
+function waitForNetwork(auto) {
+  if (auto && !S.repoWaitsNetwork) toast(t('repo.offline'), true);
+  S.repoWaitsNetwork = true;
+  S.repoError = t('repo.offline');
+  renderRepoBanner();
+}
+
+/** The network came or went (ui/offline.js): a save waiting for it starts again. */
+export function networkChanged() {
+  if (isOffline() || !S.repoWaitsNetwork) return;
+  S.repoWaitsNetwork = false;
+  S.repoError = '';
+  if (autoSaving()) flushRepoSave();
+  else renderRepoBanner();
 }
 
 /** Commit message: what changed, when known. */

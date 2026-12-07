@@ -1174,4 +1174,10 @@ export const EN = {
   'listen.noVoice': 'No voice is installed on this device to read aloud. Add one in the system settings (text-to-speech).',
   'legend.title': 'Legend',
   'listen.noVoiceLinux': 'Chrome on Linux does not see the voices installed on the computer: start it with the --enable-speech-dispatcher option, or open Lignée in Firefox.',
+  'app.update': 'A new version of Lignée is ready.',
+  'app.reload': 'Reload',
+  'app.offlineReady': 'Lignée is ready to work offline on this device.',
+  'net.offline': 'No Internet connection: this feature needs one. Try again once connected.',
+  'net.offlineVoice': 'No Internet connection: the voice in the browser needs one to load its models. Try again once connected.',
+  'repo.offline': 'No Internet connection: the changes stay in this tree and will go to GitHub once the network is back.',
 };

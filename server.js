@@ -77,11 +77,13 @@ const TYPES = {
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
   '.ged': 'text/plain; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
 };
 
 // What the page may load: its own files (fonts included), the geocoding service and the map tiles;
+// its manifest and service worker (sw.js, which does nothing here: see js/ui/offline.js);
 // frame-ancestors: no other site can show it in a frame
-const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; "
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; manifest-src 'self'; worker-src 'self'; "
   + "img-src 'self' data: blob: https://tile.openstreetmap.org; media-src 'self' blob:; connect-src 'self' https://nominatim.openstreetmap.org https://api-lannuaire.service-public.fr https://api.github.com https://raw.githubusercontent.com; "
   + "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
@@ -652,7 +654,7 @@ export function createServer({
 
   // Only the files the site also publishes (scripts/build-site.sh): no .git, no .env.test,
   // no matchID token, no personal trees (served by /api/trees)
-  const PUBLIC = /^(index\.html|package\.json|(assets|css|images|js)\/.+|data\/arbres\/exemple-famille-bertrand\.json)$/;
+  const PUBLIC = /^(index\.html|package\.json|manifest\.webmanifest|sw\.js|(assets|css|images|js)\/.+|data\/arbres\/exemple-famille-bertrand\.json)$/;
 
   async function serveFile(req, res) {
     const url = new URL(req.url, 'http://localhost');
