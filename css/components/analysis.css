@@ -611,54 +611,276 @@
   margin: 4px 0 8px;
 }
 
-/* Timeline */
-.tls {
+/* ---------- Timeline: the thread of a life, down the middle ---------- */
+.tl-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.tl-top .an-scope {
+  margin: 0;
+}
+
+.tl-who {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 1.25rem;
+}
+
+.tl-thread {
+  --tl-line: 2px;
+  position: relative;
   list-style: none;
-  margin: 12px 0 0;
-  padding: 0;
+  margin: 0;
+  padding: 8px 0 24px;
 }
 
-.tl {
+/* The line itself */
+.tl-thread::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - var(--tl-line) / 2);
+  width: var(--tl-line);
+  border-radius: 1px;
+  background: linear-gradient(to bottom, transparent, var(--line) 24px, var(--line) calc(100% - 24px), transparent);
+}
+
+/* A decade: a milestone on the line */
+.tl-dec {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin: 14px 0 8px;
+}
+
+.tl-dec span {
+  padding: 3px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--surface);
+  font-family: var(--f-display);
+  font-size: 1rem;
+  color: var(--accent);
+}
+
+/* An event: a card on one side, its dot on the line */
+.tl-ev {
+  position: relative;
+  display: flex;
+  width: 50%;
+  padding: 6px 30px;
+  box-sizing: border-box;
+}
+
+.tl-ev.l {
+  justify-content: flex-end;
+}
+
+.tl-ev.r {
+  margin-left: 50%;
+}
+
+.tl-dot {
+  position: absolute;
+  top: 50%;
   display: grid;
-  grid-template-columns: 42px 14px minmax(0, 1fr);
-  gap: 6px;
-  align-items: baseline;
-  padding: 4px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.tl-y {
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  border: 2px solid var(--tl-k);
+  border-radius: 50%;
+  background: var(--surface);
   font-family: var(--f-mono);
-  font-size: .7812rem;
-  font-variant-numeric: tabular-nums;
+  font-size: .75rem;
+  color: var(--tl-k);
+  z-index: 1;
 }
 
-.tl-s {
+.tl-ev.l .tl-dot {
+  right: -11px;
+}
+
+.tl-ev.r .tl-dot {
+  left: -11px;
+}
+
+/* The arm from the card to the line */
+.tl-ev::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 20px;
+  height: 0;
+  border-top: 1px dashed var(--tl-k);
+}
+
+.tl-ev.l::after {
+  right: 10px;
+}
+
+.tl-ev.r::after {
+  left: 10px;
+}
+
+.tl-ev.birth {
+  --tl-k: var(--accent);
+}
+
+.tl-ev.union {
+  --tl-k: oklch(from var(--accent) l max(c, .1) calc(h + 60));
+}
+
+.tl-ev.death {
+  --tl-k: var(--muted);
+}
+
+.tl-ev.event {
+  --tl-k: var(--warn);
+}
+
+.tl-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 340px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.tl-ev.l .tl-card {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.tl-card img {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--tl-k);
+}
+
+.tl-card > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tl-ev.l .tl-card > div {
+  align-items: flex-end;
+}
+
+.tl-when {
   font-family: var(--f-mono);
-  color: var(--muted);
+  font-size: .75rem;
+  color: var(--tl-k);
 }
 
-.tl .link {
+.tl-card .link {
   color: var(--ink);
+  font-weight: 600;
+  text-align: inherit;
   text-decoration: none;
-  text-align: left;
-  font-size: .875rem;
+  overflow-wrap: anywhere;
 }
 
-.tl .link:hover {
+.tl-card .link:hover {
   color: var(--accent);
   text-decoration: underline;
 }
 
-.tl.hist {
+.tl-age {
+  font-size: .75rem;
   color: var(--muted);
-  font-size: .8125rem;
-  font-style: italic;
 }
 
-.tl.hist .tl-y {
+/* History: a small pill on the line, the person's age then */
+.tl-hist {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin: 6px 0;
+}
+
+.tl-pill {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px 8px;
+  max-width: 80%;
+  padding: 3px 12px;
+  border: 1px dashed var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: .8125rem;
+  font-style: italic;
   color: var(--muted);
+}
+
+.tl-pill b {
+  font-family: var(--f-mono);
+  font-size: .75rem;
   font-style: normal;
+  font-weight: 400;
+}
+
+.tl-pill small {
+  font-style: normal;
+  color: var(--accent);
+}
+
+/* Narrow: the line on the left, every card on its right */
+@media (max-width: 720px) {
+  .tl-thread::before {
+    left: 14px;
+  }
+
+  .tl-ev,
+  .tl-ev.r {
+    width: 100%;
+    margin-left: 0;
+    padding: 6px 0 6px 40px;
+    justify-content: flex-start;
+  }
+
+  .tl-ev.l .tl-dot,
+  .tl-ev.r .tl-dot {
+    left: 4px;
+    right: auto;
+  }
+
+  .tl-ev.l::after,
+  .tl-ev.r::after {
+    left: 26px;
+    right: auto;
+    width: 12px;
+  }
+
+  .tl-ev.l .tl-card {
+    flex-direction: row;
+    text-align: left;
+  }
+
+  .tl-ev.l .tl-card > div {
+    align-items: flex-start;
+  }
+
+  .tl-dec,
+  .tl-hist {
+    justify-content: flex-start;
+    padding-left: 30px;
+  }
 }
 
 /* Map */
