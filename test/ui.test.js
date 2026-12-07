@@ -183,6 +183,18 @@ describe('onglet Analyse', () => {
     assert.ok(view('kin').includes('data-act="kin-hide"'));
   });
 
+  test('parenté : cartes des deux personnes, échange, chemin', () => {
+    S.kinB = '';
+    assert.match(view('kin'), /class="kin-card blank"/, 'la place vide en pointillés');
+    const michel = ex.people.find((p) => p.given === 'Michel');
+    S.kinB = michel.id;
+    const text = view('kin');
+    assert.ok(text.includes('data-act="kin-swap"'));
+    assert.doesNotMatch(text, /kin-card blank/);
+    assert.match(text, /<ol class="kin-path"/);
+    assert.match(text, /class="kp-node top"><button type="button" data-act="person-open" data-id="[^"]+"/, 'l’ancêtre commun en avant');
+  });
+
   test('parenté : les deux personnes cherchées comme dans l’en-tête', () => {
     const michel = ex.people.find((p) => p.given === 'Michel');
     S.kinB = michel.id;

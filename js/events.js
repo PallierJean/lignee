@@ -251,6 +251,11 @@ const CLICK_ACTIONS = {
   'cal-month': (el) => A.shiftMonth(+el.dataset.d),
   'kin-open': (el) => A.openKin(el.dataset.id),
   'kin-show': () => A.showKin(),
+  'kin-swap': () => {
+    const a = S.kinA;
+    S.kinA = S.kinB;
+    A.setKin('kinB', a);
+  },
   'kin-hide': () => A.hideKin(),
   'dup-merge': once((el) => A.mergePeople(el.dataset.keep, el.dataset.drop)),
   'dup-ignore': (el) => A.ignoreDuplicate(el.dataset.key),
