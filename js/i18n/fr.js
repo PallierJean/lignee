@@ -968,6 +968,8 @@ export const FR = {
   'an.gallery': 'Galerie',
   'an.insee': 'INSEE',
   'an.acts': 'Actes',
+  'acts.summary': (n, towns, asked) => `${n} acte${s(n)} à demander à ${towns} destinataire${s(towns)}${asked ? ` · ${asked} déjà demandé${s(asked)}` : ''}`,
+  'info': 'Informations',
   'acts.hint': (n, towns) => `${n} acte${s(n)} de décès à demander, d’après les fiches vérifiées par l’INSEE (acte certain, probable ou confirmé), à ${towns} mairie${s(towns)}. Chaque mairie délivre les actes des décès survenus dans sa commune, y compris dans les communes qu’elle a regroupées depuis : copiez sa liste et collez-la dans votre demande.`,
   'acts.none': 'Aucune fiche vérifiée avec un numéro d’acte de décès. Lancez d’abord la vérification dans la vue INSEE.',
   'acts.unknown': 'Commune inconnue',

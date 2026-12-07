@@ -939,6 +939,8 @@ export const EN = {
   'an.gallery': 'Gallery',
   'an.insee': 'INSEE',
   'an.acts': 'Certificates',
+  'acts.summary': (n, towns, asked) => `${n} certificate${sEn(n)} to request from ${towns} recipient${sEn(towns)}${asked ? ` · ${asked} already requested` : ''}`,
+  'info': 'Information',
   'acts.hint': (n, towns) => `${n} death certificate${sEn(n)} to request, from the records verified by INSEE (sure, likely or confirmed), from ${towns} town hall${sEn(towns)}. Each town hall issues the certificates of the deaths in its commune, including the communes it has merged with since: copy its list and paste it into your request.`,
   'acts.none': 'No verified record with a death certificate number. First run the check in the INSEE view.',
   'acts.unknown': 'Unknown town',

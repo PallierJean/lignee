@@ -397,14 +397,6 @@ export function setActsQuery(query) {
 /** Whether every certificate of group `g` was already requested. */
 const isRequested = (g, asked = requestedActs()) => g.rows.every((r) => asked[r.id]);
 
-/** How many certificates were already requested, out of all. */
-function askedHint(groups) {
-  const asked = requestedActs();
-  const rows = groups.flatMap((g) => g.rows);
-  const n = rows.filter((r) => asked[r.id]).length;
-  return n ? `<p class="hint an-hint">${t('acts.askedCount', n, rows.length)}</p>` : '';
-}
-
 /** Today as "DD/MM/YYYY", the way dates are written in the records. */
 const today = () => {
   const d = new Date();
@@ -463,7 +455,7 @@ const filterMenu = (id, label, keys, counts, chosen) => `<label class="fld ${id}
  * The two menus, side by side: kind of certificate and request. Each counts the certificates the other
  * leaves; a choice no certificate has isn't offered, a menu with a single choice isn't shown.
  */
-function actsMenus(groups) {
+function actsMenus(groups, extra = '') {
   const asked = requestedActs();
   const all = actCounts(groups, asked);
   const { kind, status } = chosenFilters(groups, asked);
@@ -472,7 +464,7 @@ function actsMenus(groups) {
   const menus = (kinds.length > 1 ? filterMenu('acts-kind', 'acts.kind', kinds, actCounts(byStatus(groups, status, asked), asked).kind, kind) : '')
     + (statuses.length > 1 ? filterMenu('acts-status', 'acts.status', statuses, actCounts(byKind(groups, kind), asked).status, status) : '');
   const search = `<label class="fld acts-q"><span>${t('lib.search')}</span><input id="acts-q" type="search" value="${esc(actsQuery)}" placeholder="${t('acts.searchPlaceholder')}" autocomplete="off"></label>`;
-  return `<div class="acts-menus">${menus}${search}</div>`;
+  return `<div class="acts-menus">${menus}${search}${extra}</div>`;
 }
 
 /** A certificate in plain text, as written in a request to the town hall; `former`: town of death if since merged. */
@@ -515,6 +507,10 @@ function obtainedCount() {
   return [...S.people.values()].filter(hasDeathDocument).length;
 }
 
+/** An ⓘ that shows `html` on hover, focus or touch, as a note beside it. */
+export const infoTip = (id, html) => `<span class="info-tip"><button type="button" class="info-btn" aria-label="${t('info')}" aria-describedby="${id}">i</button>`
+  + `<span class="info-pop" role="tooltip" id="${id}">${html}</span></span>`;
+
 /** Under the buttons of the certificates: the research still to do in the records, a click away. */
 function tasksLink() {
   const n = treeTasks({ status: 'open' }).length;
@@ -535,14 +531,19 @@ function actsView() {
   const old = death ? every.reduce((n, g) => n + g.rows.filter((r) => r.act.record).length, 0) : 0;
   const archives = every.filter((g) => g.archives);
   const groups = shownActGroups(every);
-  return types + `<p class="hint an-hint">${death ? t('acts.hint', total, every.length - archives.length) : t('acts.hintCivil.' + actsType, total, every.length - archives.length, FREE_AFTER)}</p>`
-    + (old ? `<p class="hint an-hint">${t('acts.oldHint', old)}</p>` : '')
-    + obtainedHint
-    + (archives.length ? `<p class="hint an-hint">${t(death ? 'acts.archivesHint' : 'acts.archivesHintCivil', archives.reduce((n, g) => n + g.rows.length, 0), archives.length)}</p>` : '')
-    + askedHint(every)
-    + actsMenus(every)
-    + `<label class="fld acts-cc"><span>${t('acts.cc')}</span><input type="email" id="actsCc" autocomplete="email" value="${esc(ccEmail())}" placeholder="${t('acts.ccPlaceholder')}"></label>`
-    + `<p class="hint an-hint">${t('acts.ccHint')}</p>`
+  // The explanations behind an ⓘ, shown on hover or focus: one short line stays in sight
+  const hint = (text) => `<span class="ip">${text}</span>`;
+  const asked = requestedActs();
+  const askedN = every.flatMap((g) => g.rows).filter((r) => asked[r.id]).length;
+  const info = hint(death ? t('acts.hint', total, every.length - archives.length) : t('acts.hintCivil.' + actsType, total, every.length - archives.length, FREE_AFTER))
+    + (old ? hint(t('acts.oldHint', old)) : '')
+    + (obtained ? hint(t(death ? 'acts.obtained' : 'acts.obtainedCivil', obtained)) : '')
+    + (archives.length ? hint(t(death ? 'acts.archivesHint' : 'acts.archivesHintCivil', archives.reduce((n, g) => n + g.rows.length, 0), archives.length)) : '')
+    + (askedN ? hint(t('acts.askedCount', askedN, total)) : '')
+    + hint(t('acts.ccHint'));
+  const cc = `<label class="fld acts-cc"><span>${t('acts.cc')}</span><input type="email" id="actsCc" autocomplete="email" value="${esc(ccEmail())}" placeholder="${t('acts.ccPlaceholder')}"></label>`;
+  return types + `<div class="hint an-hint acts-summary">${t('acts.summary', total, every.length, askedN)} ${infoTip('actsInfo', info)}</div>`
+    + actsMenus(every, cc)
     + `<div class="row-btns reg-tools"><button class="btn small" type="button" data-act="acts-copy">${t('acts.copyAll')}</button>`
     + (hallsToFind(groups).length && !hallsBusy ? `<button class="btn small primary" type="button" data-act="acts-halls">${t('acts.findAll')}</button>` : '')
     + `<button class="btn small" type="button" data-act="acts-csv">${t('acts.csv')}</button></div>`
