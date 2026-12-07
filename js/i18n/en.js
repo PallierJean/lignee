@@ -1004,6 +1004,7 @@ export const EN = {
   'acts.kind.old': (n) => `From the town hall, deaths before 1970 (${n})`,
   'acts.kind.archives': (n) => `From the departmental archives, before 1800 (${n})`,
   'acts.kind.hall': (n) => `From the town hall (${n})`,
+  'acts.typeLabel': 'Certificate',
   'acts.types': 'Certificates to request',
   'acts.type.death': 'Deaths',
   'acts.type.birth': 'Births',

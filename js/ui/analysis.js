@@ -483,7 +483,7 @@ const chipRow = (act, label, keys, counts, chosen) => `<div class="flt-row" role
  * the certificates the other leaves; a choice no certificate has isn't offered, a row with a single choice
  * isn't shown), then the search and the letters of the surnames.
  */
-function actsFilters(groups) {
+function actsFilters(groups, first = '') {
   const asked = requestedActs();
   const all = actCounts(groups, asked);
   const { kind, status } = chosenFilters(groups, asked);
@@ -493,7 +493,7 @@ function actsFilters(groups) {
     + (statuses.length > 1 ? chipRow('acts-status', 'acts.status', statuses, actCounts(byKind(groups, kind), asked).status, status) : '');
   const search = `<label class="find-box"><span class="sr">${t('lib.search')}</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`
     + `<input id="acts-q" type="search" value="${esc(actsQuery)}" placeholder="${t('acts.searchPlaceholder')}" autocomplete="off"></label>`;
-  return `<div class="filter-panel">${rows}<div class="filter-find">${search}${actsLetters(groups)}</div></div>`;
+  return `<div class="filter-panel">${first}${rows}<div class="filter-find">${search}${actsLetters(groups)}</div></div>`;
 }
 
 /** A certificate in plain text, as written in a request to the town hall; `former`: town of death if since merged. */
@@ -522,10 +522,11 @@ const canLookUp = (g) => g.archives || Boolean(g.city && g.dept);
 /** Directory search page for group `g`'s recipient, when it isn't found automatically. */
 const searchUrl = (g, found) => (g.archives ? archivesSearchUrl(departmentName(g.dept)) : townHallSearchUrl(found.city || g.city));
 
-/** Buttons choosing deaths, births or marriages, each with how many certificates are left to request. */
+/** The first row of the filters: deaths, births or marriages, each with how many certificates are left to request. */
 function actsTypes() {
   const count = (type) => actGroups(type).reduce((n, g) => n + g.rows.length, 0);
-  return `<div class="seg acts-types" role="group" aria-label="${t('acts.types')}">` + ACT_TYPES.map((type) => `<button type="button" data-act="acts-type" data-type="${type}" aria-pressed="${type === actsType}">`
+  return `<div class="flt-row" role="group" aria-label="${t('acts.types')}"><span class="flt-l">${t('acts.typeLabel')}</span>`
+    + ACT_TYPES.map((type) => `<button type="button" class="btn small toggle" data-act="acts-type" data-type="${type}" aria-pressed="${type === actsType}">`
     + `${t('acts.type.' + type)} <span class="n">${count(type)}</span></button>`).join('') + '</div>';
 }
 
@@ -549,7 +550,8 @@ function tasksLink() {
 function actsView() {
   if (!communeChangesLoaded()) loadCommuneChanges().then(renderAnalysis); // today's communes, then redraw
   if (!communesLoaded()) loadCommunes().then(renderAnalysis); // departments of places written without one
-  const types = actsTypes() + tasksLink();
+  // The type alone in the filters' panel when there is nothing else to filter
+  const types = `<div class="filter-panel">${actsTypes()}</div>` + tasksLink();
   if (actsType === 'death' && !inseeAvailable()) return types + inseeLocal();
   const death = actsType === 'death';
   const every = actGroups();
@@ -572,8 +574,8 @@ function actsView() {
     + hint(t('acts.ccHint'));
   // The address copied on the requests: small, at the end of the buttons that send them
   const cc = `<label class="acts-cc"><span>${t('acts.ccShort')}</span><input type="email" id="actsCc" autocomplete="email" value="${esc(ccEmail())}" placeholder="${t('acts.ccPlaceholder')}" title="${esc(t('acts.ccHint'))}"></label>`;
-  return types + `<div class="hint an-hint acts-summary">${t('acts.summary', total, every.length, askedN)} ${infoTip('actsInfo', info)}</div>`
-    + actsFilters(every)
+  return tasksLink() + `<div class="hint an-hint acts-summary">${t('acts.summary', total, every.length, askedN)} ${infoTip('actsInfo', info)}</div>`
+    + actsFilters(every, actsTypes())
     + `<div class="row-btns reg-tools"><button class="btn small" type="button" data-act="acts-copy">${t('acts.copyAll')}</button>`
     + (hallsToFind(groups).length && !hallsBusy ? `<button class="btn small primary" type="button" data-act="acts-halls">${t('acts.findAll')}</button>` : '')
     + `<button class="btn small" type="button" data-act="acts-csv">${t('acts.csv')}</button>${cc}</div>`
