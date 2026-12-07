@@ -908,6 +908,7 @@ export const EN = {
   'an.dups': 'Duplicates',
   'an.places': 'Places',
   'pl.uses': (n) => `${n} mention${sEn(n)}`,
+  'pl.letters': 'Places by initial',
   'pl.rename': 'Rename everywhere',
   'pl.unchanged': 'Nothing to rename: first change the town, hamlet or county of this place.',
   'pl.renamed': (n) => `Place renamed on ${n} record${sEn(n)} or union${sEn(n)}. “Undo” reverts it.`,

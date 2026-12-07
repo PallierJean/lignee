@@ -56,6 +56,7 @@ export const S = {
   confirmEx: false,      // confirmation of removing the examples shown
   query: '',             // register search
   regLetter: '',         // register: first letter of the surnames shown ('' for all)
+  placeLetter: '',       // places view: first letter of the towns shown ('' for all)
 
   canWrite: true,        // the user can edit the tree
   busy: false,           // save in progress

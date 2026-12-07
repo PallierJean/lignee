@@ -937,6 +937,7 @@ export const FR = {
   'an.dups': 'Doublons',
   'an.places': 'Lieux',
   'pl.uses': (n) => `${n} mention${s(n)}`,
+  'pl.letters': 'Lieux par initiale',
   'pl.rename': 'Renommer partout',
   'pl.unchanged': 'Rien à renommer : modifiez d’abord la ville, le lieu-dit ou le département de ce lieu.',
   'pl.renamed': (n) => `Lieu renommé sur ${n} fiche${s(n)} ou union${s(n)}. « Annuler » revient en arrière.`,
