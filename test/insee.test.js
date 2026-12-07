@@ -215,7 +215,7 @@ describe('INSEE : vérification et vue', () => {
     let out = html('paneAnalysis');
     assert.match(out, /Écarts avec l’INSEE/);
     assert.match(out, /acte certain/);
-    assert.match(out, /acte n° 412/);
+    assert.match(out, /Acte n° 412/);
     assert.match(out, /<s>02 Juillet 1995<\/s> → <b>04 Juillet 1995<\/b>/);
 
     S.mode = 'local'; // enregistrement en mémoire du navigateur, sans serveur
@@ -235,22 +235,22 @@ describe('INSEE : vérification et vue', () => {
     renderAnalysis();
     out = html('paneAnalysis');
     assert.match(out, /À compléter d’après l’INSEE/);
-    assert.match(out, /Prénoms à l’état civil : <b>Lucien Marcel<\/b>/);
+    assert.match(out, /Prénoms à l’état civil<\/span><span class="ins-v"><b>Lucien Marcel<\/b>/);
 
     S.mode = 'local';
     await A.applyInsee('l');
     S.mode = 'file';
     renderAnalysis();
     out = html('paneAnalysis');
-    assert.doesNotMatch(out, /À compléter/, 'il ne reste que les prénoms, qui ne se reportent pas');
+    assert.doesNotMatch(out, /id="ins-add"/, 'il ne reste que les prénoms, qui ne se reportent pas');
     assert.match(out, /1 fiche conforme à l’INSEE/);
-    assert.match(out, /acte n° 412/);
+    assert.match(out, /Acte n° 412/);
     S.mode = 'local';
     await A.undo();
     S.mode = 'file';
     renderAnalysis();
     A.ignoreInseeOf('l');
-    assert.doesNotMatch(html('paneAnalysis'), /À compléter/);
+    assert.doesNotMatch(html('paneAnalysis'), /id="ins-add"/);
     assert.ok(inseeResults().l.ignored);
   });
 
@@ -304,7 +304,7 @@ describe('INSEE : vérification et vue', () => {
 
     A.confirmInseeOf('z');
     out = html('paneAnalysis');
-    assert.doesNotMatch(out, /Pistes à confirmer/);
+    assert.doesNotMatch(out, /id="ins-leads"/);
     assert.match(out, /confirmé par vous/);
     assert.match(out, /data-act="insee-apply"/);
     S.mode = 'local';
