@@ -446,7 +446,7 @@ describe('actes de décès à demander, par commune', () => {
     const q = new URL(asked[0]).searchParams;
     assert.equal(q.get('where'), 'nom = "Mairie - Limoges" and startswith(code_insee_commune, "87")', 'seuls la commune et son département partent');
     let out = html('paneAnalysis');
-    assert.match(out, /Mairie - Limoges : etat-civil@limoges\.fr · 05 55 45 60 00 · <a href="https:\/\/www\.limoges\.fr\/contact"/);
+    assert.match(out, /<b>Mairie - Limoges<\/b><span>etat-civil@limoges\.fr · 05 55 45 60 00 · <a href="https:\/\/www\.limoges\.fr\/contact"/);
     assert.doesNotMatch(out, /javascript:/, 'lien douteux de l’annuaire écarté');
     assert.doesNotMatch(out, /Trouver la mairie/, 'bouton remplacé par le résultat');
     const mail = decodeURIComponent(out.match(/href="(mailto:[^"]+)"/)[1].replace(/&amp;/g, '&'));
@@ -616,7 +616,7 @@ describe('actes de décès à demander, par commune', () => {
     S.mode = 'file'; // la vue Actes, avec l'INSEE
     renderAnalysis();
     shown = html('paneAnalysis');
-    assert.match(shown, /<section class="rel acts-town done"><h3>Cherbourg-en-Cotentin \(50\)/);
+    assert.match(shown, /<section class="rel acts-town done">.*?<h3>Cherbourg-en-Cotentin \(50\)<\/h3><span class="at-n">1 acte<\/span><span class="at-state ok">✓ Demandé/);
     assert.match(shown, /data-act="acts-asked" data-i="0" aria-pressed="true">✓ Déjà demandé/);
     assert.match(shown, /data-act="acts-asked" data-i="1" aria-pressed="false">Déjà demandé/);
     assert.match(shown, /✓ demandé le /);
@@ -745,7 +745,7 @@ describe('actes de décès à demander, par commune', () => {
     A.setAnalysisView('acts');
     let out = html('paneAnalysis');
     assert.match(out, /Dont 1 décès d’avant 1800, à demander aux archives départementales \(1 département\)/);
-    assert.match(out, /<h3>Archives départementales : Haute-Vienne \(87\) <span class="n">1<\/span>/);
+    assert.match(out, /<h3>Archives départementales : Haute-Vienne \(87\)<\/h3><span class="at-n">1 acte<\/span>/);
     assert.match(out, /décès le 15 Mars 1750 à Saint-Junien \(87\)/);
     assert.match(out, /data-act="acts-hall" data-i="0">Trouver les archives/);
 
@@ -753,7 +753,7 @@ describe('actes de décès à demander, par commune', () => {
     assert.equal(new URL(asked[0]).searchParams.get('where'),
       '(startswith(nom, "Archives départementales") or nom = "Archives de Paris") and startswith(code_insee_commune, "87")', 'seul le département part');
     out = html('paneAnalysis');
-    assert.match(out, /Archives départementales - Haute-Vienne : archives@haute-vienne\.fr/);
+    assert.match(out, /<b>Archives départementales - Haute-Vienne<\/b><span>archives@haute-vienne\.fr/);
     assert.match(out, /Écrire aux archives départementales : Haute-Vienne \(87\)/);
     assert.match(out, /data-act="acts-hall" data-i="1">Trouver la mairie/, 'la mairie de Limoges reste à chercher');
     const mail = decodeURIComponent(out.match(/href="(mailto:[^"]+)"/)[1].replace(/&amp;/g, '&'));
