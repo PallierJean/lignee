@@ -724,6 +724,50 @@
   gap: 6px;
 }
 
+/* The gallery in the wide panel: larger thumbnails */
+.an-body .meds {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+/* Preview of a thumbnail under the mouse (ui/peek.js) */
+.med-peek {
+  position: fixed;
+  z-index: 60;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(.97);
+  transition: opacity .12s, transform .12s;
+}
+
+.med-peek.on {
+  opacity: 1;
+  transform: none;
+}
+
+.med-peek img {
+  display: block;
+  height: auto;
+  border-radius: 6px;
+}
+
+.med-peek span {
+  display: block;
+  max-width: 100%;
+  padding: 6px 2px 0;
+  font-size: .8125rem;
+  color: var(--ink);
+}
+
+.med-peek span:empty {
+  display: none;
+}
+
 .med {
   position: relative;
   padding: 0;

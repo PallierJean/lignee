@@ -30,7 +30,7 @@ export function mediaGrid(items, group = '', lead = '') {
   // The viewer goes from one image to the next in the order of this grid
   if (group) mediaGroups.set(group, shown.map(({ id }) => id));
   const cells = shown.map(({ id, m }) => `<button class="med" type="button" data-act="media-open" data-id="${esc(id)}"`
-    + `${group ? ` data-group="${esc(group)}"` : ''} title="${esc(mediaLabel(m))}">`
+    + `${group ? ` data-group="${esc(group)}"` : ''} data-label="${esc(mediaLabel(m))}">`
     + `<img src="${esc(photoSrc(m.photo))}" alt="${esc(mediaLabel(m))}">`
     + (count(m) ? `<span class="med-n" title="${esc(t('med.taggedN', count(m)))}">${count(m)}</span>` : '')
     + (photoSrc(m.back) ? `<span class="med-rv" title="${t('med.hasBack')}">${t('med.rv')}</span>` : '') + '</button>');
