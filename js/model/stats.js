@@ -1,6 +1,6 @@
 /** Statistics of the open tree. */
 import { S } from '../state.js';
-import { dateParts, fullDate } from '../utils/dates.js';
+import { dateParts, fullDate, yearOf } from '../utils/dates.js';
 import { norm } from '../utils/helpers.js';
 import { P, surname, maiden, isDead, childrenOf, eventsOf } from './people.js';
 import { generationMap } from './generations.js';
@@ -99,6 +99,22 @@ export function treeStats() {
   return {
     people: S.people.size, unions: S.unions.size, sexes, living,
     surnames: ranking(birthNames), places: ranking(places),
-    longevity: longevity(), generations: generations(), completeness: completeness(),
+    longevity: longevity(), generations: generations(), completeness: completeness(), births: births(),
   };
+}
+
+/**
+ * Births over time: [{ from, n }] from the first known year to the last, by decade, or by
+ * quarter of a century over more than 250 years (no more than a few dozen columns); [] without a year.
+ */
+export function births(people = S.people) {
+  const years = [...people.values()].map((p) => yearOf(p.birthDate)).filter((y) => y && y > 0);
+  if (!years.length) return [];
+  const step = Math.max(...years) - Math.min(...years) > 250 ? 25 : 10;
+  const first = Math.floor(Math.min(...years) / step) * step;
+  const last = Math.floor(Math.max(...years) / step) * step;
+  const bins = [];
+  for (let from = first; from <= last; from += step) bins.push({ from, to: from + step - 1, n: 0 });
+  for (const y of years) bins[Math.floor((y - first) / step)].n++;
+  return bins;
 }
