@@ -94,6 +94,20 @@ Les actes ont leur propre espace dans la navigation (voir [Navigation](navigatio
   du département part, `findArchives`), et l'e-mail prérempli demande les actes de décès ou de
   sépulture, avec la cote du registre en ligne s'il est numérisé. Sans département connu ou à
   l'étranger, le décès reste rangé par commune.
+  Chaque ligne propose « + Ajouter aux recherches » : la fiche reçoit la recherche « Demander l'acte
+  de décès » (de naissance, de mariage), de la catégorie de l'acte, avec la mairie ou les archives
+  pour lieu (`actTask`). Le lien disparaît quand la fiche a déjà cette recherche à faire. En haut de la
+  vue, « N recherches à faire dans les fiches » mène à la vue Recherches à faire.
+- **Recherches à faire** : la liste de recherches de toutes les fiches (voir plus bas), à la manière
+  des tâches de Heredis. Elle complète les actes à demander sans les reprendre : les actes sont
+  calculés d'après les fiches, les recherches sont écrites à la main (« trouver le mariage vers 1850
+  à Tulle », « demander l'acte de décès à la mairie de Brive »). Regroupées par personne ou par lieu
+  (les recherches sans lieu à la fin), filtrées par catégorie (le menu n'apparaît qu'avec deux
+  catégories ou plus) et par état : à faire (par défaut), faites, toutes. Chaque ligne dit sa
+  catégorie, son lieu et sa date d'ajout ou de fin ; le nom ouvre la fiche en fenêtre, « Ouvrir la
+  fiche » la met au centre de l'arbre, où la recherche se coche, se modifie ou se supprime.
+  `treeTasks`, `groupTasks` et `countByKind` dans `model/tasks.js`. Dans la recherche de
+  l'en-tête, la commande « Analyse › Recherches à faire » y mène.
 - **Statistiques**, **Éphémérides** (dates exactes seulement ; un 29 février se fête le 28 les
   années non bissextiles), **Frise** (personne ou famille proche, avec repères historiques,
   plutôt français, dans `model/history-data.js`) et **Galerie** (toutes les images de l'arbre).
@@ -136,3 +150,16 @@ Les actes ont leur propre espace dans la navigation (voir [Navigation](navigatio
   la personne d'un visage, un champ de recherche (nom, lieu, année) remplace la liste de tout l'arbre ;
   Entrée prend le premier résultat. Sans intitulé, une image est nommée par les personnes identifiées
   et sa date.
+
+## Recherches d'une fiche
+
+Chaque fiche a une partie « Recherches », entre les notes et la galerie, et le sommaire en haut de la
+fiche y mène, avec le nombre de recherches encore à faire. Une ligne en bas de la liste en ajoute une :
+le texte, une catégorie facultative (naissance, mariage, décès, recensement, militaire, autre) et un
+lieu ou un service d'archives facultatif ; Entrée l'ajoute et laisse le curseur dans le champ pour la
+suivante. Le rond à gauche coche une recherche faite (elle passe en fin de liste, barrée, avec sa
+date) ou la remet à faire ; « Modifier » la rouvre en place, « × » la supprime. Chaque changement est
+une action de l'historique, annulable par Ctrl+Z, et s'enregistre comme le reste de la fiche
+(`actions/tasks.js`, `model/tasks.js`). Le formulaire de la fiche ne les montre pas mais les garde
+(`services/person-save.js`). Sans droit d'écriture, la liste se lit seulement. Format :
+[Recherche](../data-format.md#recherche-task).

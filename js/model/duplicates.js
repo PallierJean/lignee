@@ -84,9 +84,14 @@ export function findDuplicates(ignored = new Set()) {
 export function mergedData(keep, drop, unionIds = new Map(), ids = {}) {
   const out = { ...keep };
   for (const [key, value] of Object.entries(drop)) {
-    if (['createdAt', 'updatedAt', 'notes', 'events', 'sources', 'citations', 'media', 'example'].includes(key)) continue;
+    if (['createdAt', 'updatedAt', 'notes', 'events', 'sources', 'citations', 'media', 'example', 'tasks'].includes(key)) continue;
     if (out[key] === undefined || out[key] === null || out[key] === '') out[key] = value;
   }
+  // The research to do of both records, each task once
+  const tasks = [...(Array.isArray(keep.tasks) ? keep.tasks : []), ...(Array.isArray(drop.tasks) ? drop.tasks : [])]
+    .filter((x, i, all) => x && all.findIndex((y) => y && y.id === x.id) === i);
+  if (tasks.length) out.tasks = tasks;
+  else delete out.tasks;
   out.deceased = !!(keep.deceased || drop.deceased);
   out.notes = [...new Set([keep.notes, drop.notes].map((x) => String(x || '').trim()).filter(Boolean))].join('\n\n');
   const eventKey = (e) => [e.type, e.date, e.place].map((x) => norm(x).trim()).join('|');

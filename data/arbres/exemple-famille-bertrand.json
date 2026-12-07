@@ -57,7 +57,26 @@
       "motherId": null,
       "createdAt": 1793174000000,
       "updatedAt": 1793174000000,
-      "example": true
+      "example": true,
+      "tasks": [
+        {
+          "id": "t_ex_01",
+          "text": "Trouver l’acte de naissance d’Antoine vers 1895",
+          "kind": "birth",
+          "place": "Archives de l’Ardèche",
+          "done": false,
+          "createdAt": 1793174000000
+        },
+        {
+          "id": "t_ex_02",
+          "text": "Consulter son registre matricule",
+          "kind": "military",
+          "place": "Annonay (07)",
+          "done": true,
+          "createdAt": 1793174000000,
+          "doneAt": 1793260400000
+        }
+      ]
     },
     {
       "id": "p_ex_04",

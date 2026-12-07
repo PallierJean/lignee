@@ -16,6 +16,7 @@ import { loadCommunes, placeDepartment } from '../model/communes.js';
 import { departmentName } from '../model/departments.js';
 import { findArchives, archivesSearchUrl } from '../services/town-hall.js';
 import { toast } from './toast.js';
+import { tasksOf, openTasks, TASK_KINDS, TASK_TEXT_MAX, TASK_PLACE_MAX } from '../model/tasks.js';
 
 /** Gallery thumbnails; a click opens the viewer. */
 /** Images of each grid shown, in order: group -> [id] (see ui/media.js). */
@@ -136,6 +137,61 @@ export async function openArchives(place) {
   else window.open(url, '_blank', 'noopener');
 }
 
+/** A day given in milliseconds since 1970, in the interface's language ("7 déc. 2026"). */
+export const dayOf = (ms) => (Number.isFinite(ms) ? new Date(ms).toLocaleDateString(t('locale'), { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+
+/** Menu of the task categories, `kind` chosen; the first choice says none. */
+export const taskKindOptions = (kind = '') => `<option value="">${t('task.kindNone')}</option>`
+  + TASK_KINDS.map((k) => `<option value="${k}"${k === kind ? ' selected' : ''}>${t('task.kind.' + k)}</option>`).join('');
+
+/** Fields of a task being typed (text, category, place), their ids starting with `pre`. */
+function taskFields(pre, task = {}) {
+  return `<input id="${pre}-text" class="task-in" type="text" maxlength="${TASK_TEXT_MAX}" required value="${esc(task.text || '')}"`
+    + ` placeholder="${esc(t('task.placeholder'))}" aria-label="${esc(t('task.text'))}">`
+    + `<select id="${pre}-kind" aria-label="${esc(t('task.kind'))}">${taskKindOptions(task.kind)}</select>`
+    + `<input id="${pre}-place" class="task-where" type="text" maxlength="${TASK_PLACE_MAX}" value="${esc(task.place || '')}"`
+    + ` placeholder="${esc(t('task.placePh'))}" aria-label="${esc(t('task.place'))}">`;
+}
+
+/** What is said under a task: its category, where, when it was added or done. */
+export function taskMeta(task) {
+  const when = task.done
+    ? (task.doneAt ? t('task.doneOn', dayOf(task.doneAt)) : t('task.isDone'))
+    : (task.createdAt ? t('task.addedOn', dayOf(task.createdAt)) : '');
+  return [task.kind ? t('task.kind.' + task.kind) : '', task.place || '', when].filter(Boolean).join(' · ');
+}
+
+/**
+ * The research to do on the record of `id`: the open ones first, then those done; each ticks, changes
+ * and deletes in place, and a line at the bottom adds one.
+ */
+export function tasksHTML(id) {
+  const all = tasksOf(P(id));
+  const list = [...all.filter((x) => !x.done), ...all.filter((x) => x.done)];
+  const editing = S.taskEdit && S.taskEdit.person === id ? S.taskEdit.id : '';
+  const data = (task) => `data-id="${esc(id)}" data-task="${esc(task.id)}"`;
+  const items = list.map((task) => {
+    if (S.canWrite && task.id === editing) {
+      return `<li class="task editing"><form class="task-form" id="taskEditForm" ${data(task)}>${taskFields('task-e', task)}`
+        + `<span class="task-btns"><button class="btn small primary" type="submit">${t('save')}</button>`
+        + `<button class="btn small" type="button" data-act="task-edit">${t('cancel')}</button></span></form></li>`;
+    }
+    const meta = taskMeta(task);
+    const tickLabel = esc(t(task.done ? 'task.reopen' : 'task.tick'));
+    const tick = S.canWrite
+      ? `<button class="task-tick" type="button" data-act="task-toggle" ${data(task)} aria-pressed="${task.done}" title="${tickLabel}" aria-label="${tickLabel}"></button>`
+      : '<span class="task-tick" aria-hidden="true"></span>';
+    return `<li class="task${task.done ? ' done' : ''}">${tick}<div class="task-body"><span class="task-text">${esc(task.text)}</span>`
+      + `${meta ? `<small>${esc(meta)}</small>` : ''}</div>`
+      + (S.canWrite ? `<span class="task-tools"><button class="link" type="button" data-act="task-edit" ${data(task)}>${t('task.edit')}</button>`
+        + `<button class="link task-del" type="button" data-act="task-delete" ${data(task)} title="${esc(t('task.delete'))}" aria-label="${esc(t('task.delete'))}">×</button></span>` : '')
+      + '</li>';
+  }).join('');
+  const add = S.canWrite ? `<form class="task-form task-add" id="taskForm" data-id="${esc(id)}">${taskFields('task')}`
+    + `<button class="btn small" type="submit">${t('task.add')}</button></form>` : '';
+  return (items ? `<ul class="tasks">${items}</ul>` : `<p class="unknown">${t('task.none')}</p>`) + add;
+}
+
 export function recordHTML(id) {
   const p = P(id);
   const sexWord = t(p.sex === 'F' || p.sex === 'M' ? 'sex.' + p.sex : 'sex.U');
@@ -169,14 +225,18 @@ export function recordHTML(id) {
 
   const photo = photoOf(p);
   const avatar = photo ? '' : avatarOf(p.sex);
+  const open = openTasks(p).length;
   // Summary at the top of the record, kept in view: a tap goes to that part
   const parts = [['facts', t('rj.facts')], ['family', t('rj.family')],
     ...(sourcesOfPerson(id).length ? [['sources', t('sources')]] : []),
     ...(p.notes ? [['notes', t('notes')]] : []),
+    ...(tasksOf(p).length || S.canWrite ? [['tasks', t('task.title')]] : []),
     // The gallery last: the photos below what the records say
     ...(mediaOf(id).length || S.canWrite ? [['media', t('media')]] : [])];
   const jump = `<nav class="rec-jump" aria-label="${t('rj.label')}">`
-    + parts.map(([to, label]) => `<button type="button" data-act="rec-jump" data-to="${to}">${esc(label)}</button>`).join('') + '</nav>';
+    + parts.map(([to, label]) => `<button type="button" data-act="rec-jump" data-to="${to}">${esc(label)}`
+      // The research still to do, counted discreetly
+      + (to === 'tasks' && open ? ` <span class="n">${open}</span>` : '') + '</button>').join('') + '</nav>';
 
   let html = `<article class="record">
     <div class="record-head">
@@ -234,6 +294,8 @@ export function recordHTML(id) {
     ${sourcesOfPerson(id).length ? `<section class="rel" data-rj="sources"><h3>${t('sources')} <span class="n">${sourcesOfPerson(id).length}</span></h3>${sourcesHTML(id)}</section>` : ''}
 
     ${p.notes ? `<section class="rel" data-rj="notes"><h3>${t('notes')}</h3><p class="notes">${esc(p.notes)}</p></section>` : ''}
+
+    ${tasksOf(p).length || S.canWrite ? `<section class="rel rec-tasks" data-rj="tasks"><h3>${t('task.title')} <span class="n">${open || ''}</span></h3>${tasksHTML(id)}</section>` : ''}
 
     ${mediaOf(id).length || S.canWrite ? `<section class="rel" data-rj="media"><h3>${t('media')} <span class="n">${mediaOf(id).length || ''}</span></h3>${mediaGrid(mediaOf(id), 'person:' + id, addMediaTile(id))}`
       + `${S.canWrite ? `<p class="hint">${t('med.galleryHint')}</p>` : ''}</section>` : ''}

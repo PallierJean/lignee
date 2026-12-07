@@ -52,6 +52,7 @@ export function setFocus(id, fromList) {
   const same = id === S.focus;
   S.focus = id;
   S.confirmDel = false;
+  if (!same) S.taskEdit = null;
   S.tab = 'record';
   savePrefs();
   if (!same) S.scrollPending = true;

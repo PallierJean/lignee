@@ -69,6 +69,7 @@ L'enveloppe d'une sauvegarde `.json` et d'un fichier de `data/arbres/`.
 | `photo` | `Image` | | Portrait, 256 × 320 pixels | non exporté |
 | `events` | [`Event[]`](#événement-event) | | Autres événements | voir Événement |
 | `citations` | [`Citation[]`](#citation-citation) | | Actes cités : renvois vers les sources partagées | `SOUR` sous chaque fait |
+| `tasks` | [`Task[]`](#recherche-task) | | Recherches à faire sur cette personne | `_TODO` |
 | `createdAt` | `number` | | Création de la fiche, en millisecondes depuis 1970 | |
 | `updatedAt` | `number` | | Dernière modification, en millisecondes depuis 1970 | |
 | `example` | `boolean` | | Fiche de la famille d'exemple (retirée par « Retirer les exemples ») | |
@@ -113,6 +114,64 @@ second mariage, En concubinage… Choisir Veuf, Divorcé ou Séparé marque la f
 elle n'est demandée que pour ces deux situations. Le libellé s'accorde au sexe (« Mariée »).
 En GEDCOM, elle est exportée dans une balise propre à Lignée, `_SITU` (avec `DATE`),
 relue à l'import et ignorée par les autres logiciels.
+
+### Recherche (`Task`)
+
+Une recherche à faire sur la personne, comme les tâches de Heredis : « trouver le mariage vers 1850 à
+Tulle », « demander l'acte de décès à la mairie de Brive ». Elle se gère dans la partie « Recherches »
+de la fiche, et toutes celles de l'arbre se listent dans la vue **Recherches à faire** de l'espace
+Analyse (voir [Espace Analyse](features/analysis.md#recherches-dune-fiche)). Modèle : `model/tasks.js`.
+
+| Champ | Type | Requis | Description | GEDCOM (sous `_TODO`) |
+| --- | --- | --- | --- | --- |
+| `id` | `Id` | ✅ | Identifiant, unique sur la fiche (`t_…`) | |
+| `text` | `string` | ✅ | Ce qu'il faut chercher, une ligne de 300 caractères au plus | `DESC` |
+| `kind` | `"birth"` \| `"marriage"` \| `"death"` \| `"census"` \| `"military"` \| `"other"` | | Catégorie ; absente : non précisée | `_CAT` |
+| `place` | `string` | | Lieu ou service d'archives, 120 caractères au plus (texte libre, pas un [Lieu](#lieu) contrôlé) | `_LOCL` |
+| `done` | `boolean` | ✅ | Faite | `_CDATE` présent |
+| `createdAt` | `number` | | Ajout, en millisecondes depuis 1970 | `DATE` |
+| `doneAt` | `number` | | Fin, en millisecondes depuis 1970 ; seulement si `done` | `_CDATE` |
+
+```json
+"tasks": [
+  { "id": "t_ex_01", "text": "Trouver l’acte de naissance d’Antoine vers 1895", "kind": "birth",
+    "place": "Archives de l’Ardèche", "done": false, "createdAt": 1793174000000 },
+  { "id": "t_ex_02", "text": "Consulter son registre matricule", "kind": "military", "place": "Annonay (07)",
+    "done": true, "createdAt": 1793174000000, "doneAt": 1793260400000 }
+]
+```
+
+Une fiche sans recherche n'a pas de champ `tasks` (pas de liste vide). Le champ est facultatif : une
+sauvegarde d'avant les recherches s'ouvre telle quelle, sans changer la version du format (`3`), et
+une version précédente de Lignée garde le champ sans l'afficher. Une tâche sans texte ou sans
+identifiant est ignorée à la lecture (`cleanTask`).
+
+**Fusion des sauvegardes GitHub** (`services/merge.js`) : la liste se fusionne tâche par tâche, par
+`id`, et non comme une seule valeur. Une tâche ajoutée d'un côté est gardée ; supprimée d'un côté et
+inchangée de l'autre, elle part ; ses champs se fusionnent comme ceux d'une fiche (cocher une tâche
+ici et en ajouter une autre dans le dépôt n'est pas un conflit ; changer le texte de la même tâche des
+deux côtés en est un). Les tâches de cet arbre gardent leur ordre, celles venues du dépôt suivent.
+La fusion de deux fiches en doublon garde les recherches des deux, chacune une fois.
+
+**GEDCOM** : il n'y a pas de recherche dans GEDCOM 5.5.1. Lignée écrit la balise `_TODO` sous `INDI`,
+celle de Legacy Family Tree, aussi employée par RootsMagic et Ancestral Quest, avec leurs sous-balises :
+
+```
+1 _TODO
+2 DESC Trouver l’acte de naissance d’Antoine vers 1895
+2 _CAT birth
+2 _LOCL Archives de l’Ardèche
+2 DATE 28 OCT 2026
+2 _CDATE 29 OCT 2026
+```
+
+`_CDATE` (date de fin, `Y` si elle est inconnue) marque une recherche faite. À l'import, le texte se
+lit dans `DESC`, sur la ligne `_TODO` elle-même ou dans une `NOTE` ; la catégorie `_CAT`, texte libre
+chez Legacy, est reconnue en français ou en anglais (« Census », « Recensement », « Armée »…), sinon
+elle devient `other`. Les notes « À faire » de Gramps et les tâches de Heredis n'ont pas de forme
+GEDCOM documentée ; Gramps signale `_TODO` à l'import comme une balise inconnue, sans erreur. Le choix de `_TODO`
+plutôt que d'une `NOTE` évite de mêler les recherches aux notes de la personne dans les autres
+logiciels. L'export CSV ne les reprend pas.
 
 ## Union (`Union`)
 

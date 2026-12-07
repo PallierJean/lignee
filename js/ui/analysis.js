@@ -18,7 +18,8 @@ import {
   loadCommunes, communesLoaded, placeDepartmentIssue, departmentsText, loadCommuneChanges, communeChangesLoaded, currentCommune,
   officialCommune, cityDepartments,
 } from '../model/communes.js';
-import { mediaGrid, addMediaTile, mediaGroups } from './record.js';
+import { mediaGrid, addMediaTile, mediaGroups, taskMeta } from './record.js';
+import { treeTasks, groupTasks, countByKind, TASK_KINDS, TASK_STATUSES } from '../model/tasks.js';
 import { ICON_TO_GALLERY, ICON_TRASH } from './icons.js';
 import { readLink, readSide, readText, unread, batchState } from './reading.js';
 import { toast } from './toast.js';
@@ -41,7 +42,7 @@ import { sourcesOfPerson } from '../model/sources.js';
 // The views, in four groups: checking the tree, the documents, time and places, the images
 const GROUPS = [
   ['an.gCheck', [['kin', 'an.kin'], ['checks', 'an.checks'], ['dups', 'an.dups'], ['stats', 'an.stats']]],
-  ['an.gDocs', [['acts', 'an.acts'], ['insee', 'an.insee'], ['sources', 'an.sources'], ['archives', 'an.archives']]],
+  ['an.gDocs', [['acts', 'an.acts'], ['tasks', 'an.tasks'], ['insee', 'an.insee'], ['sources', 'an.sources'], ['archives', 'an.archives']]],
   ['an.gTime', [['cal', 'an.cal'], ['time', 'an.time'], ['places', 'an.places'], ['map', 'an.map']]],
   ['an.gImages', [['gallery', 'an.gallery']]],
 ];
@@ -495,10 +496,16 @@ function obtainedCount() {
   return [...S.people.values()].filter(hasDeathDocument).length;
 }
 
+/** Under the buttons of the certificates: the research still to do in the records, a click away. */
+function tasksLink() {
+  const n = treeTasks({ status: 'open' }).length;
+  return n ? `<p class="hint an-hint"><button class="link" type="button" data-act="analysis-view" data-view="tasks">${t('tasks.link', n)}</button></p>` : '';
+}
+
 function actsView() {
   if (!communeChangesLoaded()) loadCommuneChanges().then(renderAnalysis); // today's communes, then redraw
   if (!communesLoaded()) loadCommunes().then(renderAnalysis); // departments of places written without one
-  const types = actsTypes();
+  const types = actsTypes() + tasksLink();
   if (actsType === 'death' && !inseeAvailable()) return types + inseeLocal();
   const death = actsType === 'death';
   const every = actGroups();
@@ -526,9 +533,12 @@ function actsView() {
     + groups.map((g, i) => {
       const asked = requestedActs();
       const done = isRequested(g, asked);
-      const rows = g.rows.map(({ id, act, former, people }) => `<li>${(people || [id]).map(personLink).join(' & ')} <small>${actRowText(act, former)}</small>`
+      const rows = g.rows.map(({ id, act, former, people }, r) => `<li>${(people || [id]).map(personLink).join(' & ')} <small>${actRowText(act, former)}</small>`
         + (asked[id] ? ` <small class="acts-asked">✓ ${t('acts.askedOn', esc(longDate(asked[id].on)))}`
-          + (asked[id].reminded ? t('acts.remindedOn', esc(longDate(asked[id].reminded))) : '') + '</small>' : '') + '</li>').join('');
+          + (asked[id].reminded ? t('acts.remindedOn', esc(longDate(asked[id].reminded))) : '') + '</small>' : '')
+        // Kept with the record's research to do, without leaving this list
+        + (S.canWrite && !hasActTask(g, g.rows[r]) ? ` <button class="link act-task" type="button" data-act="act-task" data-i="${i}" data-r="${r}">${t('task.fromAct')}</button>` : '')
+        + '</li>').join('');
       const weeks = lateWeeks(g, asked);
       return `<section class="rel acts-town${done && !weeks ? ' done' : ''}"><h3>${esc(groupTitle(g))} <span class="n">${g.rows.length}</span></h3>`
         + (g.former.length ? `<p class="hint an-hint">${t('acts.former', esc(g.former.join(', ')))}</p>` : '')
@@ -539,6 +549,67 @@ function actsView() {
         + (weeks ? `<button class="btn small primary" type="button" data-act="acts-remind" data-i="${i}">${t('acts.remind')}</button>` : '')
         + `</div>${weeks ? `<p class="hint an-hint acts-late">${t('acts.lateFor', weeks)}</p>` : ''}${hallBlock(g)}</section>`;
     }).join('');
+}
+
+/* ---------- Research to do (the records' tasks, model/tasks.js) ---------- */
+
+/** The research to do that certificate row `row` of group `g` would add: { person, text, kind, place }. */
+function rowTask(g, row) {
+  return { person: (row.people || [row.id])[0], text: t('task.actText.' + actsType), kind: actsType, place: groupTitle(g) };
+}
+
+/** Whether the record already has that research among its open ones (the button then goes). */
+function hasActTask(g, row) {
+  const x = rowTask(g, row);
+  return treeTasks({ status: 'open' }).some(({ person, task }) => person === x.person && task.text === x.text && task.kind === x.kind && task.place === x.place);
+}
+
+/** "Add to research" on row `r` of group `i` of the certificates shown: what to add, or null. */
+export function actTask(i, r) {
+  const g = shownActGroups()[i];
+  const row = g && g.rows[r];
+  return row ? rowTask(g, row) : null;
+}
+
+/** How the research is listed: grouped by person or by place, its category, open or done. */
+const tasksShown = { by: 'person', kind: 'all', status: 'open' };
+
+/** Changes how the research is listed ({ by, kind, status }); an unknown value is ignored. */
+export function setTasksFilter({ by, kind, status }) {
+  if (['person', 'place'].includes(by)) tasksShown.by = by;
+  if (kind === 'all' || TASK_KINDS.includes(kind)) tasksShown.kind = kind;
+  if (TASK_STATUSES.includes(status)) tasksShown.status = status;
+  renderAnalysis();
+}
+
+/** The research of every record: grouped by person or by place, filtered by category and state. */
+function tasksView() {
+  const { by, status } = tasksShown;
+  const every = treeTasks({ status });
+  const counts = countByKind(every);
+  const kind = counts[tasksShown.kind] ? tasksShown.kind : 'all';
+  const items = treeTasks({ kind, status });
+  const open = treeTasks({ status: 'open' }).length;
+  const seg = `<div class="seg tasks-by" role="group" aria-label="${t('tasks.by')}">`
+    + ['person', 'place'].map((k) => `<button type="button" data-act="tasks-by" data-by="${k}" aria-pressed="${by === k}">${t('tasks.by.' + k)}</button>`).join('') + '</div>';
+  const kinds = ['all', ...TASK_KINDS].filter((k) => k === 'all' || counts[k]);
+  const menus = `<div class="acts-menus">`
+    + (kinds.length > 2 ? `<label class="fld tasks-kind"><span>${t('task.kind')}</span><select id="tasks-kind">`
+      + kinds.map((k) => `<option value="${k}"${k === kind ? ' selected' : ''}>${esc(t(k === 'all' ? 'tasks.allKinds' : 'task.kind.' + k))} (${counts[k]})</option>`).join('') + '</select></label>' : '')
+    + `<label class="fld tasks-status"><span>${t('tasks.status')}</span><select id="tasks-status">`
+    + TASK_STATUSES.map((k) => `<option value="${k}"${k === status ? ' selected' : ''}>${t('tasks.status.' + k)}</option>`).join('') + '</select></label></div>';
+  const head = `<p class="hint an-hint">${t('tasks.hint', open)}</p>` + seg + menus;
+  if (!items.length) return head + `<p class="nofocus">${t(open || status !== 'open' ? 'tasks.noneShown' : 'tasks.none')}</p>`;
+  const label = (key) => (by === 'place' ? key || t('tasks.noPlace') : fullName(P(key)));
+  return head + groupTasks(items, by, label).map(({ key, items: list }) => `<section class="rel tasks-group"><h3>${by === 'place' ? esc(label(key)) : personLink(key)} <span class="n">${list.length}</span></h3>`
+    + '<ul class="tasks">' + list.map(({ person, task }) => {
+      // By place, the record each one is about; by person, the place is said under it
+      const meta = taskMeta(by === 'place' ? { ...task, place: '' } : task);
+      return `<li class="task${task.done ? ' done' : ''}"><span class="task-tick" aria-hidden="true"></span><div class="task-body">`
+        + `<span class="task-text">${esc(task.text)}</span>${by === 'place' ? ` <small>${personLink(person)}</small>` : ''}`
+        + (meta ? `<small>${esc(meta)}</small>` : '') + '</div>'
+        + `<span class="task-tools"><button class="link" type="button" data-act="focus" data-id="${esc(person)}">${t('tasks.record')}</button></span></li>`;
+    }).join('') + '</ul></section>').join('');
 }
 
 /* Town halls looked up in the service-public.fr directory: place -> { busy } | { hall } | { none } | { error } */
@@ -1094,7 +1165,7 @@ export function renderAnalysis() {
     + views.map(([view, label]) => `<button type="button" data-act="analysis-view" data-view="${view}" aria-pressed="${S.analysis === view}">${t(label)}</button>`).join('')
     + '</div></div>').join('');
   const body = {
-    kin: kinView, checks: checksView, places: placesView, dups: dupsView, insee: inseeView, acts: actsView, stats: statsView, cal: calView, time: timeView, map: () => (S.stage === 'map' ? `<p class="nofocus">${t('map.onStage')}</p>` : mapView()), gallery: galleryView, sources: () => sourcesView(), archives: () => sourcesView(true),
+    kin: kinView, checks: checksView, places: placesView, dups: dupsView, insee: inseeView, acts: actsView, tasks: tasksView, stats: statsView, cal: calView, time: timeView, map: () => (S.stage === 'map' ? `<p class="nofocus">${t('map.onStage')}</p>` : mapView()), gallery: galleryView, sources: () => sourcesView(), archives: () => sourcesView(true),
   }[S.analysis]();
   setHTML($('#paneAnalysis'), `<div class="an-layout"><nav class="an-nav" aria-label="${t('an.views')}" lang="${getLang()}">${nav}</nav>`
     + `<div class="an-body">${body}</div></div>`);

@@ -10,6 +10,7 @@ import { dateParts } from '../utils/dates.js';
 import { GEDCOM_MONTHS, republicanText } from '../utils/republican.js';
 import { P, byBirth, maiden, SITUATIONS, SOURCE_KINDS, UNION_TYPES, UNION_ENDS, unionType, unionTypeLabel, eventsOf, factLabel } from '../model/people.js';
 import { t } from '../i18n.js';
+import { tasksOf, cleanTask, TASK_KINDS } from '../model/tasks.js';
 
 // A person's part in a document (model/sources.js) and its GEDCOM ROLE; a sibling or a witness has no code of its own
 const ROLE_TO_GEDCOM = { father: 'FATH', mother: 'MOTH', spouse: 'SPOU', sibling: '(Sibling)', witness: '(Witness)' };
@@ -93,6 +94,30 @@ export function fromGedDate(s) {
   }
   if (/^\d{3,4}$/.test(u)) return prefix + u;
   return raw;
+}
+
+/** A day given in milliseconds since 1970 as a GEDCOM date ("7 DEC 2026"), or ''. */
+function gedDay(ms) {
+  if (!Number.isFinite(ms)) return '';
+  const d = new Date(ms);
+  return d.getDate() + ' ' + GM[d.getMonth()] + ' ' + d.getFullYear();
+}
+
+/** A GEDCOM date of a whole day as milliseconds since 1970 (noon, local time), or undefined. */
+function dayFromGed(s) {
+  const m = /^(\d{1,2})\s+([A-Z]{3})\s+(\d{4})$/i.exec(String(s || '').trim());
+  const month = m ? GM.indexOf(m[2].toUpperCase()) : -1;
+  return month >= 0 ? new Date(+m[3], month, +m[1], 12).getTime() : undefined;
+}
+
+/** Category of a task read from another program's _CAT (free text in Legacy): Lignée's code, or 'other'. */
+function taskKindOf(v) {
+  const s = String(v || '').trim().toLowerCase();
+  if (!s) return '';
+  if (TASK_KINDS.includes(s)) return s;
+  const found = [['birth', /naiss|birth|bapt/], ['marriage', /mari|marr|wedd/], ['death', /d[ée]c[èe]s|death|burial|inhum|s[ée]pult/],
+    ['census', /recens|census/], ['military', /milit|matricul|army|armée/]].find(([, re]) => re.test(s));
+  return found ? found[0] : 'other';
 }
 
 /** Single-line value, with @ doubled as GEDCOM requires. */
@@ -260,6 +285,14 @@ export function buildGedcom() {
       if (p.situationDate) out.push('2 DATE ' + dateValue(p.situationDate));
     }
     if (p.notes) out.push(...textLines(1, 'NOTE', p.notes));
+    // Research to do: the _TODO of Legacy, RootsMagic, Ancestral Quest (other programs ignore it)
+    for (const task of tasksOf(p)) {
+      out.push('1 _TODO', ...textLines(2, 'DESC', task.text));
+      if (task.kind) out.push('2 _CAT ' + task.kind);
+      if (task.place) out.push('2 _LOCL ' + gv(task.place));
+      if (gedDay(task.createdAt)) out.push('2 DATE ' + gedDay(task.createdAt));
+      if (task.done) out.push('2 _CDATE ' + (gedDay(task.doneAt) || 'Y'));
+    }
     out.push(...generalCitations(id));
     for (const x of famcOf.get(id) || []) out.push('1 FAMC ' + x);
     for (const x of famsOf.get(id) || []) out.push('1 FAMS ' + x);
@@ -459,6 +492,15 @@ export function parseGedcom(text) {
     const sex = val(first(r, 'SEX')).toUpperCase();
     const situ = first(r, '_SITU');
     const situation = situ && SITUATIONS.some(([c]) => c === val(situ)) ? val(situ) : '';
+    // Research to do (_TODO): its text in DESC, on the line itself or in a NOTE
+    const tasks = r.kids.filter((k) => k.tag === '_TODO').map((k) => {
+      const closed = first(k, '_CDATE');
+      return cleanTask({
+        id: rid('t'), text: textOf(first(k, 'DESC')) || textOf(k) || textOf(first(k, 'NOTE')),
+        kind: taskKindOf(val(first(k, '_CAT'))), place: val(first(k, '_LOCL')),
+        done: !!closed, createdAt: dayFromGed(val(first(k, 'DATE'))) ?? now, doneAt: closed ? dayFromGed(val(closed)) : undefined,
+      });
+    }).filter(Boolean);
 
     const id = rid('p');
     idMap.set(r.xref, id);
@@ -484,6 +526,7 @@ export function parseGedcom(text) {
         updatedAt: now,
         ...(events.length ? { events } : {}),
         ...(sources.length ? { sources } : {}),
+        ...(tasks.length ? { tasks } : {}),
       },
     });
   }

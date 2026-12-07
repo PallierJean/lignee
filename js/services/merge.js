@@ -2,7 +2,8 @@
  * Three-way merge of a tree's records, field by field: `base` is the version both sides started
  * from, `mine` the open tree, `theirs` what the repository holds now. A field changed on one side
  * only takes that side's value; changed differently on both sides, it is a conflict, settled by
- * `prefer` ('mine' or 'theirs'). `updatedAt` never conflicts: the latest wins.
+ * `prefer` ('mine' or 'theirs'). `updatedAt` never conflicts: the latest wins. A person's research to
+ * do (`tasks`) merges task by task, by id: one side adding a task and the other ticking another is no conflict.
  * Each side is a Map id -> record (plain JSON objects).
  */
 
@@ -18,6 +19,26 @@ export function canonical(value) {
 
 const same = (a, b) => canonical(a) === canonical(b);
 
+// Lists merged item by item, by their `id`, rather than as one value: a person's research to do
+const BY_ID = new Set(['tasks']);
+
+/** A list of { id, … } as a Map id -> item, the items without an id left out. */
+const byId = (list) => new Map((Array.isArray(list) ? list : [])
+  .filter((x) => x && typeof x.id === 'string')
+  .map(({ id, ...x }) => [id, x]));
+
+/**
+ * Three-way merge of a list of { id, … }: an item added on one side is kept, deleted on one side and
+ * unchanged on the other it goes, its fields merged like a record's. Mine come first in their order,
+ * then those added in the repository. Returns { value, conflict }.
+ */
+function mergeList(base, mine, theirs, prefer) {
+  const { result, conflicts } = mergeRecords(byId(base), byId(mine), byId(theirs), prefer);
+  const order = [...byId(mine).keys(), ...byId(theirs).keys()].filter((id, i, all) => all.indexOf(id) === i && result.has(id));
+  const value = order.map((id) => ({ id, ...result.get(id) }));
+  return { value: value.length ? value : undefined, conflict: conflicts.length > 0 };
+}
+
 /** Merges one record present on both sides. Returns { record, conflict }. */
 function mergeFields(base, mine, theirs, prefer) {
   const record = {};
@@ -26,7 +47,11 @@ function mergeFields(base, mine, theirs, prefer) {
     const [b, m, t] = [base[key], mine[key], theirs[key]];
     let value;
     if (key === 'updatedAt') value = Math.max(m || 0, t || 0) || undefined;
-    else if (same(m, b)) value = t;
+    else if (BY_ID.has(key) && !same(m, b) && !same(t, b) && !same(t, m)) {
+      const merged = mergeList(b, m, t, prefer);
+      value = merged.value;
+      conflict = conflict || merged.conflict;
+    } else if (same(m, b)) value = t;
     else if (same(t, b) || same(t, m)) value = m;
     else {
       conflict = true;

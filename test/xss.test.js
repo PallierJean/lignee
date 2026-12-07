@@ -29,6 +29,8 @@ before(() => {
     deceased: true, occupation: evil('Forgeron'), notes: evil('Note'), situation: 'married', situationDate: evil('1925'),
     events: [{ id: 'e1', type: 'other', label: evil('Fête'), date: evil('1930'), place: evil('Nice'), note: evil('n') }],
     sources: [{ id: 's1', fact: 'birth', kind: 'birth', title: evil('Acte'), place: evil('Lyon'), ref: evil('n°1'), note: evil('n') }],
+    tasks: [{ id: 't1', text: evil('Trouver'), kind: 'birth', place: evil('Tulle'), done: false, createdAt: 0 },
+      { id: 't2', text: evil('Demander'), place: evil('Brive'), done: true, createdAt: 0, doneAt: 0 }],
     media: [{ id: 'm1', photo: PIC, title: evil('Photo'), date: evil('1950'), note: evil('Légende'), tags: [{ id: 'b', x: 10, y: 10 }] }],
   });
   loadTree(

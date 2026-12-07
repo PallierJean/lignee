@@ -46,6 +46,7 @@ export const S = {
 
   edit: null,            // draft of the form being edited, or null
   confirmDel: false,     // delete confirmation shown
+  taskEdit: null,        // research of the record being changed in place: { person, id }, or null
   repoLink: null,        // GitHub repository linked to a tree; never stored, the token stays in memory
   repoConflicts: null,   // names of the records changed on both sides, waiting for a choice
   repoError: '',         // last save failed
