@@ -128,7 +128,7 @@ function recordsTidy() {
 function checksView() {
   const { shown: issues, hidden } = shownIssues();
   const restore = hidden ? `<p class="hint an-hint">${t('chk.hidden', hidden)} <button class="link" type="button" data-act="chk-restore">${t('chk.restore')}</button></p>` : '';
-  if (!issues.length) return `${recordsTidy()}<p class="okmsg an-ok">✓ ${t('chk.none')}</p>${restore}<p class="hint an-hint">${t('chk.scope')}</p>`;
+  if (!issues.length) return `${recordsTidy()}<p class="okmsg an-ok">✓ ${t('chk.none')} ${infoTip('chkInfo', `<span class="ip">${t('chk.scope')}</span>`)}</p>${restore}`;
   const part = (level, sym) => {
     const list = issues.filter((x) => x.level === level);
     return list.length
@@ -136,7 +136,8 @@ function checksView() {
         + `<ul class="chks">${list.map(issueHTML).join('')}</ul></section>`
       : '';
   };
-  return recordsTidy() + part('error', '✕') + part('warn', '!') + restore + `<p class="hint an-hint">${t('chk.scope')}</p>`;
+  const count = (level) => issues.filter((x) => x.level === level).length;
+  return noteLine('chkInfo', t('chk.summary', count('error'), count('warn')), t('chk.scope')) + recordsTidy() + part('error', '✕') + part('warn', '!') + restore;
 }
 
 /* ---------- Places ---------- */
@@ -161,7 +162,7 @@ function placesView() {
       ? `${placeFields('pl-' + i, (issue && issue.fixed) || u.name)}<div class="row-btns"><button class="btn small" type="button" data-act="place-rename" data-i="${i}" data-from="${esc(u.name)}">${t('pl.rename')}</button></div>`
       : '') + '</li>';
   }).join('');
-  return `<p class="hint an-hint">${t('pl.hint')}</p>${letterBar(present, S.placeLetter, 'place-letter', t('pl.letters'))}<ul class="chks places">${rows}</ul>`;
+  return `${noteLine('plInfo', t('pl.summary', uses.length), t('pl.hint'))}${letterBar(present, S.placeLetter, 'place-letter', t('pl.letters'))}<ul class="chks places">${rows}</ul>`;
 }
 
 /** New text entered for the place on row `i`. */
@@ -225,10 +226,9 @@ function inseeView() {
     else if (diffs.some((x) => x.patch)) groups.add.push(inseeRow(id, m, diffs));
     else same.push(`<li>${personLink(id)} <small>${esc(lifeYears(P(id)))}</small><br><small class="hint">${actLine(m.act)}</small></li>`);
   }
-  let html = `<p class="hint an-hint">${t('ins.scope')}</p>` + loginBlock();
+  let html = noteLine('insInfo', '', t('ins.scope'), t('ins.privacy')) + loginBlock();
   if (inseeBusy) html += `<p class="hint an-hint">${t('ins.progress', inseeBusy.done, inseeBusy.total)}</p>`;
   else if (pending.length) html += `<div class="row-btns reg-tools"><button class="btn small" type="button" data-act="insee-check">${t('ins.check', pending.length)}</button></div>`;
-  html += `<p class="hint an-hint">${t('ins.privacy')}</p>`;
   const part = (key, sym) => (groups[key].length
     ? `<section class="rel"><h3><span aria-hidden="true">${sym}</span> ${t('ins.' + key)} <span class="n">${groups[key].length}</span></h3><ul class="chks">${groups[key].join('')}</ul></section>` : '');
   html += part('fix', '!') + part('add', '+') + part('leads', '?');
@@ -540,6 +540,10 @@ function obtainedCount() {
 /** An ⓘ that shows `html` on hover, focus or touch, as a note beside it. */
 export const infoTip = (id, html) => `<span class="info-tip"><button type="button" class="info-btn" aria-label="${t('info')}" aria-describedby="${id}">i</button>`
   + `<span class="info-pop" role="tooltip" id="${id}">${html}</span></span>`;
+
+/** A view's short line, its explanations behind an ⓘ beside it (`summary`: what the view counts, or "About"). */
+export const noteLine = (id, summary, ...hints) => `<div class="hint an-hint acts-summary">${summary || t('aboutView')} `
+  + `${infoTip(id, hints.filter(Boolean).map((h) => `<span class="ip">${h}</span>`).join(''))}</div>`;
 
 /** Under the buttons of the certificates: the research still to do in the records, a click away. */
 function tasksLink() {
@@ -990,15 +994,15 @@ function statsView() {
 
   // Generations: people in each, and children per parent; ancestors found as a funnel
   const gmax = Math.max(...st.generations.map((g) => g.people), 1);
-  const gens = st.generations.length ? `<section class="rel st-card"><h3>${t('stat.gens')}</h3><div class="st-gens">`
+  const gens = st.generations.length ? `<section class="rel st-card"><h3>${t('stat.gens')} ${infoTip('gensInfo', `<span class="ip">${t('stat.gensHint')}</span>`)}</h3><div class="st-gens">`
     + st.generations.map((g) => `<div class="st-gen" title="${esc(t('stat.genLine', g.people, g.parents ? decimal(g.children / g.parents) : ''))}">`
       + `<span class="st-gen-n">${g.people}</span><span class="st-gen-bar"><i data-style="height:${(g.people / gmax) * 100}%"></i></span>`
       + `<small>${t('stat.genShort', g.gen)}</small><small class="st-kids">${g.parents ? decimal(g.children / g.parents) : ''}</small></div>`).join('')
-    + `</div><p class="hint an-hint">${t('stat.gensHint')}</p></section>` : '';
-  const funnel = st.completeness.length ? `<section class="rel st-card"><h3>${t('stat.complete')}</h3><div class="st-funnel">`
+    + '</div></section>' : '';
+  const funnel = st.completeness.length ? `<section class="rel st-card"><h3>${t('stat.complete')} ${infoTip('completeInfo', `<span class="ip">${t('stat.completeHint', name(S.focus))}</span>`)}</h3><div class="st-funnel">`
     + st.completeness.map((r) => `<div class="st-fun-row" title="${t('percent', Math.round(r.pct * 10) / 10)}"><span class="st-fun-gen">${t('stat.genShort', r.gen)}</span>`
       + `<span class="st-fun-track"><i data-style="width:${r.pct}%"></i></span><span class="st-fun-n">${t('stat.completeRow', r.found, r.expected)}</span></div>`).join('')
-    + `</div><p class="hint an-hint">${t('stat.completeHint', name(S.focus))}</p></section>` : '';
+    + '</div></section>' : '';
   if (gens || funnel) html += `<div class="st-pair">${gens}${funnel}</div>`;
 
   // Longevity: men and women side by side, and the oldest
@@ -1048,11 +1052,11 @@ function calView() {
 
 function dupsView() {
   const pairs = findDuplicates(ignoredPairs());
-  if (!pairs.length) return `<p class="okmsg an-ok">✓ ${t('dup.none')}</p><p class="hint an-hint">${t('dup.scope')}</p>`;
+  if (!pairs.length) return `<p class="okmsg an-ok">✓ ${t('dup.none')} ${infoTip('dupInfo', `<span class="ip">${t('dup.scope')}</span>`)}</p>`;
   const who = (id, n) => `<span><span class="tag-n">${n}</span> ${personLink(id)} <small>${esc(lifeYears(P(id)))}</small></span>`;
   const keep = (a, b, n) => (S.canWrite
     ? `<button class="btn small" type="button" data-act="dup-merge" data-keep="${esc(a)}" data-drop="${esc(b)}">${t('dup.keep', n)}</button>` : '');
-  return `<p class="hint an-hint">${t('dup.scope')}</p><ul class="chks">` + pairs.map((x) => '<li class="chk">'
+  return noteLine('dupInfo', t('dup.summary', pairs.length), t('dup.scope')) + '<ul class="chks">' + pairs.map((x) => '<li class="chk">'
     + `<div class="dup-names">${who(x.a, 1)}${who(x.b, 2)}</div>`
     + `<p class="hint">${x.reasons.map((r) => t(r)).join(' · ')}</p>`
     + `<div class="row-btns">${keep(x.a, x.b, 1)}${keep(x.b, x.a, 2)}`
@@ -1130,7 +1134,7 @@ function sourcesView(archives = false, p = '') {
   // One kind in the archives: no choice of kind
   const kind = archives ? '' : `<label class="fld"><span>${t('lib.kind')}</span><select id="${p}lib-kind"><option value="">${t('lib.allKinds')}</option>`
     + kinds.map((k) => `<option value="${k}"${k === libKind ? ' selected' : ''}>${esc(t('src.' + k))}</option>`).join('') + '</select></label>';
-  return `<p class="hint an-hint">${t(archives ? 'lib.archiveHint' : 'lib.hint', list.length, shared)}</p>${reading}`
+  return noteLine(p + 'libInfo', t(archives ? 'lib.archiveSummary' : 'lib.summary', list.length, shared), t(archives ? 'lib.archiveHint' : 'lib.hint', list.length, shared)) + reading
     + `<div class="${archives ? '' : 'row2 '}lib-filters">${kind}`
     + `<label class="fld"><span>${t('lib.search')}</span><input id="${p}lib-q" type="search" value="${esc(libQuery)}" placeholder="${t('lib.searchPlaceholder')}" autocomplete="off"></label></div>`
     + `<div id="${p}libList">${libraryList(list, archives)}</div>`;
