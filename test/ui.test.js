@@ -15,6 +15,7 @@ import { mapZoom, mapFit, mapPick, mapDrag, mapPlay, setMapYear, tilesSVG, mapVi
 import { example, loadTree, person, resetApp, html } from './helpers.js';
 import { markExported } from '../js/services/exported.js';
 import { EXPORT_KEY } from '../js/config.js';
+import { P, isDead } from '../js/model/people.js';
 
 const el = (id) => document.getElementById(id);
 const ex = example();
@@ -284,6 +285,7 @@ describe('onglet Analyse', () => {
     const thread = view('time');
     assert.match(thread, /<ol class="tl-thread"><li class="tl-dec"><span>\d{3}0<\/span><\/li><li class="tl-ev birth l">/, 'une décennie, puis la naissance à gauche');
     assert.match(thread, /<li class="tl-hist"><span class="tl-pill"><b>\d{4}<\/b> [^<]+<small>\S+ a \d+ ans?<\/small>/, 'l’histoire avec l’âge de la personne');
+    if (!isDead(P(S.focus))) assert.match(thread, /<li class="tl-now"><span>Aujourd’hui · \S+ a \d+ ans?<\/span><\/li><\/ol>/, 'aujourd’hui ferme le fil');
     S.timeFamily = true;
     assert.ok(view('time').includes('Union'));
     assert.ok(view('map').includes('Localiser'));

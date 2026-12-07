@@ -3,7 +3,7 @@ import { S } from '../state.js';
 import { facesButton } from './faces.js';
 import { $, esc, setHTML } from '../utils/dom.js';
 import { t, getLang } from '../i18n.js';
-import { P, fullName, longName, photoOf, avatarOf, queryWords, matchesWords, lifeYears, eventLabel, allMedia, sourcesOf, factLabel, photoSrc, SOURCE_KINDS, ARCHIVE_KIND, surname, maiden, given } from '../model/people.js';
+import { P, fullName, longName, photoOf, avatarOf, isDead, queryWords, matchesWords, lifeYears, eventLabel, allMedia, sourcesOf, factLabel, photoSrc, SOURCE_KINDS, ARCHIVE_KIND, surname, maiden, given } from '../model/people.js';
 import { relationship } from '../model/kinship.js';
 import { currentIssues, tidyPatches } from '../model/checks.js';
 import { treeStats } from '../model/stats.js';
@@ -1202,15 +1202,18 @@ function timeView() {
         + (age !== null ? `<small>${t('time.ageOf', esc(first), age)}</small>` : '') + '</span></li>';
     }
     const q = P(r.id);
-    const own = r.id === S.focus && age;
+    const own = (r.id === S.focus || r.kind === 'family') && age;
     const label = r.id ? `<button class="link" type="button" data-act="person-open" data-id="${esc(r.id)}">${esc(r.label)}</button>` : esc(r.label);
     const when = r.date && r.date !== String(r.year) ? `${esc(r.date)}` : String(r.year);
     side = 1 - side;
-    return out + `<li class="tl-ev ${r.kind} ${side ? 'l' : 'r'}"><span class="tl-dot" aria-hidden="true">${TIME_SYMBOLS[r.kind]}</span>`
+    return out + `<li class="tl-ev ${r.kind}${r.sub ? ' ' + r.sub : ''} ${side ? 'l' : 'r'}"><span class="tl-dot" aria-hidden="true">${TIME_SYMBOLS[r.sub || r.kind]}</span>`
       + `<div class="tl-card">${q ? `<img src="${esc(photoOf(q) || avatarOf(q.sex))}" alt="">` : ''}<div><small class="tl-when">${when}</small>${label}`
       + (own ? `<small class="tl-age">${t('time.at', age)}</small>` : '') + '</div></div></li>';
   }).join('');
-  return head + `<ol class="tl-thread">${items}</ol>`;
+  // A life still going on: today closes the thread, with the age reached
+  const nowAge = isDead(main) ? null : ageIn(main, new Date().getFullYear());
+  const end = nowAge !== null ? `<li class="tl-now"><span>${t('time.now')} · ${t('time.ageOf', esc(first), nowAge)}</span></li>` : '';
+  return head + `<ol class="tl-thread">${items}${end}</ol>`;
 }
 
 /* ---------- Gallery ---------- */
