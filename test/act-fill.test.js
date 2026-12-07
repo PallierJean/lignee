@@ -51,7 +51,8 @@ describe('remplir les fiches : âges et années', () => {
   test('année d’une date, y compris républicaine', () => {
     assert.equal(actYear('12 mars 1762'), 1762);
     assert.equal(actYear('3 floréal an XII'), 1804);
-    assert.equal(actYear('le 5 nivôse an 9'), 1801);
+    assert.equal(actYear('le 5 nivôse an 9'), 1800); // 26 December 1800
+    assert.equal(actYear('1 vendémiaire an XII'), 1803);
     assert.equal(actYear('an IV'), 1796);
     assert.equal(actYear('le jour de Pâques'), null);
     assert.equal(actYear(''), null);

@@ -15,6 +15,7 @@
  */
 import { soundKey } from './voice.js';
 import { norm } from '../utils/helpers.js';
+import { yearOf } from '../utils/dates.js';
 
 /** What an act records. */
 export const ACT_KINDS = ['birth', 'baptism', 'marriage', 'death', 'burial', 'other'];
@@ -137,27 +138,12 @@ export function actFromText(text) {
 
 /* ---------- Ages and years ---------- */
 
-/** A Roman numeral ("XII") as a number, or 0. */
-function roman(s) {
-  const value = { i: 1, v: 5, x: 10, l: 50, c: 100 };
-  const w = String(s).toLowerCase();
-  if (!/^[ivxlc]+$/.test(w)) return 0;
-  let n = 0;
-  for (let i = 0; i < w.length; i++) n += value[w[i]] < (value[w[i + 1]] || 0) ? -value[w[i]] : value[w[i]];
-  return n;
-}
-
 /**
- * Year of a date as written: the four figures ("12 mars 1762"), or for a republican date the year
- * most of it falls in ("an XII" → 1804: the year II began in September 1793); null without one.
+ * Year of a date as written: "12 mars 1762", or the exact year of a republican date
+ * ("5 nivôse an IX" → 1800: the 26th of December); null without one.
  */
 export function actYear(date) {
-  const s = String(date || '');
-  const m = /(?<!\d)(1\d{3}|20\d{2})(?!\d)/.exec(s);
-  if (m) return +m[1];
-  const r = /\ban\s+([ivxlc]+|\d{1,2})\b/i.exec(s);
-  const n = r ? (/^\d+$/.test(r[1]) ? +r[1] : roman(r[1])) : 0;
-  return n >= 1 && n <= 14 ? 1792 + n : null;
+  return yearOf(String(date || ''));
 }
 
 const UNITS = { un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11,
