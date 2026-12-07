@@ -763,6 +763,25 @@ describe('bibliothèque de sources : filtres', () => {
     assert.ok(list().includes('Aucun document ne correspond'));
     setLibraryFilter('', '');
   });
+
+  test('par lettre du nom, à côté de la recherche', async () => {
+    const { setLibraryLetter } = await import('../js/ui/analysis.js');
+    loadTree([
+      person('a', { given: 'Jean', surname: 'Roux', citations: [{ id: 'c1', source: 'S1', fact: '' }] }),
+      person('b', { given: 'Marie', surname: 'Durand', citations: [{ id: 'c3', source: 'S3', fact: '' }] }),
+    ]);
+    S.sources = new Map([['S1', { kind: 'marriage', title: 'Mariage', place: 'Lyon' }], ['S3', { kind: 'birth', title: 'Naissance', place: 'Paris' }]]);
+    S.focus = 'a';
+    const out = view('sources');
+    assert.match(out, /<div class="filter-find"><label class="find-box">.*id="lib-q".*<nav class="reg-letters"/, 'les lettres sur la ligne de la recherche');
+    assert.match(out, /data-act="lib-letter" data-letter="R" aria-pressed="false">R/);
+    assert.match(out, /data-act="lib-letter" data-letter="B" aria-pressed="false" disabled>/, 'lettre sans nom grisée');
+    const list = () => document.getElementById('libList').innerHTML;
+    setLibraryLetter('D');
+    assert.ok(list().includes('Paris') && !list().includes('Lyon'));
+    setLibraryLetter('D');
+    assert.ok(list().includes('Paris') && list().includes('Lyon'), 'la même lettre : tout revient');
+  });
 });
 
 describe('archives : une vue à part des sources', () => {

@@ -1171,6 +1171,9 @@ export function sourceLibrary(archives = false) {
 // Filters of the Sources view: kind ('' = all) and text (title, place, number, who cites it)
 let libKind = '';
 let libQuery = '';
+let libLetter = ''; // A to Z: the documents citing someone whose surname (or maiden name) starts with it
+
+const libInitials = ({ cites }) => cites.flatMap((c) => (P(c.id) ? [surname(P(c.id)), maiden(P(c.id))] : [])).map(initial).filter(Boolean);
 
 const kindOf = (src) => (SOURCE_KINDS.includes(src.kind) ? src.kind : 'other');
 
@@ -1193,10 +1196,25 @@ function sourcesView(archives = false, p = '') {
     + ['', ...kinds].map((k) => `<button type="button" class="btn small toggle" data-act="lib-kind" data-key="${k}" aria-pressed="${k === chosen}">`
       + `${esc(k ? t('src.' + k) : t('lib.allKinds'))} <span class="n">${count(k)}</span></button>`).join('') + '</div>';
   const search = `<div class="filter-find"><label class="find-box"><span class="sr">${t('lib.search')}</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`
-    + `<input id="${p}lib-q" type="search" value="${esc(libQuery)}" placeholder="${t('lib.searchPlaceholder')}" autocomplete="off"></label></div>`;
+    + `<input id="${p}lib-q" type="search" value="${esc(libQuery)}" placeholder="${t('lib.searchPlaceholder')}" autocomplete="off"></label>`
+    + `${libLetters(list)}</div>`;
   return noteLine(p + 'libInfo', t(archives ? 'lib.archiveSummary' : 'lib.summary', list.length, shared), t(archives ? 'lib.archiveHint' : 'lib.hint', list.length, shared)) + reading
     + `<div class="filter-panel lib-filters">${kind}${search}</div>`
     + `<div id="${p}libList">${libraryList(list, archives)}</div>`;
+}
+
+/** The row of letters over the documents: those of the surnames citing them. */
+function libLetters(list) {
+  const present = new Set(list.flatMap(libInitials));
+  if (!present.has(libLetter)) libLetter = '';
+  return letterBar(present, libLetter, 'lib-letter', t('reg.letters'));
+}
+
+/** Chooses the letter of the surnames shown; the same letter again shows them all. */
+export function setLibraryLetter(letter) {
+  libLetter = libLetter === letter ? '' : letter;
+  for (const b of document.querySelectorAll('[data-act="lib-letter"]')) b.setAttribute('aria-pressed', String(b.dataset.letter === libLetter));
+  setLibraryFilter();
 }
 
 /** Every source over the tree (toolbar button): the Sources view, its filters shared with the panel's. */
@@ -1275,7 +1293,8 @@ function libraryList(all, archives = false) {
   const words = queryWords(libQuery);
   const text = ({ src, cites }) => norm([src.title, src.place, src.ref, src.note, readText(src),
     ...cites.flatMap((c) => [fullName(P(c.id)), maiden(P(c.id))])].filter(Boolean).join(' '));
-  const list = all.filter((x) => (archives || !libKind || kindOf(x.src) === libKind) && (!words.length || words.every((w) => text(x).includes(w))));
+  const list = all.filter((x) => (archives || !libKind || kindOf(x.src) === libKind) && (!words.length || words.every((w) => text(x).includes(w)))
+    && (!libLetter || libInitials(x).includes(libLetter)));
   if (!list.length) return `<p class="nofocus">${t('lib.noMatch')}</p>`;
   const kinds = [...new Set(list.map((x) => kindOf(x.src)))];
   const shown = []; // archives in the order shown: the viewer's arrows follow it
