@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.15.1](https://github.com/PallierJean/lignee/compare/v4.15.0...v4.15.1) (2026-12-07)
+
+### Code Refactoring
+
+* Remove six texts no screen shows any more ([ddc8257](https://github.com/PallierJean/lignee/commit/ddc8257a50b0b33adfd65eaf044038f8d60a4452))
+
+---
+
+### Refontes
+
+* Retrait de six textes que plus aucun écran n'affichait. ([ddc8257](https://github.com/PallierJean/lignee/commit/ddc8257a50b0b33adfd65eaf044038f8d60a4452))
+
 ## [4.15.0](https://github.com/PallierJean/lignee/compare/v4.14.0...v4.15.0) (2026-12-04)
 
 ### Features
