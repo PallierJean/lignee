@@ -903,6 +903,8 @@ export const EN = {
   'stat.completeHint': (name) => 'From ' + name + ', the central person.',
   'stat.completeRow': (found, expected) => `${found} / ${expected}`,
 
+  'cal.week': 'The next 7 days',
+  'cal.round': (n) => `${n} years`,
   'cal.today': 'Today',
   'cal.nothing': 'No anniversary on this day.',
   'cal.nothingMonth': 'No known date this month.',

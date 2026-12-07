@@ -271,7 +271,15 @@ describe('onglet Analyse', () => {
     assert.ok(stats.includes('Naissances au fil du temps'));
     assert.match(stats, /class="st-col" title="\d{4}–\d{4} : \d+ naissances?"/, 'une colonne par décennie, son détail au survol');
     S.calMonth = 6;
-    assert.ok(view('cal').includes('juin'));
+    const cal = view('cal');
+    assert.ok(cal.includes('juin'));
+    assert.match(cal, /<section class="cal-hero"><div class="cal-leaf big"/, 'aujourd’hui en feuille de calendrier');
+    assert.match(cal, /<li class="cal-p (birth|union|death)( round)?"><button type="button" data-act="person-open"/, 'une carte par date');
+    const year = new Date().getFullYear();
+    loadTree([person('r', { given: 'Rond', birthDate: `15/06/${year - 50}` })]);
+    S.focus = 'r';
+    assert.match(view('cal'), /class="cal-p birth round".*<span class="cal-round">50 ans<\/span>/, 'anniversaire rond');
+    openExample();
     assert.ok(view('time').includes('Naissance'));
     S.timeFamily = true;
     assert.ok(view('time').includes('Union'));
