@@ -12,7 +12,8 @@ import { avatarOf, birthSurname, longName, DATED_SITUATIONS, situationOfUnion } 
 import { situationOptions } from './ui/form.js';
 import * as A from './actions.js';
 import {
-  openTransfer, closeTransfer, exportGedcom, exportBackup, exportCsv, readImportFile, importGo, pickRepoBackup, connectRepo, connectOpenedRepo,
+  openTransfer, closeTransfer, exportGedcom, exportBackup, exportCsv, exportFamilySite, renderSiteInfo, readImportFile, importGo,
+  pickRepoBackup, connectRepo, connectOpenedRepo,
 } from './ui/transfer.js';
 import { renderRegister } from './ui/register.js';
 import { renderStageGallery } from './ui/render.js';
@@ -405,6 +406,7 @@ const CLICK_ACTIONS = {
   'export-ged': () => exportGedcom(),
   'export-json': () => exportBackup(),
   'export-csv': () => exportCsv(),
+  'export-site': (el) => exportFamilySite(el),
   'register-csv': () => {
     openTransfer('export');
     exportCsv();
@@ -670,6 +672,7 @@ export function bindEvents() {
       updateSituationLabels(el.value);
     }
     if (el.id === 'fanKids' && el.value) A.setFocus(el.value);
+    if (String(el.id || '').startsWith('site-')) renderSiteInfo();
     if (el.id === 'themeSel') A.setTheme(el.value);
     if (el.id === 'actsCc') setActsCc(el.value);
     if (el.id === 'src-cite' && el.value) A.citeDraftSource(el.value);

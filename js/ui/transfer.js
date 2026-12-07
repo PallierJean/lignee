@@ -13,6 +13,8 @@ import { newTree } from './trees.js';
 import { linkRepo, connectTree, holdsTree, savedRepo } from './repo-link.js';
 import { markExported } from '../services/exported.js';
 import { renderHeader } from './header.js';
+import { buildFamilySite, estimateSiteSize, formatSize } from '../services/family-site.js';
+import { livingCount } from '../model/family-site.js';
 import { t } from '../i18n.js';
 
 /** Start of exported file names, from the tree name: "lignee-famille-dupont". */
@@ -33,6 +35,7 @@ export function openTransfer(mode) {
   $('#exportSection').hidden = mode === 'import';
   $('#importSection').hidden = mode !== 'import';
   $('#exportHint').textContent = '';
+  if (mode !== 'import') renderSiteInfo();
   if (!S.pending) $('#importInfo').innerHTML = '';
   $('#importFile').value = '';
   $('#repoToken').value = '';
@@ -110,6 +113,46 @@ export async function exportCsv() {
   }
   const name = fileBase() + '-' + t('tr.csvSuffix') + '.csv';
   saveFile({ filename: name, type: 'text/csv;charset=utf-8', text: buildRegisterCsv(), hint: t('tr.csvHint', name) });
+}
+
+/* ---------- Family site ---------- */
+
+/** Options chosen for the family site: { photos, notes, sources, living }. */
+export const siteOptions = () => ({
+  photos: $('#site-photos').checked,
+  notes: $('#site-notes').checked,
+  sources: $('#site-sources').checked,
+  living: $('#site-living').checked,
+});
+
+/** Under the options: who is hidden (or the warning when they are shown), and the estimated size. */
+export function renderSiteInfo() {
+  const options = siteOptions();
+  const size = estimateSiteSize(options);
+  const living = livingCount();
+  $('#siteInfo').innerHTML = (options.living && living
+    ? `<p class="err">${t('tr.siteLivingWarn')}</p>`
+    : `<p class="hint">${t('tr.siteLivingRule', living)}</p>`)
+    + `<p class="hint">${t('tr.siteSize', formatSize(size.total))}</p>`;
+}
+
+/** Downloads the family site: one HTML file to send, readable without the Internet. */
+export async function exportFamilySite(button) {
+  if (!S.people.size) {
+    $('#exportHint').textContent = t('tr.empty');
+    return;
+  }
+  $('#exportHint').textContent = t('tr.siteBuilding');
+  if (button) button.disabled = true;
+  try {
+    const { html } = await buildFamilySite(siteOptions());
+    const name = fileBase() + '-' + t('tr.siteSuffix') + '.html';
+    saveFile({ filename: name, type: 'text/html;charset=utf-8', text: html, hint: t('tr.siteHint', name) });
+  } catch (e) {
+    $('#exportHint').textContent = t('tr.siteFailed');
+  } finally {
+    if (button) button.disabled = false;
+  }
 }
 
 /* ---------- Import ---------- */
