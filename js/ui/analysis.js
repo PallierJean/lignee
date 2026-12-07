@@ -13,7 +13,7 @@ import { ignoredPairs, ignoredIssues, issueKey, browserRequested } from '../serv
 import { timelineOf } from '../model/timeline.js';
 import { placeFields, placeValue } from './form.js';
 import { mapView, locateMissing, setMapRefresh } from './places.js';
-import { placesByDepartment, parsePlace } from '../model/places.js';
+import { placesByDepartment, parsePlace, actNumber, birthTown } from '../model/places.js';
 import {
   loadCommunes, communesLoaded, placeDepartmentIssue, departmentsText, loadCommuneChanges, communeChangesLoaded, currentCommune,
   officialCommune, cityDepartments,
@@ -1062,10 +1062,26 @@ export function setLibraryFilter(kind, query) {
   if (stage) stage.innerHTML = libraryList(sourceLibrary());
 }
 
+/**
+ * A birth record, all written the same way: "Acte n°16 · Castelnau-d'Aude (11)", the town where
+ * the child was born (or the record's place) and its department; the reference below when it isn't
+ * the number. '' with neither number nor town: the record's own title is shown.
+ */
+function birthWhat(src, cites) {
+  const child = cites.find((c) => !c.role && c.fact === 'birth') || cites.find((c) => !c.role);
+  const town = birthTown(child && P(child.id)?.birthPlace) || birthTown(src.place);
+  const no = actNumber(src);
+  if (!no && !town) return '';
+  const head = [no ? t('lib.actNo', no.n) : t('src.birth'), town].filter(Boolean).map(esc).join(' · ');
+  const ref = no?.refIsNumber ? '' : String(src.ref || '').trim();
+  return head + (ref ? `<small class="lib-ref">${esc(ref)}</small>` : '');
+}
+
 /** One document of the Sources view: its thumbnail(s), what it is, and who cites it. */
 function libraryItem({ src, cites }, kind) {
   const pic = photoSrc(src.photo);
-  const what = [src.title, src.place, src.ref].filter(Boolean).map((x) => esc(String(x))).join(' · ') || `<span class="muted">${t('lib.untitled')}</span>`;
+  const what = (kind === 'birth' ? birthWhat(src, cites) : '')
+    || [src.title, src.place, src.ref].filter(Boolean).map((x) => esc(String(x))).join(' · ') || `<span class="muted">${t('lib.untitled')}</span>`;
   const who = cites.map((c) => {
     const part = [factLabel(c.id, c.fact), c.role ? t('role.' + c.role) : ''].filter(Boolean).join(', ');
     return personLink(c.id) + (part ? ` <small>(${esc(part)})</small>` : '');

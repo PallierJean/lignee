@@ -931,6 +931,7 @@ export const EN = {
   'lib.noArchive': 'No archives in this tree. A gallery image goes there with “Move to archives”, and so does a “Family papers” source.',
   'lib.archiveHint': (n) => `${n} document${sEn(n)}: family papers and images moved from the gallery. Records still cite them, like other sources.`,
   'lib.noName': 'No name',
+  'lib.actNo': (n) => `Record no. ${n}`,
   'lib.untitled': 'untitled',
   'lib.citedBy': 'Cited by',
   'an.gallery': 'Gallery',

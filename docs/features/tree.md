@@ -49,6 +49,11 @@
 - Les espaces Sources, Galerie et Carte s'affichent à la place de l'arbre, sur toute la largeur
   (`renderStageGallery` dans `ui/render.js` pour la galerie) ; l'arbre reste dessiné dessous. L'espace
   Arbre, la touche 1 ou Échap le ramènent (voir [Navigation](navigation.md)).
+- Dans l'espace Sources, un acte de naissance s'écrit toujours « Acte n°16 · Ville (11) » : le numéro
+  pris dans son titre ou sa cote (`actNumber`), la ville de naissance de l'enfant sans le hameau et
+  le numéro du département (`birthTown`, `model/places.js`). La cote suit en petit quand elle dit
+  autre chose que le numéro ; sans numéro, « Acte de naissance · Ville (11) ». Rien n'est modifié
+  dans les données : seul l'affichage change.
 - « Lignée directe », « Photos » et les deux filtres sont dans le menu « Filtres ». Quand la barre
   manque de place, les libellés raccourcissent, puis les boutons passent en icônes (le nom reste
   en infobulle et pour les lecteurs d'écran).
