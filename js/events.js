@@ -18,7 +18,7 @@ import {
 import { renderRegister } from './ui/register.js';
 import { renderStageGallery } from './ui/render.js';
 import {
-  startLocate, placeRowValue, startInsee, restartInsee, inseeSendCode, inseeSendAuth, inseeOtherEmail, copyActs, exportActsCsv, findActsHall, findAllActsHalls, setActsCc, setActsKind, setActsStatus, setActsType, setActsQuery, askedPatches, remindPatches, setLibraryFilter, renderAnalysis, VIEWS, actTask, setTasksFilter,
+  startLocate, placeRowValue, startInsee, restartInsee, inseeSendCode, inseeSendAuth, inseeOtherEmail, copyActs, exportActsCsv, findActsHall, findAllActsHalls, setActsCc, setActsKind, setActsStatus, setActsType, setActsQuery, setActsLetter, askedPatches, remindPatches, setLibraryFilter, renderAnalysis, VIEWS, actTask, setTasksFilter,
 } from './ui/analysis.js';
 import { departmentHint, departmentFromCity } from './ui/form.js';
 import {
@@ -207,6 +207,7 @@ const CLICK_ACTIONS = {
 
   // Tree and navigation
   focus: (el) => A.setFocus(el.dataset.id, !!el.closest('#reglist')),
+  'acts-letter': (el) => setActsLetter(el.dataset.letter),
   'place-letter': (el) => {
     S.placeLetter = S.placeLetter === el.dataset.letter ? '' : el.dataset.letter;
     renderAnalysis();
