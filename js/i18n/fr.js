@@ -1195,6 +1195,8 @@ export const FR = {
   // Timeline
   'time.person': 'Personne',
   'time.family': 'Famille proche',
+  'time.ageOf': (who, n) => `${who} a ${n} an${s(n)}`,
+  'time.at': (n) => `à ${n} an${s(n)}`,
   'time.empty': 'Aucune date connue pour cette personne.',
 
   // Map

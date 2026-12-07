@@ -1164,6 +1164,8 @@ export const EN = {
 
   'time.person': 'Person',
   'time.family': 'Close family',
+  'time.ageOf': (who, n) => `${who} is ${n}`,
+  'time.at': (n) => `aged ${n}`,
   'time.empty': 'No known date for this person.',
 
   'map.onStage': 'The map is shown full size in place of the tree.',

@@ -281,6 +281,9 @@ describe('onglet Analyse', () => {
     assert.match(view('cal'), /class="cal-p birth round".*<span class="cal-round">50 ans<\/span>/, 'anniversaire rond');
     openExample();
     assert.ok(view('time').includes('Naissance'));
+    const thread = view('time');
+    assert.match(thread, /<ol class="tl-thread"><li class="tl-dec"><span>\d{3}0<\/span><\/li><li class="tl-ev birth l">/, 'une décennie, puis la naissance à gauche');
+    assert.match(thread, /<li class="tl-hist"><span class="tl-pill"><b>\d{4}<\/b> [^<]+<small>\S+ a \d+ ans?<\/small>/, 'l’histoire avec l’âge de la personne');
     S.timeFamily = true;
     assert.ok(view('time').includes('Union'));
     assert.ok(view('map').includes('Localiser'));

@@ -1167,16 +1167,50 @@ function dupsView() {
 
 const TIME_SYMBOLS = { birth: '°', union: '×', death: '†', event: '•', history: '' };
 
+/** The person's age in `year`, while alive then; null before their birth, after their death or without a birth year. */
+function ageIn(p, year) {
+  const born = dateParts(p.birthDate)?.y;
+  const died = dateParts(p.deathDate)?.y;
+  return born && year >= born && (!died || year <= died) ? year - born : null;
+}
+
+/**
+ * The thread of a life: a line down the middle, the decades as milestones, each event a card
+ * with its portrait, one side then the other; history as small pills on the line, with the age
+ * the person had then.
+ */
 function timeView() {
   if (!P(S.focus)) return `<p class="nofocus">${t('record.pick')}</p>`;
+  const main = P(S.focus);
   const rows = timelineOf(S.focus, S.timeFamily);
   const seg = [[false, 'time.person'], [true, 'time.family']].map(([family, label]) => `<button type="button" data-act="time-scope" data-family="${family}" aria-pressed="${S.timeFamily === family}">${t(label)}</button>`).join('');
-  const head = `<div class="seg an-scope" role="group">${seg}</div><p class="hint an-hint">${name(S.focus)}</p>`;
+  const head = `<div class="tl-top"><div class="seg an-scope" role="group">${seg}</div><p class="tl-who">${name(S.focus)}</p></div>`;
   if (!rows.length) return head + `<p class="unknown">${t('time.empty')}</p>`;
-  const row = (r) => `<li class="tl ${r.kind === 'history' ? 'hist' : ''}"><span class="tl-y">${r.year}</span>`
-    + `<span class="tl-s" aria-hidden="true">${TIME_SYMBOLS[r.kind]}</span>`
-    + `<span class="tl-l">${r.id ? `<button class="link" type="button" data-act="person-open" data-id="${esc(r.id)}">${esc(r.label)}</button>` : esc(r.label)}</span></li>`;
-  return head + `<ol class="tls">${rows.map(row).join('')}</ol>`;
+  const first = given(main) || fullName(main);
+  let decade = null;
+  let side = 0;
+  const items = rows.map((r) => {
+    let out = '';
+    const d = Math.floor(r.year / 10) * 10;
+    if (d !== decade) {
+      decade = d;
+      out += `<li class="tl-dec"><span>${d}</span></li>`;
+    }
+    const age = ageIn(main, r.year);
+    if (r.kind === 'history') {
+      return out + `<li class="tl-hist"><span class="tl-pill"><b>${r.year}</b> ${esc(r.label)}`
+        + (age !== null ? `<small>${t('time.ageOf', esc(first), age)}</small>` : '') + '</span></li>';
+    }
+    const q = P(r.id);
+    const own = r.id === S.focus && age;
+    const label = r.id ? `<button class="link" type="button" data-act="person-open" data-id="${esc(r.id)}">${esc(r.label)}</button>` : esc(r.label);
+    const when = r.date && r.date !== String(r.year) ? `${esc(r.date)}` : String(r.year);
+    side = 1 - side;
+    return out + `<li class="tl-ev ${r.kind} ${side ? 'l' : 'r'}"><span class="tl-dot" aria-hidden="true">${TIME_SYMBOLS[r.kind]}</span>`
+      + `<div class="tl-card">${q ? `<img src="${esc(photoOf(q) || avatarOf(q.sex))}" alt="">` : ''}<div><small class="tl-when">${when}</small>${label}`
+      + (own ? `<small class="tl-age">${t('time.at', age)}</small>` : '') + '</div></div></li>';
+  }).join('');
+  return head + `<ol class="tl-thread">${items}</ol>`;
 }
 
 /* ---------- Gallery ---------- */
