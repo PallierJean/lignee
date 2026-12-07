@@ -1103,17 +1103,18 @@ function calPerson(x) {
 const calLeaf = (date, d, month, cls = '') => `<div class="cal-leaf${cls}" aria-hidden="true"><small>${d ? esc(date.toLocaleDateString(t('locale'), { weekday: 'short' })) : ''}</small>`
   + `<b>${d || '?'}</b>${month ? `<span>${esc(month)}</span>` : ''}</div>`;
 
-/** The next seven days' anniversaries, in a compact list. */
+/** The next seven days' anniversaries, compact: each day once, its people side by side. */
 function calWeek(now) {
   const rows = [];
   for (let k = 1; k <= 7; k++) {
     const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k);
+    const dates = datesOfDay(day);
+    if (!dates.length) continue;
     const when = esc(day.toLocaleDateString(t('locale'), { weekday: 'short', day: 'numeric', month: 'short' }));
-    for (const x of datesOfDay(day)) {
-      rows.push(`<li><span class="cal-when">${when}</span><button class="link" type="button" data-act="person-open" data-id="${esc(x.ids[0])}">`
-        + `<span class="cal-k ${x.kind}" aria-hidden="true">${SYMBOLS[x.kind]}</span> ${x.ids.map(name).join(' × ')}</button>`
-        + `<small>${t('cal.' + x.kind)} · ${t('cal.ago', yearsAgo(x.y))}</small></li>`);
-    }
+    const people = dates.map((x) => `<span class="cal-wp"><span class="cal-k ${x.kind}" title="${t('cal.' + x.kind)}">${SYMBOLS[x.kind]}</span> `
+      + `<button class="link" type="button" data-act="person-open" data-id="${esc(x.ids[0])}">${x.ids.map(name).join(' × ')}</button>`
+      + ` <small>${t('cal.round', yearsAgo(x.y))}</small></span>`).join('');
+    rows.push(`<li><span class="cal-when">${when}</span><span class="cal-wps">${people}</span></li>`);
   }
   return rows.length ? `<div class="cal-week"><h4>${t('cal.week')}</h4><ul>${rows.join('')}</ul></div>` : '';
 }
