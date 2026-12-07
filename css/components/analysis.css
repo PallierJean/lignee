@@ -2628,3 +2628,12 @@
 .pp-fam dd {
   margin: 0;
 }
+
+/* Places: the town's first letter in sky blue */
+.pl-name::first-letter {
+  color: var(--sky);
+}
+
+.pl-name {
+  display: inline-block;
+}

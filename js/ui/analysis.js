@@ -166,7 +166,7 @@ function placesView() {
     const issue = placeDepartmentIssue(u.name);
     const city = parsePlace(u.name).city;
     const warn = issue ? `<p class="hint">${esc(issue.fixed ? t('pl.deptFix', city, departmentsText(issue.expected)) : t('pl.deptConflict', city, departmentsText(issue.expected)))}</p>` : '';
-    return `<li class="chk place-row${issue ? ' warn' : ''}"><p><b>${esc(u.name)}</b> <span class="n">${t('pl.uses', u.n)}</span></p>${warn}`
+    return `<li class="chk place-row${issue ? ' warn' : ''}"><p><b class="pl-name">${esc(u.name)}</b> <span class="n">${t('pl.uses', u.n)}</span></p>${warn}`
     + (S.canWrite
       ? `${placeFields('pl-' + i, (issue && issue.fixed) || u.name)}<div class="row-btns"><button class="btn small" type="button" data-act="place-rename" data-i="${i}" data-from="${esc(u.name)}">${t('pl.rename')}</button></div>`
       : '') + '</li>';

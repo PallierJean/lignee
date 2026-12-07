@@ -25,6 +25,7 @@
   --halo: #2FA35A;         /* direct line of the focus person */
   --male: #4F86C6;         /* outline of men's cards */
   --female: #E9A8BD;       /* outline of women's cards */
+  --sky: #0B84C6;          /* sky blue: first letter of the towns */
   --scrim: rgba(14, 24, 21, .42);
 
   /* Fonts */
@@ -40,6 +41,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
+    --sky: #7DD3FC;
     --paper: #0E1412;
     --surface: #161E1B;
     --ink: #E2EAE6;
@@ -64,6 +66,7 @@
 
 /* Forced dark theme (data-theme="dark" attribute on <html>) */
 :root[data-theme="dark"] {
+  --sky: #7DD3FC;
   --paper: #0E1412;
   --surface: #161E1B;
   --ink: #E2EAE6;
