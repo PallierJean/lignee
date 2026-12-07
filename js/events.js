@@ -211,6 +211,7 @@ const CLICK_ACTIONS = {
   focus: (el) => A.setFocus(el.dataset.id, !!el.closest('#reglist')),
   'acts-letter': (el) => setActsLetter(el.dataset.letter),
   'to-top': () => scrollListTop(),
+  'lib-kind': (el) => setLibraryFilter(el.dataset.key),
   'place-letter': (el) => {
     S.placeLetter = S.placeLetter === el.dataset.letter ? '' : el.dataset.letter;
     renderAnalysis();
@@ -735,7 +736,6 @@ export function bindEvents() {
     if (el.id === 'themeSel') A.setTheme(el.value);
     if (el.id === 'actsCc') setActsCc(el.value);
     if (el.id === 'src-cite' && el.value) A.citeDraftSource(el.value);
-    if (el.id === 'lib-kind' || el.id === 'sg-lib-kind') setLibraryFilter(el.value);
     if (el.id === 'textSel') A.setTextSize(el.value);
     if (el.name === 'f-sex') updateNames(false);
     if (el.id === 'f-father' || el.id === 'f-mother') updateNames(true);

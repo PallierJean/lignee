@@ -1140,12 +1140,16 @@ function sourcesView(archives = false, p = '') {
   const reading = batch
     ? `<p class="rd-batch" role="status">${t('htr.batch', batch.done, batch.total)} <button class="link" type="button" data-act="read-stop">${t('htr.stop')}</button></p>`
     : todo ? `<p class="rd-batch"><button class="btn small" type="button" data-act="read-all">${t('htr.readAll', todo)}</button> <span class="hint">${t('htr.allHint')}</span></p>` : '';
-  // One kind in the archives: no choice of kind
-  const kind = archives ? '' : `<label class="fld"><span>${t('lib.kind')}</span><select id="${p}lib-kind"><option value="">${t('lib.allKinds')}</option>`
-    + kinds.map((k) => `<option value="${k}"${k === libKind ? ' selected' : ''}>${esc(t('src.' + k))}</option>`).join('') + '</select></label>';
+  // The kinds as the tree's filter buttons, each with its count; one kind (the archives): no choice
+  const count = (k) => (k ? list.filter((x) => kindOf(x.src) === k).length : list.length);
+  const chosen = kinds.includes(libKind) ? libKind : '';
+  const kind = archives || kinds.length < 2 ? '' : `<div class="flt-row" role="group" aria-label="${esc(t('lib.kind'))}"><span class="flt-l">${t('lib.kind')}</span>`
+    + ['', ...kinds].map((k) => `<button type="button" class="btn small toggle" data-act="lib-kind" data-key="${k}" aria-pressed="${k === chosen}">`
+      + `${esc(k ? t('src.' + k) : t('lib.allKinds'))} <span class="n">${count(k)}</span></button>`).join('') + '</div>';
+  const search = `<div class="filter-find"><label class="find-box"><span class="sr">${t('lib.search')}</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`
+    + `<input id="${p}lib-q" type="search" value="${esc(libQuery)}" placeholder="${t('lib.searchPlaceholder')}" autocomplete="off"></label></div>`;
   return noteLine(p + 'libInfo', t(archives ? 'lib.archiveSummary' : 'lib.summary', list.length, shared), t(archives ? 'lib.archiveHint' : 'lib.hint', list.length, shared)) + reading
-    + `<div class="${archives ? '' : 'row2 '}lib-filters">${kind}`
-    + `<label class="fld"><span>${t('lib.search')}</span><input id="${p}lib-q" type="search" value="${esc(libQuery)}" placeholder="${t('lib.searchPlaceholder')}" autocomplete="off"></label></div>`
+    + `<div class="filter-panel lib-filters">${kind}${search}</div>`
     + `<div id="${p}libList">${libraryList(list, archives)}</div>`;
 }
 
@@ -1154,7 +1158,11 @@ export const stageSourcesHTML = () => `<div class="sg-sources">${sourcesView(fal
 
 /** Sets the Sources view's filters; the list alone is redrawn, the search field keeps the cursor. */
 export function setLibraryFilter(kind, query) {
-  if (kind !== undefined) libKind = kind;
+  if (kind !== undefined) {
+    libKind = kind;
+    // The buttons stay; only the one chosen changes (panel and full width alike)
+    for (const b of document.querySelectorAll('[data-act="lib-kind"]')) b.setAttribute('aria-pressed', String(b.dataset.key === kind));
+  }
   if (query !== undefined) libQuery = query;
   const el = document.getElementById('libList');
   const archives = S.analysis === 'archives';
