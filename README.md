@@ -48,6 +48,9 @@ une famille d'exemple vous attend.
 - La détection des doublons et leur fusion en un clic.
 - La lecture des actes manuscrits anciens, sur l'ordinateur : le texte lu à côté de l'image, à
   corriger ligne par ligne.
+- Les fiches remplies d'après un acte lu : un modèle de langue, sur l'ordinateur, propose les
+  personnes, les dates, les lieux et les liens qu'il y trouve ; vous acceptez ou rejetez chaque
+  proposition.
 - Le rapprochement avec le fichier des décès de l'INSEE, pour compléter les fiches, et la liste
   des actes de décès à demander, commune par commune, prête à envoyer à chaque mairie.
 - Une carte des lieux et des migrations, une frise historique, des statistiques et les

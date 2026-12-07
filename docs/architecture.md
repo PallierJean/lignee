@@ -22,7 +22,7 @@ lignee/
 ├── htr.js                      Lecture des écritures anciennes sur cet ordinateur (Kraken), pour server.js
 ├── faces.js                    Visages reconnus sur cet ordinateur (OpenCV), pour server.js
 ├── scripts/faces-worker.py    Programme OpenCV lancé par faces.js : visages d'une image et leurs vecteurs
-├── voice.js                    Voix sur cet ordinateur (Whisper, Ollama, Piper), pour server.js
+├── voice.js                    Voix sur cet ordinateur (Whisper, Ollama, Piper), et lecture d'un acte par Ollama, pour server.js
 ├── scripts/whisper-worker.py   Programme Whisper lancé par voice.js, gardé en mémoire
 ├── scripts/piper-worker.py     Programme Piper lancé par voice.js : un texte lu, en WAV
 ├── assets/
@@ -64,6 +64,7 @@ lignee/
 │   ├── actions/
 │   │   ├── view.js             Personne centrale, espaces, panneau, générations, zoom, thème, annuler
 │   │   ├── edit.js             Formulaire, enregistrement, suppression, famille d'exemple
+│   │   ├── act-fill.js         Propositions tirées d'un acte, acceptées : fiches remplies et reliées
 │   │   └── analysis.js         Parenté, frise, doublons, lieux, décès INSEE
 │   ├── utils/
 │   │   ├── dom.js              Sélection, échappement HTML
@@ -76,6 +77,7 @@ lignee/
 │   │   ├── faces.js            Visages reconnus : visages connus de l'arbre, suggestions, groupes d'inconnus, portraits
 │   │   ├── sources.js          Sources partagées : citations, documents de l'import GEDCOM
 │   │   ├── voice.js            Commandes à la voix : la commande, la consigne du modèle, les phrases connues
+│   │   ├── act-fill.js         Fiches d'après un acte lu : consigne et schéma du modèle, âges, propositions
 │   │   ├── kinship.js          Lien de parenté entre deux personnes
 │   │   ├── occupations.js      Traduction des professions à l'affichage
 │   │   ├── book-branches.js    Livre de famille complet : chapitres par branche
@@ -101,6 +103,7 @@ lignee/
 │   │   ├── htr.js              Lecture d'une photo par le serveur local (Kraken)
 │   │   ├── faces.js            Visages reconnus d'une photo par le serveur local (OpenCV)
 │   │   ├── voice.js            Voix : micro, Whisper et Qwen du serveur ou du navigateur
+│   │   ├── act-fill.js         Lecture d'un acte par le modèle de langue du serveur local (Ollama)
 │   │   ├── read-aloud.js       Lecture à voix haute : Piper par le serveur, ou une voix de l'appareil
 │   │   ├── gedcom.js           Export et import GEDCOM 5.5.1
 │   │   ├── github.js           Lecture d'une sauvegarde et de ses photos dans un dépôt GitHub, envoi
@@ -137,6 +140,7 @@ lignee/
 │       ├── media.js            Visionneuse de la galerie, identification sur les photos
 │       ├── faces.js            Fenêtre « Visages à identifier » : groupes d'inconnus, portraits à ajouter
 │       ├── reading.js          Lecture d'un document : image, texte lu, corrections
+│       ├── act-fill.js         « Remplir les fiches » : les propositions tirées de l'acte, à accepter ou rejeter
 │       ├── voice.js            Le micro et la bulle des commandes à la voix
 │       ├── listen.js           Boutons « Écouter » : fiche, source, traduction
 │       ├── trees.js            Fenêtre Mes arbres : ouvrir, créer, renommer, supprimer

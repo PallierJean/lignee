@@ -9,6 +9,7 @@
  *   command (js/model/voice.js).
  * - Piper (free software) reads a record or a document aloud with a natural voice, in a Python
  *   program (scripts/piper-worker.py) that keeps the voice loaded, like Whisper's.
+ * The language model also reads the text of an act, to fill the records (js/model/act-fill.js).
  * Everything runs here, nothing leaves the computer. They are installed apart (docs/features/voice.md);
  * without them, the page falls back on its own means.
  *
@@ -29,6 +30,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PROMPT, SCHEMA, commandFromText } from './js/model/voice.js';
+import { ACT_PROMPT, ACT_SCHEMA, MAX_ACT_TEXT, actFromText } from './js/model/act-fill.js';
 
 const HOME = os.homedir();
 const PYTHON = process.env.LIGNEE_WHISPER || path.join(HOME, 'lignee-voice', 'bin', 'python');
@@ -226,25 +228,45 @@ async function ollamaReady() {
   }
 }
 
-/** The command said in `text` (see js/model/voice.js). */
-export async function understand(text) {
+/**
+ * The language model's answer to `text` with the instructions `prompt`, constrained by `schema`:
+ * the JSON text it wrote. `options`: Ollama's, added to a temperature of 0.
+ */
+async function chat(prompt, schema, text, options = {}) {
   if (!(await ollamaReady())) throw unavailable('Ollama');
   const res = await fetch(OLLAMA + '/api/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    signal: AbortSignal.timeout(SENTENCE),
+    signal: AbortSignal.timeout(options.timeout || SENTENCE),
     body: JSON.stringify({
       model: LLM_MODEL,
       stream: false,
-      format: SCHEMA,
+      format: schema,
       keep_alive: LLM_KEEP,
-      options: { temperature: 0 },
-      messages: [{ role: 'system', content: PROMPT }, { role: 'user', content: String(text).slice(0, 1000) }],
+      options: { temperature: 0, ...options.ollama },
+      messages: [{ role: 'system', content: prompt }, { role: 'user', content: text }],
     }),
   });
   if (!res.ok) throw new Error('ollama : ' + ((await res.text()).slice(0, 300) || res.status));
   const { message } = await res.json();
-  return { command: commandFromText(message && message.content) || commandFromText('{}') };
+  return message && message.content;
+}
+
+/** The command said in `text` (see js/model/voice.js). */
+export async function understand(text) {
+  const content = await chat(PROMPT, SCHEMA, String(text).slice(0, 1000));
+  return { command: commandFromText(content) || commandFromText('{}') };
+}
+
+/** Room for the act's instructions, its text and the answer (Ollama keeps 2048 tokens by default). */
+const ACT_CONTEXT = 8192;
+/** An act is longer to read than a sentence: up to five minutes on a processor. */
+const ACT_TIME = 5 * 60 * 1000;
+
+/** The people, dates and places of an act read (see js/model/act-fill.js): { act }. */
+export async function extractAct(text) {
+  const content = await chat(ACT_PROMPT, ACT_SCHEMA, String(text).slice(0, MAX_ACT_TEXT), { timeout: ACT_TIME, ollama: { num_ctx: ACT_CONTEXT } });
+  return { act: actFromText(content) };
 }
 
 /** Loads Whisper and the language model in memory, so that the sentence being said is quick. */

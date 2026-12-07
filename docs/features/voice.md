@@ -191,5 +191,8 @@ que lancé avec l'option `--enable-speech-dispatcher` ; Firefox les voit sans r�
 | `js/services/read-aloud.js`, `js/ui/listen.js` | La lecture à voix haute : Piper par le serveur, ou une voix de l'appareil ; les boutons « Écouter » |
 | `server.js` | `GET /api/voice`, `POST /api/voice/warm`, `POST /api/voice/listen` (WAV), `POST /api/voice/understand`, `POST /api/voice/speak` (texte lu par Piper, en WAV) |
 
+Le même modèle de langue remplit aussi les fiches d'après un acte lu (`POST /api/acts/extract`) :
+voir [Lecture des écritures anciennes](htr.md#remplir-les-fiches-daprès-lacte).
+
 Le serveur reçoit aussi, comme indice pour Whisper, les noms, prénoms et lieux les plus fréquents
 de l'arbre ouvert : il les orthographie mieux.

@@ -13,6 +13,8 @@ import { listenButton } from './listen.js';
 import { opUpdate, beginAction, commitAction } from '../services/storage.js';
 import { checkHtr, canRead, readPhoto } from '../services/htr.js';
 import { emit } from '../services/notify.js';
+import { checkFill } from '../services/act-fill.js';
+import { fillButton, fillSection, fillState, closeFill } from './act-fill.js';
 import { toast, reportError } from './toast.js';
 
 /** A line the model wasn't sure of: shown "to check" until corrected. */
@@ -21,6 +23,9 @@ export const DOUBT = 0.6;
 let cur = null; // { sid, back, busy }
 
 const sourceOf = () => (cur ? S.sources.get(cur.sid) : null);
+
+/** The document shown in the reading, or ''. */
+export const readingSource = () => (cur ? cur.sid : '');
 const keyOf = (back) => (back ? 'backText' : 'text');
 const imageOf = (src, back) => (src ? src[back ? 'back' : 'photo'] : '');
 
@@ -69,6 +74,8 @@ export function renderReading() {
   const modern = modernText(src);
   if (modern) text = `<section class="rd-modern"><h3>${t('htr.modern')}</h3><p>${esc(modern)}</p>${listenButton('modern:' + cur.sid + ':' + Number(cur.back), modern)}</section>`
     + (reading || cur.busy || reader ? `<h3 class="rd-sub">${t('htr.show')}</h3>${text}` : '');
+  // Filling the records from the act: the proposals above the text, the button below it
+  text = fillSection(cur.sid) + text + fillButton(cur.sid);
   setHTML($('#readCard'), `<div class="sheet-head"><h2 id="rdTitle">${esc(title)}</h2>${sides}`
     + `<button class="icon-btn" type="button" data-act="read-close" aria-label="${t('close')}">×</button></div>`
     + `<div class="rd-body"><div class="rd-pic"><img src="${esc(photoSrc(ref))}" alt="${esc(title)}">${boxes}</div>`
@@ -90,14 +97,18 @@ export function fitLine(el) {
 export function openReading(sid, back = false) {
   if (!S.sources.has(sid)) return;
   cur = { sid, back: Boolean(back), busy: false };
+  const f = fillState();
+  if (f && f.sid !== sid) closeFill(true);
   $('#readDlg').hidden = false;
   renderReading();
-  // Whether this computer can read is known after asking the server once
+  // Whether this computer can read, and fill the records, is known after asking the server once
   checkHtr().then(() => renderReading());
+  checkFill().then(() => renderReading());
 }
 
 export function closeReading() {
   cur = null;
+  closeFill(true);
   $('#readDlg').hidden = true;
 }
 
