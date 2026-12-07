@@ -89,6 +89,8 @@ export const FR = {
   'tab.record': 'Fiche',
   'tab.register': 'Registre',
   'reg.searchLabel': 'Rechercher dans le registre',
+  'reg.letters': 'Noms par initiale',
+  'reg.allLetters': 'Tous',
   'reg.searchPlaceholder': 'Nom, prénom, lieu ou profession',
   'close': 'Fermer',
   'cancel': 'Annuler',

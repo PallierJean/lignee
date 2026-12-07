@@ -55,6 +55,7 @@ export const S = {
   repoSaving: false,     // a save to the repository is under way
   confirmEx: false,      // confirmation of removing the examples shown
   query: '',             // register search
+  regLetter: '',         // register: first letter of the surnames shown ('' for all)
 
   canWrite: true,        // the user can edit the tree
   busy: false,           // save in progress

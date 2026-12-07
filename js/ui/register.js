@@ -1,6 +1,7 @@
 /** Register: everyone, grouped by surname, with search. */
 import { S } from '../state.js';
 import { $, esc } from '../utils/dom.js';
+import { norm } from '../utils/helpers.js';
 import { t, getLang } from '../i18n.js';
 import { P, given, surname, maiden, lifeYears, byBirth, queryWords, matchesWords } from '../model/people.js';
 
@@ -29,8 +30,12 @@ export function renderRegister() {
     return;
   }
 
-  const keys = [...groups.keys()].sort((a, b) => a.localeCompare(b, getLang()));
-  list.innerHTML = keys.map((key) => {
+  // A to Z: the surnames starting with the letter chosen; a letter without one can't be chosen
+  const all = [...groups.keys()].sort((a, b) => a.localeCompare(b, getLang()));
+  const present = new Set(all.map(initial));
+  if (!present.has(S.regLetter)) S.regLetter = '';
+  const keys = S.regLetter ? all.filter((key) => initial(key) === S.regLetter) : all;
+  list.innerHTML = letterBar(present) + keys.map((key) => {
     const ids = groups.get(key).sort(byBirth);
     const rows = ids.map((id) => {
       const p = P(id);
@@ -42,4 +47,20 @@ export function renderRegister() {
     }).join('');
     return `<div class="reg-group"><h4>${esc(key)}<span>${ids.length}</span></h4>${rows}</div>`;
   }).join('');
+}
+
+const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+
+/** First letter of a surname, without its accent ("Émery" → "E"); '' for none (no surname). */
+const initial = (key) => {
+  const c = norm(key).charAt(0).toUpperCase();
+  return LETTERS.includes(c) ? c : '';
+};
+
+/** "All", then A to Z: the letter chosen pressed, the letters without a surname greyed out. */
+function letterBar(present) {
+  const button = (letter, label) => `<button type="button" data-act="reg-letter" data-letter="${letter}" aria-pressed="${S.regLetter === letter}"`
+    + `${letter && !present.has(letter) ? ' disabled' : ''}>${label}</button>`;
+  return `<nav class="reg-letters" aria-label="${t('reg.letters')}">${button('', t('reg.allLetters'))}`
+    + LETTERS.map((l) => button(l, l)).join('') + '</nav>';
 }

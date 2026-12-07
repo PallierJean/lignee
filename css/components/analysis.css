@@ -1796,3 +1796,39 @@
   color: var(--muted);
   margin-left: 4px;
 }
+
+/* Register: the surnames by initial, A to Z */
+.reg-letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0 0 10px;
+}
+
+.reg-letters button {
+  min-width: 28px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: .8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reg-letters button:hover:not(:disabled) {
+  border-color: var(--line);
+}
+
+.reg-letters button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.reg-letters button:disabled {
+  opacity: .35;
+  cursor: default;
+}
