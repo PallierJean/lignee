@@ -36,8 +36,20 @@ l'arbre.
   double-clic rend la largeur par défaut. La largeur est gardée avec les préférences d'affichage :
   `sideW` pour la fiche, `wideW` pour le panneau large (0 : la largeur par défaut).
 - Le panneau replié, un bouton (`#peek`) rappelle la personne au centre et rouvre sa fiche.
-- La fiche commence par des liens vers ses parties (faits, famille, sources, notes, galerie) ; la
-  galerie est la dernière.
+- La fiche commence par un bandeau (`.rec-band`) : portrait, nom complet avec le nom de jeune
+  fille, années, date et lieu de naissance et de décès (avec le lien Archives), âge.
+- Viennent ensuite des liens vers ses parties (identité, vie, famille, sources, notes,
+  recherches, galerie) ; la galerie est la dernière.
+- **À vérifier** (`toCheckOf()` dans `model/sources.js`) : un encadré sous le bandeau reprend les
+  lignes des notes de la fiche qui parlent d'un acte ou d'un écart (« Acte de baptême (…) : … »,
+  « …, et non … », « au lieu de »…) et les lignes « À noter : » des notes de ses documents. Une
+  remarque recopiée dans les notes n'apparaît qu'une fois, avec un lien vers la lecture de l'acte.
+- **Sa vie** (`lifeOf()` dans `model/timeline.js`) : une frise verticale et compacte, naissance,
+  unions, naissances des enfants, événements et décès, avec l'âge de la personne ; un nom mène à la
+  fiche du proche, « Frise complète » ouvre la vue Frise de l'analyse.
+- **Sources** : les actes avec image en vignettes, dans l'ordre de la vie ; une vignette ouvre la
+  fenêtre de lecture (image, texte lu, texte en français moderne), et deux pastilles disent ce qui
+  existe déjà (texte lu, texte moderne). La liste des sources suit, sans les images.
 
 ## Barre d'outils
 

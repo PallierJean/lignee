@@ -276,3 +276,49 @@ export const orphanSources = (candidates) => {
   const used = citedSources();
   return [...new Set(candidates)].filter((sid) => sid && !used.has(sid) && S.sources.has(sid));
 };
+
+/** A line of a note that flags something: "À noter : …" (or "To note: …"). */
+const NOTE_LINE = /^\s*(?:à noter|a noter|to note)[ \u00a0\u202f]?:(.+)$/iu;
+/** Words of a discrepancy: "et non", "au lieu de", "instead of", "écart"… */
+const GAP_WORDS = /\bet non\b|\bau lieu de\b|\bplutôt que\b|\binstead of\b|\brather than\b|écart|discordan|contradi|incohéren|inconsisten|mismatch/iu;
+
+/** The lines of a document's note that start with "À noter :", without those words. */
+export function noteFlags(note) {
+  return String(note || '').split('\n').map((l) => NOTE_LINE.exec(l)).filter(Boolean).map((m) => m[1].trim()).filter(Boolean);
+}
+
+/**
+ * The lines of a record's notes that tell of a discrepancy found in an act ("la mère y est nommée
+ * Lucie, et non Lucienne"); a line merely quoting an act ("Acte de décès : déclaré par son fils")
+ * is information, not something to check.
+ */
+export function notesGaps(notes) {
+  return String(notes || '').split('\n').map((l) => l.trim())
+    .filter((l) => l && (GAP_WORDS.test(l) || NOTE_LINE.test(l)))
+    .map((l) => (NOTE_LINE.exec(l) || [, l])[1].trim());
+}
+
+/**
+ * What to check on the record of `id`: the discrepancies its notes tell of, then the lines
+ * "À noter :" of its documents' notes. [{ text, source?, title? }]: `source` is the document's id.
+ * A remark of a document also copied into the record's notes shows once, with its document.
+ */
+export function toCheckOf(id, { people = S.people, unions = S.unions, sources = S.sources } = {}) {
+  const p = people.get(id);
+  if (!p) return [];
+  const out = notesGaps(p.notes).map((text) => ({ text }));
+  const done = new Set();
+  for (const s of sourcesOfPerson(id, { people, unions, sources })) {
+    const key = s.source || s.id;
+    if (done.has(key)) continue;
+    done.add(key);
+    for (const text of noteFlags(s.note)) {
+      const doc = { source: s.source || '', title: s.title || '' };
+      const twin = out.find((x) => x.text === text || (!x.source && x.text.includes(text)));
+      if (twin) {
+        if (!twin.source) Object.assign(twin, doc);
+      } else out.push({ text, ...doc });
+    }
+  }
+  return out;
+}

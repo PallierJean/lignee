@@ -248,6 +248,11 @@ const CLICK_ACTIONS = {
 
   // Analysis
   'analysis-view': (el) => A.setAnalysisView(el.dataset.view),
+  // From the strip of a life on the record: its full timeline
+  'time-open': () => {
+    A.setSpace('analysis');
+    A.setAnalysisView('time');
+  },
   'cal-month': (el) => A.shiftMonth(+el.dataset.d),
   'kin-open': (el) => A.openKin(el.dataset.id),
   'kin-show': () => A.showKin(),

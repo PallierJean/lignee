@@ -1,6 +1,6 @@
 /** Timeline of a person or their close family, with historical landmarks. */
 import { S } from '../state.js';
-import { yearOf, longDate } from '../utils/dates.js';
+import { yearOf, longDate, dateBounds } from '../utils/dates.js';
 import { t, getLang } from '../i18n.js';
 import { P, fullName, birthFullName, partnersOf, childrenOf, siblingsOf, eventsOf, eventLabel, isDead, unionTypeLabel, UNION_ENDS } from './people.js';
 import { HISTORY } from './history-data.js';
@@ -76,4 +76,39 @@ export function timelineOf(id, family, now = new Date()) {
     if (year >= first && year <= last) rows.push({ year, kind: 'history', label: getLang() === 'fr' ? fr : en, date: '' });
   }
   return rows.sort((a, b) => a.year - b.year || (a.kind === 'history') - (b.kind === 'history'));
+}
+
+/** In the same year: the birth first, the death last, the rest by date. */
+const LIFE_ORDER = { birth: 0, union: 1, child: 1, event: 1, death: 2 };
+
+/**
+ * The person's own life, for the strip of their record: their birth, unions (and how they ended),
+ * events, their children's births and their death. Rows { year, kind: 'birth'|'union'|'child'|
+ * 'event'|'death', label, date, id? } in date order; `id` is the other person of a union or the child.
+ */
+export function lifeOf(id) {
+  const p = P(id);
+  if (!p) return [];
+  const rows = [];
+  const add = (kind, date, label, who) => {
+    const year = yearOf(date);
+    const b = dateBounds(date);
+    if (year) rows.push({ year, at: b && Number.isFinite(b.lo) ? b.lo : year * 10000, kind, label, date: longDate(date), ...(who ? { id: who } : {}) });
+  };
+  add('birth', p.birthDate, t('birth'));
+  for (const { id: other, uid } of partnersOf(id)) {
+    const u = uid && S.unions.get(uid);
+    if (!u) continue;
+    const q = P(other);
+    add('union', u.date, `${unionTypeLabel(u) || t('union')} · ${fullName(q)}`, other);
+    if (UNION_ENDS.includes(u.end)) add('event', u.endDate, `${t('ue.' + u.end)} · ${fullName(q)}`, other);
+  }
+  for (const c of childrenOf(id)) {
+    const q = P(c);
+    add('child', q.birthDate, t('time.ctx.birth', t(`time.rel.child.${q.sex === 'F' ? 'f' : 'm'}`), fullName(q)), c);
+  }
+  for (const e of eventsOf(p)) add('event', e.date, [eventLabel(e), e.note].filter(Boolean).join(' : '));
+  add('death', p.deathDate, t('death'));
+  return rows.sort((a, b) => a.year - b.year || LIFE_ORDER[a.kind] - LIFE_ORDER[b.kind] || a.at - b.at)
+    .map(({ at, ...r }) => r);
 }
