@@ -279,8 +279,6 @@ export const orphanSources = (candidates) => {
 
 /** A line of a note that flags something: "À noter : …" (or "To note: …"). */
 const NOTE_LINE = /^\s*(?:à noter|a noter|to note)[ \u00a0\u202f]?:(.+)$/iu;
-/** A line of a record's notes about an act: "Acte de baptême (1850) : …", "Census 1906: …". */
-const ACT_LINE = /^(?:acte|act|registre|register|recensement|census)\b[^:]{0,160}:./iu;
 /** Words of a discrepancy: "et non", "au lieu de", "instead of", "écart"… */
 const GAP_WORDS = /\bet non\b|\bau lieu de\b|\bplutôt que\b|\binstead of\b|\brather than\b|écart|discordan|contradi|incohéren|inconsisten|mismatch/iu;
 
@@ -289,10 +287,14 @@ export function noteFlags(note) {
   return String(note || '').split('\n').map((l) => NOTE_LINE.exec(l)).filter(Boolean).map((m) => m[1].trim()).filter(Boolean);
 }
 
-/** The lines of a record's notes that tell of an act or of a discrepancy found in one. */
+/**
+ * The lines of a record's notes that tell of a discrepancy found in an act ("la mère y est nommée
+ * Lucie, et non Lucienne"); a line merely quoting an act ("Acte de décès : déclaré par son fils")
+ * is information, not something to check.
+ */
 export function notesGaps(notes) {
   return String(notes || '').split('\n').map((l) => l.trim())
-    .filter((l) => l && (ACT_LINE.test(l) || GAP_WORDS.test(l) || NOTE_LINE.test(l)))
+    .filter((l) => l && (GAP_WORDS.test(l) || NOTE_LINE.test(l)))
     .map((l) => (NOTE_LINE.exec(l) || [, l])[1].trim());
 }
 

@@ -48,7 +48,7 @@ describe('fiche : vie, actes et écarts', () => {
     assert.deepEqual(noteFlags('vue 3\nÀ noter : rature.\nà noter : âge faux'), ['rature.', 'âge faux']);
     assert.deepEqual(noteFlags(''), []);
     assert.deepEqual(notesGaps('Gentil.\nActe de mariage : témoin oublié\nSon âge au lieu de celui du père\nÀ noter : surnom'),
-      ['Acte de mariage : témoin oublié', 'Son âge au lieu de celui du père', 'surnom']);
+      ['Son âge au lieu de celui du père', 'surnom'], 'une ligne qui cite un acte sans écart n’est pas à vérifier');
   });
 
   test('à vérifier : les écarts de la fiche, une remarque recopiée une fois, avec son acte', () => {
