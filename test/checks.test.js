@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test, describe } from 'node:test';
-import { findIssues, findCycles, tidyPatches } from '../js/model/checks.js';
+import { findIssues, findCycles, tidyPatches, bySeverity, SEVERITIES } from '../js/model/checks.js';
 import { example, loadTree, person } from './helpers.js';
 
 const NOW = new Date(2026, 9, 30);
@@ -95,6 +95,20 @@ describe('vérification de cohérence', () => {
     ], [{ a: 'f', b: 'w' }, { a: 'm', b: 'h1' }, { a: 'm', b: 'h2' }]);
     const found = findIssues(NOW).map((x) => [x.code, ...x.ids]);
     assert.deepEqual(found, [['motherMissing', 'c', 'w', 'f']]); // m a deux conjoints : pas de supposition
+  });
+
+  test('trois niveaux : erreurs, puis points à vérifier, puis informations', () => {
+    assert.deepEqual(SEVERITIES, ['error', 'warn', 'info']);
+    loadTree([
+      person('f', { sex: 'M', deceased: true, birthDate: '1700' }),
+      person('w', { sex: 'F', deceased: true }),
+      person('c', { fatherId: 'f', birthDate: '1790', deceased: true }),
+      person('b', { birthDate: '1900', deathDate: '1850' }),
+    ], [{ a: 'f', b: 'w' }]);
+    const found = findIssues(NOW);
+    assert.deepEqual(found.map((x) => [x.code, x.level]), [['deathBeforeBirth', 'error'], ['parentTooOld', 'warn'], ['motherMissing', 'info']]);
+    const mixed = [{ level: 'info' }, { level: 'error' }, { level: 'warn' }].sort(bySeverity);
+    assert.deepEqual(mixed.map((x) => x.level), ['error', 'warn', 'info']);
   });
 
   test('marié sans conjoint ; « en couple » sans conjoint n’est pas signalé', () => {

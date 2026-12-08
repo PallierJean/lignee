@@ -616,19 +616,6 @@
   padding: 5px 12px;
 }
 
-/* Duplicates */
-.dup-names {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.dup-names small {
-  color: var(--muted);
-  font-family: var(--f-mono);
-  font-size: .75rem;
-}
-
 .chk .hint {
   color: var(--muted);
   font-size: .8125rem;
@@ -3085,22 +3072,117 @@
   position: relative;
 }
 
-/* ---------- Checks: one quiet row per point, its level as a mark on the left ---------- */
+/* ---------- Checks: the points by level, a counter for each at the top; each row its badge and its actions ---------- */
+.chk-sum {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.chk-count {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.chk-count:hover {
+  border-color: var(--accent);
+}
+
+.chk-count .chk-ico {
+  grid-row: span 2;
+}
+
+.chk-count b {
+  font-family: var(--f-display);
+  font-size: 1.375rem;
+  line-height: 1;
+}
+
+.chk-count small {
+  font-size: .75rem;
+  color: var(--muted);
+}
+
+.chk-count.zero {
+  opacity: .55;
+  pointer-events: none;
+}
+
 .chk-part h3 {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.chk-dot {
-  width: 8px;
-  height: 8px;
+/* The level: a sign in a disc, and its word in the badge */
+.chk-ico {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  background: var(--warn);
+  font-size: .8125rem;
+  font-weight: 700;
+  font-style: normal;
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
 }
 
-.chk-part.error .chk-dot {
-  background: var(--danger);
+.error > .chk-ico {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+}
+
+.info > .chk-ico {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  font-family: var(--f-display);
+}
+
+.chk-sev {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px 2px 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.chk-sev .chk-ico {
+  width: 20px;
+  height: 20px;
+  font-size: .6875rem;
+}
+
+/* In the heading of a list, the sign alone: the word is the heading */
+.chk-part h3 .chk-sev {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0;
+  gap: 0;
+}
+
+.chk-part h3 .chk-sev .chk-ico {
+  width: 26px;
+  height: 26px;
+  font-size: .8125rem;
 }
 
 .chk-list {
@@ -3115,7 +3197,7 @@
 
 .chk-row {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
+  grid-template-columns: 7.5rem minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
@@ -3129,21 +3211,8 @@
   background: color-mix(in srgb, var(--accent) 6%, transparent);
 }
 
-.chk-ico {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  font-size: .8125rem;
-  font-weight: 700;
-  color: var(--warn);
-  background: color-mix(in srgb, var(--warn) 16%, transparent);
-}
-
-.chk-row.error .chk-ico {
-  color: var(--danger);
-  background: color-mix(in srgb, var(--danger) 16%, transparent);
+.chk-row > .chk-sev {
+  justify-self: start;
 }
 
 .chk-msg p {
@@ -3163,23 +3232,255 @@
 
 .chk-acts {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: 6px;
 }
 
-/* "Ignore": quiet until the row is under the mouse */
 .chk-x {
-  color: var(--muted);
-  opacity: .55;
-}
-
-.chk-row:hover .chk-x,
-.chk-x:focus-visible {
-  opacity: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .chk-restore {
   margin-top: 10px;
+}
+
+/* A phone: the badge above the message, the actions under it */
+@media (max-width: 640px) {
+  .chk-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .chk-acts {
+    justify-content: flex-start;
+  }
+}
+
+/* ---------- Duplicates: each pair side by side, field by field ---------- */
+.dup-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 12px;
+  font-size: .8125rem;
+  color: var(--muted);
+}
+
+.dup-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dup-cards {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+}
+
+.dup-card {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.dup-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.dup-why {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dup-why li {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: .75rem;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.dup-tally {
+  margin-left: auto;
+  font-size: .75rem;
+  color: var(--muted);
+}
+
+.dup-cmp {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: .875rem;
+}
+
+.dup-cmp th,
+.dup-cmp td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.dup-cmp thead th {
+  vertical-align: bottom;
+}
+
+.dup-cmp thead th:first-child {
+  width: 30%;
+}
+
+.dup-cmp tbody th {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.dup-cmp tbody th .dup-mark {
+  margin-right: 8px;
+}
+
+.dup-cmp tr.differ td {
+  background: color-mix(in srgb, var(--warn) 9%, transparent);
+  font-weight: 600;
+}
+
+.dup-cmp tr.same td {
+  color: var(--muted);
+}
+
+.dup-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 400;
+}
+
+.dup-who img {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.dup-who > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dup-who .link {
+  font-weight: 600;
+  text-align: left;
+}
+
+.dup-n,
+.dup-who small {
+  font-size: .6875rem;
+  color: var(--muted);
+}
+
+.dup-n {
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.dup-who small {
+  font-family: var(--f-mono);
+}
+
+/* The sign of a comparison: = agrees, ≠ differs, + on one side only */
+.dup-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: .75rem;
+  font-weight: 700;
+  vertical-align: middle;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--muted) 14%, transparent);
+}
+
+.dup-mark.same {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 16%, transparent);
+}
+
+.dup-mark.differ {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 18%, transparent);
+}
+
+.dup-empty {
+  color: var(--muted);
+}
+
+.dup-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.dup-foot .quiet {
+  margin-left: auto;
+}
+
+/* A phone: the field's name on its own line above the two values */
+@media (max-width: 640px) {
+  .dup-cmp,
+  .dup-cmp thead,
+  .dup-cmp tbody {
+    display: block;
+  }
+
+  .dup-cmp tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .dup-cmp th,
+  .dup-cmp td {
+    border: 0;
+  }
+
+  .dup-cmp thead th:first-child {
+    display: none;
+  }
+
+  .dup-cmp tbody th {
+    grid-column: 1 / -1;
+    padding-bottom: 0;
+  }
+
+  .dup-who img {
+    display: none;
+  }
+
+  .dup-foot .quiet {
+    margin-left: 0;
+  }
 }
 
 /* Nothing to check: a calm confirmation */

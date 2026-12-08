@@ -6,7 +6,7 @@
 import { S } from '../state.js';
 import { dateBounds } from '../utils/dates.js';
 import { P, reindex } from './people.js';
-import { findIssues } from './checks.js';
+import { findIssues, bySeverity } from './checks.js';
 import { findDuplicates } from './duplicates.js';
 
 export const DRAFT_ID = '\u0000draft';
@@ -55,5 +55,5 @@ export function draftIssues(e, now = new Date()) {
     const v = String((!u.removed && u.date) || '').trim();
     if (v && !dateBounds(v)) found.push({ code: 'notADate', level: 'warn', ids: [id], n: v });
   }
-  return found.sort((a, b) => (a.level === b.level ? 0 : a.level === 'error' ? -1 : 1));
+  return found.sort(bySeverity);
 }

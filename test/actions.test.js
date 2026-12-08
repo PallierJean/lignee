@@ -1398,7 +1398,7 @@ describe('cohérence : profession mal écrite', () => {
     S.analysis = 'checks';
     renderSide();
     assert.match(html('paneAnalysis'), /profession peut-être mal écrite, « Enseignante » \?/);
-    assert.match(html('paneAnalysis'), /data-act="chk-occupation" data-id="a" data-value="Enseignante">Corriger/);
+    assert.match(html('paneAnalysis'), /data-act="chk-occupation" data-id="a" data-value="Enseignante" title="[^"]*">Corriger/);
     await A.fixOccupation('a', 'Enseignante');
     assert.equal(S.people.get('a').occupation, 'Enseignante');
     assert.doesNotMatch(html('paneAnalysis'), /mal écrite/);

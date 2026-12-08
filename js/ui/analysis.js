@@ -6,10 +6,10 @@ import { $, esc, setHTML } from '../utils/dom.js';
 import { t, getLang } from '../i18n.js';
 import { P, fullName, longName, photoOf, avatarOf, isDead, queryWords, matchesWords, lifeYears, eventLabel, allMedia, sourcesOf, factLabel, photoSrc, SOURCE_KINDS, ARCHIVE_KIND, surname, maiden, given } from '../model/people.js';
 import { relationship } from '../model/kinship.js';
-import { currentIssues, tidyPatches } from '../model/checks.js';
+import { currentIssues, tidyPatches, SEVERITIES } from '../model/checks.js';
 import { treeStats } from '../model/stats.js';
 import { datesOfDay, datesOfMonth } from '../model/ephemerides.js';
-import { findDuplicates } from '../model/duplicates.js';
+import { findDuplicates, sideBySide } from '../model/duplicates.js';
 import { ignoredPairs, ignoredIssues, issueKey, browserRequested } from '../services/dup-ignore.js';
 import { timelineOf } from '../model/timeline.js';
 import { placeFields, placeValue } from './form.js';
@@ -119,6 +119,26 @@ function kinView() {
 
 /* ---------- Consistency ---------- */
 
+/** Each level: its sign (never the colour alone) and the label of its badge. */
+const SEV_MARKS = { error: ['✕', 'chk.sevError'], warn: ['!', 'chk.sevWarn'], info: ['i', 'chk.sevInfo'] };
+
+/** The level of an issue as a badge: sign and word. */
+const sevBadge = (level) => `<span class="chk-sev ${level}"><span class="chk-ico" aria-hidden="true">${SEV_MARKS[level][0]}</span>${t(SEV_MARKS[level][1])}</span>`;
+
+/** The fix of an issue, when there is one: the spelling suggested, the Places view, or the record's form. */
+function issueFix(x) {
+  if (!S.canWrite) return '';
+  const id = esc(x.ids[0]);
+  if (x.code === 'occupationTypo') {
+    return `<button class="btn small primary" type="button" data-act="chk-occupation" data-id="${id}" data-value="${esc(x.n)}" title="${esc(t('chk.fixTo', x.n))}">${t('chk.fix')}</button>`;
+  }
+  if (x.code === 'placeDept') return `<button class="btn small" type="button" data-act="analysis-view" data-view="places">${t('chk.fixPlace')}</button>`;
+  return `<button class="btn small" type="button" data-act="person-edit" data-id="${id}">${t('chk.edit')}</button>`;
+}
+
+const ICON_IGNORE = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 8s2.2-4 6-4 6 4 6 4-2.2 4-6 4-6-4-6-4z" fill="none" stroke="currentColor" stroke-width="1.3"/>'
+  + '<circle cx="8" cy="8" r="1.8" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="m2.5 13.5 11-11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+
 function issueHTML(x) {
   // The people named in the message are links to their record; any other one follows it
   const named = x.code === 'cycle' ? x.ids : x.ids.slice(0, 2);
@@ -126,14 +146,14 @@ function issueHTML(x) {
   const other = x.ids[1] && x.code !== 'cycle' ? personLink(x.ids[1]) : '';
   const detail = x.n && x.n.type ? eventLabel(x.n) : x.n;
   const more = x.ids.filter((id) => !named.includes(id));
-  const fix = x.code === 'occupationTypo' && S.canWrite
-    ? `<button class="btn small" type="button" data-act="chk-occupation" data-id="${esc(x.ids[0])}" data-value="${esc(x.n)}">${t('chk.fix')}</button>` : '';
-  return `<li class="chk-row ${x.level}"><span class="chk-ico" aria-hidden="true">${x.level === 'error' ? '✕' : '!'}</span>`
+  const who = esc(fullName(P(x.ids[0])));
+  return `<li class="chk-row ${x.level}">${sevBadge(x.level)}`
     + `<div class="chk-msg"><p>${t('chk.' + x.code, names, other, typeof detail === 'string' ? esc(detail) : detail)}</p>`
     + (more.length ? `<small>${t('chk.also')} ${more.map(personLink).join(', ')}</small>` : '') + '</div>'
-    + `<div class="chk-acts">${fix}<button class="icon-btn small chk-x" type="button" data-act="chk-ignore" data-key="${esc(issueKey(x))}" title="${t('chk.ignore')}" aria-label="${t('chk.ignore')}">`
-    + '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 8s2.2-4 6-4 6 4 6 4-2.2 4-6 4-6-4-6-4z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="1.8" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="m2.5 13.5 11-11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>'
-    + '</button></div></li>';
+    + `<div class="chk-acts">${issueFix(x)}`
+    + `<button class="btn small quiet" type="button" data-act="person-open" data-id="${esc(x.ids[0])}" title="${who}">${t('chk.open')}</button>`
+    + `<button class="btn small quiet chk-x" type="button" data-act="chk-ignore" data-key="${esc(issueKey(x))}">${ICON_IGNORE}<span>${t('chk.ignore')}</span></button>`
+    + '</div></li>';
 }
 
 /** Issues of the open tree, less those the user dismissed; and how many were. */
@@ -151,6 +171,7 @@ function recordsTidy() {
     + `<button class="btn small" type="button" data-act="tidy">${t('chk.tidy')}</button></div>` : '';
 }
 
+/** The points by level: a counter for each at the top, leading to its list; errors first. */
 function checksView() {
   const { shown: issues, hidden } = shownIssues();
   const restore = hidden ? `<p class="hint an-hint chk-restore">${t('chk.hidden', hidden)} <button class="link" type="button" data-act="chk-restore">${t('chk.restore')}</button></p>` : '';
@@ -158,15 +179,15 @@ function checksView() {
     return `${recordsTidy()}<div class="empty-state ok"><span class="ok-ico" aria-hidden="true">✓</span><h3>${t('chk.none')}</h3>`
       + `<p>${t('chk.scope')}</p></div>${restore}`;
   }
-  const part = (level) => {
-    const list = issues.filter((x) => x.level === level);
-    return list.length
-      ? `<section class="rel chk-part ${level}"><h3><span class="chk-dot" aria-hidden="true"></span>${t('chk.' + level)} <span class="n">${list.length}</span></h3>`
-        + `<ul class="chk-list">${list.map(issueHTML).join('')}</ul></section>`
-      : '';
-  };
-  const count = (level) => issues.filter((x) => x.level === level).length;
-  return noteLine('chkInfo', t('chk.summary', count('error'), count('warn')), t('chk.scope')) + recordsTidy() + part('error') + part('warn') + restore;
+  const by = Object.fromEntries(SEVERITIES.map((level) => [level, issues.filter((x) => x.level === level)]));
+  const counts = `<nav class="chk-sum" aria-label="${t('chk.levels')}">` + SEVERITIES.map((level) => `<a class="chk-count ${level}${by[level].length ? '' : ' zero'}" href="#chk-${level}">`
+    + `<span class="chk-ico" aria-hidden="true">${SEV_MARKS[level][0]}</span><b>${by[level].length}</b><small>${t('chk.' + level)}</small></a>`).join('') + '</nav>';
+  const part = (level) => (by[level].length
+    ? `<section class="rel chk-part ${level}" id="chk-${level}"><h3>${sevBadge(level)}<span>${t('chk.' + level)}</span> <span class="n">${by[level].length}</span></h3>`
+      + `<ul class="chk-list">${by[level].map(issueHTML).join('')}</ul></section>`
+    : '');
+  return noteLine('chkInfo', t('chk.summary', by.error.length, by.warn.length, by.info.length), t('chk.scope'))
+    + counts + recordsTidy() + SEVERITIES.map(part).join('') + restore;
 }
 
 /* ---------- Places ---------- */
@@ -1148,17 +1169,45 @@ function calView() {
 
 /* ---------- Duplicates ---------- */
 
+/** How two values compare: a sign and a word, never the colour alone. */
+const DUP_MARKS = { same: '=', differ: '≠', only: '+' };
+
+const dupMark = (state) => `<span class="dup-mark ${state}" title="${t('dup.' + state)}"><span aria-hidden="true">${DUP_MARKS[state]}</span><span class="sr">${t('dup.' + state)}</span></span>`;
+
+/** A record's value in the comparison: people as links, a dash when empty. */
+function dupValue(field, v) {
+  if (Array.isArray(v) ? !v.length : !v) return '<span class="dup-empty" aria-hidden="true">—</span>';
+  if (Array.isArray(v)) return v.map(personLink).join(', ');
+  return esc(field === 'sex' ? t('sex.' + v) : v);
+}
+
+/** A pair, side by side: the two records in columns, field by field, what agrees and what differs marked. */
+function dupCard(x) {
+  const rows = sideBySide(x.a, x.b);
+  const tally = (state) => rows.filter((r) => r.state === state).length;
+  const head = (id, n) => {
+    const p = P(id);
+    return `<th scope="col"><div class="dup-who"><img src="${esc(photoOf(p) || avatarOf(p.sex))}" alt="">`
+      + `<div><span class="dup-n">${t('dup.record', n)}</span>${personLink(id)}<small>${esc(lifeYears(p))}</small></div></div></th>`;
+  };
+  const keep = (a, b, n) => (S.canWrite
+    ? `<button class="btn small" type="button" data-act="dup-merge" data-keep="${esc(a)}" data-drop="${esc(b)}">${t('dup.keep', n)}</button>` : '');
+  return `<li class="dup-card"><div class="dup-top"><ul class="dup-why">${x.reasons.map((r) => `<li>${t(r)}</li>`).join('')}</ul>`
+    + `<span class="dup-tally">${t('dup.tally', tally('same'), tally('differ'))}</span></div>`
+    + `<table class="dup-cmp"><thead><tr><th scope="col"><span class="sr">${t('dup.field')}</span></th>${head(x.a, 1)}${head(x.b, 2)}</tr></thead><tbody>`
+    + rows.map((r) => `<tr class="${r.state}"><th scope="row">${dupMark(r.state)}${t('dup.f.' + r.field)}</th>`
+      + `<td>${dupValue(r.field, r.a)}</td><td>${dupValue(r.field, r.b)}</td></tr>`).join('')
+    + '</tbody></table>'
+    + `<div class="dup-foot">${keep(x.a, x.b, 1)}${keep(x.b, x.a, 2)}`
+    + `<button class="btn small quiet" type="button" data-act="dup-ignore" data-key="${esc(x.key)}">${t('dup.ignore')}</button></div></li>`;
+}
+
 function dupsView() {
   const pairs = findDuplicates(ignoredPairs());
   if (!pairs.length) return `<p class="okmsg an-ok">✓ ${t('dup.none')} ${infoTip('dupInfo', `<span class="ip">${t('dup.scope')}</span>`)}</p>`;
-  const who = (id, n) => `<span><span class="tag-n">${n}</span> ${personLink(id)} <small>${esc(lifeYears(P(id)))}</small></span>`;
-  const keep = (a, b, n) => (S.canWrite
-    ? `<button class="btn small" type="button" data-act="dup-merge" data-keep="${esc(a)}" data-drop="${esc(b)}">${t('dup.keep', n)}</button>` : '');
-  return noteLine('dupInfo', t('dup.summary', pairs.length), t('dup.scope')) + '<ul class="chks">' + pairs.map((x) => '<li class="chk">'
-    + `<div class="dup-names">${who(x.a, 1)}${who(x.b, 2)}</div>`
-    + `<p class="hint">${x.reasons.map((r) => t(r)).join(' · ')}</p>`
-    + `<div class="row-btns">${keep(x.a, x.b, 1)}${keep(x.b, x.a, 2)}`
-    + `<button class="btn small quiet" type="button" data-act="dup-ignore" data-key="${esc(x.key)}">${t('dup.ignore')}</button></div></li>`).join('') + '</ul>';
+  const legend = `<p class="dup-legend">${Object.keys(DUP_MARKS).map((state) => `<span>${dupMark(state)}<span aria-hidden="true">${t('dup.' + state)}</span></span>`).join('')}</p>`;
+  return noteLine('dupInfo', t('dup.summary', pairs.length), t('dup.scope'), t('dup.mergeHint')) + legend
+    + `<ul class="dup-cards">${pairs.map(dupCard).join('')}</ul>`;
 }
 
 /* ---------- Timeline ---------- */

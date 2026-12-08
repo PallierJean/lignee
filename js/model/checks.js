@@ -1,9 +1,10 @@
 /**
- * Consistency check: what cannot be true (errors) or is very
- * unlikely (to check). Imprecise dates are only flagged if the inconsistency
- * is certain; free-text dates are not checked.
+ * Consistency check: what cannot be true (errors), is very unlikely (to check)
+ * or is worth a look (information: a likely typo, a missing link or death).
+ * Imprecise dates are only flagged if the inconsistency is certain; free-text
+ * dates are not checked.
  *
- * An issue: { code, level: 'error' | 'warn', ids, n }; `ids`: people involved,
+ * An issue: { code, level: 'error' | 'warn' | 'info', ids, n }; `ids`: people involved,
  * the main one first; `n`: age or date cited. Texts in i18n.js ("chk.<code>").
  */
 import { S } from '../state.js';
@@ -14,6 +15,12 @@ import { P, eventsOf, isDead, partnersOf, childrenOf, birthSurname, dataVersion 
 import { placeUses, parsePlace } from './places.js';
 import { placeDepartmentIssue, departmentsText, communesLoaded } from './communes.js';
 import { t, getLang } from '../i18n.js';
+
+/** The levels, the most serious first: certainly wrong, unlikely, worth a look (a suggestion). */
+export const SEVERITIES = ['error', 'warn', 'info'];
+
+/** Sort order of issues: errors first, then the points to check, then the suggestions. */
+export const bySeverity = (a, b) => SEVERITIES.indexOf(a.level) - SEVERITIES.indexOf(b.level);
 
 const MIN_PARENT = 12;   // minimum age of a parent or at a union
 const MAX_MOTHER = 55;   // age at a child's birth
@@ -86,7 +93,7 @@ export function findIssues(now = new Date()) {
 
   for (const [id, p] of S.people) {
     const occupation = p.occupation && occupationTypoFix(p.occupation);
-    if (occupation) add('occupationTypo', 'warn', [id], occupation);
+    if (occupation) add('occupationTypo', 'info', [id], occupation);
     const birth = dateBounds(p.birthDate);
     const death = dateBounds(p.deathDate);
     const events = eventsOf(p);
@@ -132,17 +139,17 @@ export function findIssues(now = new Date()) {
       if (!other || partners[0].id === id || other.sex === sex) continue;
       const ob = dateBounds(other.birthDate);
       if (birth && ob && ob.lo > birth.hi) continue;
-      add(missing === 'motherId' ? 'motherMissing' : 'fatherMissing', 'warn', [id, partners[0].id, p[key]]);
+      add(missing === 'motherId' ? 'motherMissing' : 'fatherMissing', 'info', [id, partners[0].id, p[key]]);
     }
 
-    if (WITH_UNION.has(p.situation) && !partnersOf(id).length) add('situationNoUnion', 'warn', [id]);
+    if (WITH_UNION.has(p.situation) && !partnersOf(id).length) add('situationNoUnion', 'info', [id]);
 
     // Person with no known death: from their birth, or failing that their first child's
     if (!isDead(p)) {
       const kids = childrenOf(id).map((c) => dateBounds(P(c).birthDate)).filter(Boolean);
       const age = birth ? yearsBetween(birth.hi, today)
         : kids.length ? yearsBetween(Math.min(...kids.map((k) => k.hi)), today) + MIN_PARENT : 0;
-      if (age > MAX_LIVING) add('livingTooOld', 'warn', [id], age);
+      if (age > MAX_LIVING) add('livingTooOld', 'info', [id], age);
     }
 
     const father = P(p.fatherId);
@@ -154,7 +161,7 @@ export function findIssues(now = new Date()) {
       const mother = P(p.motherId);
       const hers = mother ? nameKey(birthName(p.motherId) || birthSurname(mother.fatherId, mother.motherId)) : '';
       const both = hers ? [his + hers, hers + his] : [];
-      if (own && his && own !== his && !both.includes(own)) add('nameNotFather', 'warn', [id, p.fatherId], birthName(id));
+      if (own && his && own !== his && !both.includes(own)) add('nameNotFather', 'info', [id, p.fatherId], birthName(id));
     }
 
     for (const e of events) {
@@ -190,7 +197,7 @@ export function findIssues(now = new Date()) {
     if (issue) add('placeDept', 'warn', [...u.ids].slice(0, 1), t('chk.placeDeptDetail', u.name, parsePlace(u.name).city, departmentsText(issue.expected), u.n));
   }
 
-  return out.sort((a, b) => (a.level === b.level ? 0 : a.level === 'error' ? -1 : 1));
+  return out.sort(bySeverity);
 }
 
 /**
