@@ -2476,37 +2476,38 @@
 
 /* ---------- Statistics: a dashboard ---------- */
 .st-board {
+  --st-grid: color-mix(in srgb, var(--line) 70%, transparent);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
-/* The figures that matter, large, in tiles */
+/* The figures that matter, compact, in tiles */
 .st-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
 }
 
 .st-tile {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 14px 16px;
+  gap: 1px;
+  padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--surface);
 }
 
 .st-big {
   font-family: var(--f-display);
-  font-size: 2.25rem;
+  font-size: 1.75rem;
   line-height: 1.1;
-  color: var(--accent);
+  color: var(--ink);
 }
 
 .st-label {
-  font-size: .8125rem;
+  font-size: .75rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: .06em;
@@ -2514,7 +2515,7 @@
 }
 
 .st-sub {
-  font-size: .8125rem;
+  font-size: .75rem;
   color: var(--muted);
 }
 
@@ -2523,7 +2524,7 @@
   display: flex;
   gap: 2px;
   height: 6px;
-  margin-top: 8px;
+  margin-top: 6px;
   border-radius: 3px;
   overflow: hidden;
   background: var(--line);
@@ -2534,17 +2535,25 @@
   height: 100%;
 }
 
+/* The two series of the charts: men and women, the card outlines' colors */
 .st-split .m,
-.st-track.m i {
+.st-key.m,
+.st-pyr-side.m i,
+.st-dot.m,
+.st-thin.m i {
   background: var(--male);
 }
 
 .st-split .f,
-.st-track.f i {
+.st-key.f,
+.st-pyr-side.f i,
+.st-dot.f,
+.st-thin.f i {
   background: var(--female);
 }
 
 .st-card {
+  min-width: 0;
   margin: 0;
   padding: 14px 16px;
   border: 1px solid var(--line);
@@ -2559,38 +2568,206 @@
 .st-pair {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-  gap: 16px;
+  gap: 14px;
 }
 
-/* Births over time: thin columns on a baseline, a year under some of them */
+/* Legend: a key in the series' color, the label in the text's */
+.st-legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: .8125rem;
+  color: var(--ink);
+}
+
+.st-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.st-key {
+  display: inline-block;
+  width: 12px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.st-key.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.st-key.all {
+  height: 6px;
+  background: var(--accent);
+}
+
+/* Hover (or tap, or focus) on a mark: its detail in a bubble, in the text's colors */
+.st-tip {
+  position: relative;
+  outline-offset: 1px;
+}
+
+.st-tip:hover::after,
+.st-tip:focus::after {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 20;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: .75rem;
+  font-weight: 400;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.st-tip:hover,
+.st-tip:focus {
+  background-color: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+/* Tick labels of an axis, from 0 to the last tick */
+.st-scale {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--f-mono);
+  font-size: .625rem;
+  color: var(--muted);
+}
+
+/* Ages at death: men to the left, women to the right of the bands */
+.st-pyr {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.st-pyr-row {
+  display: grid;
+  grid-template-columns: 1fr 4.2em 1fr;
+  align-items: center;
+  min-height: 16px;
+  border-radius: 4px;
+}
+
+.st-pyr-head {
+  margin-bottom: 4px;
+}
+
+.st-pyr-head .st-legend {
+  margin: 0;
+}
+
+.st-pyr-head .st-legend:first-child {
+  justify-content: flex-end;
+}
+
+.st-pyr-age {
+  font-family: var(--f-mono);
+  font-size: .6875rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.st-pyr-head .st-pyr-age {
+  font-family: var(--f-body);
+}
+
+.st-pyr-side {
+  display: flex;
+  height: 12px;
+  background-image: linear-gradient(to right, var(--st-grid) 1px, transparent 1px);
+}
+
+.st-pyr-side.m {
+  justify-content: flex-end;
+  background-image: linear-gradient(to left, var(--st-grid) 1px, transparent 1px);
+  background-position: right;
+}
+
+.st-pyr-side i {
+  display: block;
+  height: 100%;
+}
+
+.st-pyr-side.m i {
+  border-radius: 4px 0 0 4px;
+}
+
+.st-pyr-side.f i {
+  border-radius: 0 4px 4px 0;
+}
+
+.st-pyr-axis {
+  margin-top: 2px;
+}
+
+/* Births over time: thin columns on gridlines, the count axis on the left */
+.st-colchart {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px;
+  padding-bottom: 18px;
+}
+
+.st-scale.y {
+  flex-direction: column;
+  height: 160px;
+  text-align: right;
+}
+
+.st-scale.y span,
+.st-scale.x span {
+  height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
 .st-cols {
   display: flex;
   align-items: flex-end;
   gap: 2px;
   height: 160px;
-  padding-bottom: 18px;
+  border-bottom: 1px solid var(--muted);
+  background-image: linear-gradient(to bottom, var(--st-grid) 1px, transparent 1px);
 }
 
 .st-col {
-  position: relative;
   flex: 1;
+  min-width: 0;
   height: 100%;
   display: flex;
   align-items: flex-end;
+  border-radius: 4px 4px 0 0;
 }
 
+.st-col {
+  justify-content: center;
+}
+
+/* Thin marks: a column never wider than 24px, however few the decades */
 .st-col i {
   display: block;
   width: 100%;
-  min-height: 2px;
+  max-width: 24px;
+  min-height: 1px;
   border-radius: 4px 4px 0 0;
   background: var(--accent);
-  opacity: .85;
-}
-
-.st-col:hover i {
-  opacity: 1;
-  background: var(--halo);
 }
 
 .st-col small {
@@ -2601,6 +2778,195 @@
   font-size: .625rem;
   color: var(--muted);
   white-space: nowrap;
+}
+
+/* The first and last columns keep their bubble inside the card */
+.st-col:nth-child(-n+3)::after {
+  left: 0;
+  transform: none;
+}
+
+.st-col:nth-last-child(-n+3)::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+/* Lifespan by generation: a thin bar for everyone, a dot for men and women, one age axis */
+.st-life {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.st-life-row {
+  display: grid;
+  grid-template-columns: 2.2em 1fr 2.6em;
+  align-items: center;
+  gap: 8px;
+  min-height: 18px;
+  border-radius: 4px;
+}
+
+.st-life-g,
+.st-life-v {
+  font-family: var(--f-mono);
+  font-size: .75rem;
+}
+
+.st-life-g {
+  color: var(--muted);
+}
+
+.st-life-v {
+  text-align: right;
+  color: var(--ink);
+}
+
+.st-life-track {
+  position: relative;
+  height: 14px;
+  background-image: linear-gradient(to right, var(--st-grid) 1px, transparent 1px);
+}
+
+.st-life-track i {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: 6px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+}
+
+.st-dot {
+  position: absolute;
+  top: 2px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.st-life-axis {
+  min-height: 12px;
+  font-size: .625rem;
+  color: var(--muted);
+}
+
+.st-life-axis > span:last-child {
+  text-align: right;
+}
+
+.st-scale.x span {
+  justify-content: center;
+  width: 0;
+  height: auto;
+}
+
+/* A chart's numbers as a table, folded under it */
+.st-table {
+  margin-top: 10px;
+  font-size: .8125rem;
+}
+
+.st-table summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.st-table-wrap {
+  overflow-x: auto;
+  margin-top: 6px;
+}
+
+.st-table table {
+  border-collapse: collapse;
+  min-width: 100%;
+}
+
+.st-table th,
+.st-table td {
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.st-table th:first-child {
+  text-align: left;
+}
+
+.st-table thead th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.st-table tbody th {
+  font-weight: 400;
+}
+
+/* Given names: a card per century, men and women side by side */
+.st-centuries {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+}
+
+.st-century {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.st-century h4 {
+  margin: 0 0 8px;
+  font-family: var(--f-display);
+  font-weight: 400;
+}
+
+.st-names-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.st-names-col .st-legend {
+  margin-bottom: 4px;
+  font-size: .75rem;
+  color: var(--muted);
+}
+
+.st-names-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  font-size: .8125rem;
+}
+
+.st-names-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 6px;
+}
+
+.st-thin {
+  grid-column: 1 / -1;
+  display: block;
+  height: 3px;
+  margin-top: 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--line) 55%, transparent);
+}
+
+.st-thin i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
 }
 
 /* Rankings: position, name, bar beside it, count */
@@ -2649,64 +3015,11 @@
   background: var(--accent);
 }
 
-.st-rank li:first-child .st-track i {
-  background: var(--halo);
-}
-
 .st-n {
   font-family: var(--f-mono);
   font-size: .8125rem;
   text-align: right;
   color: var(--ink);
-}
-
-/* Generations: a column each, its people above, children per parent below */
-.st-gens {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  min-height: 170px;
-}
-
-.st-gen {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  max-width: 80px;
-}
-
-.st-gen-n {
-  font-family: var(--f-mono);
-  font-size: .8125rem;
-}
-
-.st-gen-bar {
-  display: flex;
-  align-items: flex-end;
-  width: 100%;
-  height: 110px;
-}
-
-.st-gen-bar i {
-  display: block;
-  width: 100%;
-  min-height: 2px;
-  border-radius: 4px 4px 0 0;
-  background: var(--accent);
-}
-
-.st-gen small {
-  display: block;
-  height: 1.3em;
-  font-size: .75rem;
-  line-height: 1.3;
-  color: var(--muted);
-}
-
-.st-gen .st-kids:not(:empty)::before {
-  content: "↳ ";
 }
 
 /* Ancestors found: a funnel, each generation's bar centred, as full as it is found */
@@ -2750,20 +3063,32 @@
   text-align: right;
 }
 
-/* Longevity: everyone, men, women */
-.st-life {
-  display: grid;
-  grid-template-columns: 8em 1fr auto;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
-  font-size: .875rem;
-}
+/* On a phone: smaller tiles, a narrower middle column, shorter columns */
+@media (max-width: 640px) {
+  .st-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
-.st-life b {
-  font-weight: 600;
-  text-align: right;
-  white-space: nowrap;
+  .st-big {
+    font-size: 1.5rem;
+  }
+
+  .st-card {
+    padding: 12px;
+  }
+
+  .st-pyr-row {
+    grid-template-columns: 1fr 3.6em 1fr;
+  }
+
+  .st-scale.y,
+  .st-cols {
+    height: 120px;
+  }
+
+  .st-rank li {
+    grid-template-columns: 1.5em minmax(0, 8em) 1fr 2.5em;
+  }
 }
 
 /* ---------- Filters in one panel: chips, search, letters ---------- */
