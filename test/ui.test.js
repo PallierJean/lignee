@@ -284,7 +284,13 @@ describe('onglet Analyse', () => {
     assert.ok(stats.includes('Lieux les plus cités'));
     assert.match(stats, /<div class="st-tile"><span class="st-big">\d+<\/span><span class="st-label">Personnes<\/span>/, 'les grands chiffres en tuiles');
     assert.ok(stats.includes('Naissances au fil du temps'));
-    assert.match(stats, /class="st-col" title="\d{4}–\d{4} : \d+ naissances?"/, 'une colonne par décennie, son détail au survol');
+    assert.match(stats, /class="st-col st-tip" tabindex="-1" data-tip="\d{4}–\d{4} : \d+ naissances?"/, 'une colonne par décennie, son détail au survol');
+    assert.match(stats, /<div class="st-pyr" role="img" aria-label="Âge au décès">/, 'la pyramide des âges au décès');
+    assert.match(stats, /<li><i class="st-key m" aria-hidden="true"><\/i>Hommes · \d+<\/li>/, 'sa légende, en couleur de texte');
+    assert.match(stats, /data-tip="G1 : \d+ ans en moyenne sur \d+ personnes?/, 'la longévité par génération');
+    assert.ok(stats.includes('Prénoms les plus fréquents par siècle') && stats.includes('XXe siècle'), 'les prénoms par siècle');
+    assert.equal(stats.match(/<details class="st-table"><summary>Voir en tableau<\/summary>/g).length, 3, 'chaque graphique a son tableau');
+    assert.match(stats, /<th scope="row">G1<\/th><td>\d+<\/td>/, 'tableau des générations');
     S.calMonth = 6;
     const cal = view('cal');
     assert.ok(cal.includes('juin'));

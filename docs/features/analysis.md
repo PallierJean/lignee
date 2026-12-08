@@ -153,10 +153,26 @@ une flèche en bas à droite remonte en haut des longues listes (`ui/to-top.js`)
   fiche » la met au centre de l'arbre, où la recherche se coche, se modifie ou se supprime.
   `treeTasks`, `groupTasks` et `countByKind` dans `model/tasks.js`. Dans la recherche de
   l'en-tête, la commande « Analyse › Recherches à faire » y mène.
-- **Statistiques** : un tableau de bord, les grands chiffres en tuiles puis les naissances par
-  décennie (par quart de siècle au-delà de 250 ans : `births` dans `model/stats.js`), le détail de
-  chaque colonne au survol, la longévité, la part des fiches complètes, les hommes et les femmes,
-  les noms et les lieux les plus cités.
+- **Statistiques** : un tableau de bord. Les grands chiffres en tuiles compactes (personnes,
+  hommes et femmes, unions, générations, longévité moyenne et vie la plus longue, ascendants
+  trouvés), puis des graphiques en HTML et CSS, calculés dans `model/stats.js` :
+  - la pyramide des âges au décès (`agePyramid`), par tranche de dix ans, les hommes à gauche,
+    les femmes à droite, sur une seule échelle ; les personnes de sexe non précisé sont comptées
+    à part ;
+  - la longévité par génération de « Tout l'arbre » (`lifeByGeneration`) : une barre fine pour
+    l'âge moyen au décès, un point pour les hommes et un pour les femmes ;
+  - les naissances par décennie (par quart de siècle au-delà de 250 ans : `births`), en colonnes
+    sur un axe gradué (`niceTicks`) ;
+  - les prénoms les plus fréquents par siècle de naissance (`namesByCentury`), le premier prénom
+    seulement, hommes et femmes côte à côte ;
+  - les noms de naissance et les lieux les plus cités, et les ascendants trouvés génération par
+    génération.
+
+  Chaque graphique a sa légende dès qu'il a deux séries (les textes restent dans les couleurs du
+  texte, les couleurs des hommes et des femmes sont celles des cartes), le détail d'une barre ou
+  d'une ligne au survol, au toucher ou au focus (`data-tip`), et ses chiffres dans un tableau
+  dépliable « Voir en tableau » (accessibilité). Le tableau des générations reprend aussi le nombre
+  de personnes et d'enfants par parent.
 - **Éphémérides** (dates exactes seulement ; un 29 février se fête le 28 les années non
   bissextiles) : aujourd'hui en feuille de calendrier, les personnes du jour en cartes avec leur
   portrait, puis les 7 prochains jours ; le mois, entre ses flèches, compte ses naissances, unions et

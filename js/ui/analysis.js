@@ -7,7 +7,7 @@ import { t, getLang } from '../i18n.js';
 import { P, fullName, longName, photoOf, avatarOf, isDead, queryWords, matchesWords, lifeYears, eventLabel, allMedia, sourcesOf, factLabel, photoSrc, SOURCE_KINDS, ARCHIVE_KIND, surname, maiden, given } from '../model/people.js';
 import { relationship } from '../model/kinship.js';
 import { currentIssues, tidyPatches, SEVERITIES } from '../model/checks.js';
-import { treeStats } from '../model/stats.js';
+import { treeStats, niceTicks } from '../model/stats.js';
 import { datesOfDay, datesOfMonth } from '../model/ephemerides.js';
 import { findDuplicates, sideBySide } from '../model/duplicates.js';
 import { ignoredPairs, ignoredIssues, issueKey, browserRequested } from '../services/dup-ignore.js';
@@ -1037,10 +1037,30 @@ export function restartInsee() {
 
 /* ---------- Statistics ---------- */
 
-function statsView() {
-  const st = treeStats();
+const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+const share = (v, top) => +((v / top) * 100).toFixed(2);
+
+/** A card of the dashboard: its title with an optional ⓘ note, then its body. */
+const statCard = (title, body, info = '', cls = '') => `<section class="rel st-card${cls}"><h3>${title}${info ? ' ' + info : ''}</h3>${body}</section>`;
+
+/** Legend of a chart with several series: a key in the series' color, the label in the text's. */
+const statLegend = (items) => '<ul class="st-legend">' + items.map(([cls, label]) => `<li><i class="st-key ${cls}" aria-hidden="true"></i>${label}</li>`).join('') + '</ul>';
+
+/** A chart's numbers as a table, folded under it: `head` the column titles, each row's first cell its header. */
+const statTable = (head, rows) => `<details class="st-table"><summary>${t('stat.table')}</summary><div class="st-table-wrap"><table>`
+  + `<thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>`
+  + rows.map((r) => '<tr>' + r.map((c, i) => (i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`)).join('') + '</tr>').join('')
+  + '</tbody></table></div></details>';
+
+/** Tick labels of an axis, spread from 0 to the last tick; `reverse` for an axis that grows leftwards or upwards. */
+const statScale = (ticks, cls, reverse = false) => `<span class="st-scale ${cls}" aria-hidden="true">${(reverse ? [...ticks].reverse() : ticks).map((v) => `<span>${v}</span>`).join('')}</span>`;
+
+/** Gridlines behind a plot, one per tick: a background repeated once per step. */
+const gridStyle = (ticks, vertical) => `background-size:${vertical ? `100% ${100 / (ticks.length - 1)}%` : `${100 / (ticks.length - 1)}% 100%`}`;
+
+/** The headline figures, as compact tiles. */
+function statTiles(st) {
   const long = st.longevity;
-  const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
   // The ancestors found over all the generations climbed, as a share of the places to fill
   const found = st.completeness.reduce((n, r) => n + r.found, 0);
   const expected = st.completeness.reduce((n, r) => n + r.expected, 0);
@@ -1050,56 +1070,115 @@ function statsView() {
   // Men and women in one bar, each part as wide as its share
   const split = st.people ? `<span class="st-split" title="${esc(t('stat.men'))} ${st.sexes.M} · ${esc(t('stat.women'))} ${st.sexes.F}">`
     + `<i class="m" data-style="width:${pct(st.sexes.M, st.people)}%"></i><i class="f" data-style="width:${pct(st.sexes.F, st.people)}%"></i></span>` : '';
-  const tiles = tile(st.people, t('stat.people'), t('stat.sexLine', st.sexes.M, st.sexes.F, st.sexes.U), split)
+  const sexes = [long.M !== null ? `♂ ${Math.round(long.M)}` : '', long.F !== null ? `♀ ${Math.round(long.F)}` : ''].filter(Boolean).join(' · ');
+  return '<div class="st-tiles">' + tile(st.people, t('stat.people'), t('stat.sexLine', st.sexes.M, st.sexes.F, st.sexes.U), split)
     + tile(st.unions, t('stat.unions'), t('stat.livingLine', st.living))
     + tile(st.generations.length, t('stat.gensTile'), years ? t('stat.yearsLine', years[0], Math.min(years[1], new Date().getFullYear())) : '')
-    + (long.n ? tile(t('stat.ageBig', Math.round(long.all)), t('stat.longevity'), [long.M !== null ? `♂ ${Math.round(long.M)}` : '', long.F !== null ? `♀ ${Math.round(long.F)}` : ''].filter(Boolean).join(' · ')) : '')
-    + (expected ? tile(pct(found, expected) + ' %', t('stat.complete'), t('stat.completeLine', st.completeness.length)) : '');
-  let html = `<div class="st-tiles">${tiles}</div>`;
+    + (long.n ? tile(t('stat.ageBig', Math.round(long.all)), t('stat.longevity'), [sexes, t('stat.oldestShort', long.oldest.age)].filter(Boolean).join(' · ')) : '')
+    + (expected ? tile(pct(found, expected) + ' %', t('stat.complete'), t('stat.completeLine', st.completeness.length)) : '') + '</div>';
+}
 
-  // Births decade after decade: columns, the busiest the highest
-  if (st.births.length > 1) {
-    const max = Math.max(...st.births.map((b) => b.n), 1);
-    const every = Math.ceil(st.births.length / 12); // a year written under one column in `every`
-    html += `<section class="rel st-card"><h3>${t('stat.births')}</h3><div class="st-cols" role="img" aria-label="${esc(t('stat.births'))}">`
-      + st.births.map((b, i) => `<span class="st-col" title="${esc(t('stat.birthsBar', b.from, b.to, b.n))}"><i data-style="height:${(b.n / max) * 100}%"></i>`
-        + `<small>${i % every ? '' : b.from}</small></span>`).join('') + '</div></section>';
-  }
+/** Ages at death as a pyramid: a band of ten years per row, the oldest on top, men left, women right, one scale. */
+function pyramidCard({ pyramid, longevity: long }) {
+  const title = t('stat.pyramid');
+  if (!pyramid.bands.length) return statCard(title, `<p class="unknown">${t('stat.noLong')}</p>`);
+  const bands = [...pyramid.bands].reverse();
+  const ticks = niceTicks(Math.max(...bands.flatMap((b) => [b.M, b.F])));
+  const top = ticks.at(-1);
+  const grid = gridStyle(ticks, false);
+  const sum = (k) => bands.reduce((n, b) => n + b[k], 0);
+  const side = (cls, n) => `<span class="st-pyr-side ${cls}" data-style="${grid}"><i data-style="width:${share(n, top)}%"></i></span>`;
+  const rows = bands.map((b) => `<div class="st-pyr-row st-tip" tabindex="-1" data-tip="${esc(t('stat.pyrRow', b.from, b.to, b.M, b.F))}">`
+    + side('m', b.M) + `<span class="st-pyr-age">${t('stat.band', b.from, b.to)}</span>` + side('f', b.F) + '</div>').join('');
+  const head = `<div class="st-pyr-row st-pyr-head">${statLegend([['m', `${t('stat.men')} · ${sum('M')}`]])}`
+    + `<span class="st-pyr-age">${t('stat.ageBand')}</span>${statLegend([['f', `${t('stat.women')} · ${sum('F')}`]])}</div>`;
+  const axis = `<div class="st-pyr-row st-pyr-axis">${statScale(ticks, 'm', true)}<span></span>${statScale(ticks, 'f')}</div>`;
+  const notes = [t('stat.longN', long.n), pyramid.other ? t('stat.pyrOther', pyramid.other) : '', t('stat.oldest', personLink(long.oldest.id), long.oldest.age)];
+  return statCard(title, `<div class="st-pyr" role="img" aria-label="${esc(title)}">${head}${rows}${axis}</div>`
+    + `<p class="hint an-hint">${notes.filter(Boolean).join(' ')}</p>`
+    + statTable([t('stat.ageBand'), t('stat.men'), t('stat.women')], pyramid.bands.map((b) => [t('stat.band', b.from, b.to), b.M, b.F])),
+  infoTip('pyrInfo', `<span class="ip">${t('stat.pyramidHint')}</span>`));
+}
 
-  // Names and places side by side
-  const ranked = (rows) => {
+/** Births decade after decade: thin columns on one count axis, the detail of each on hover. */
+function birthsCard({ births }) {
+  if (births.length < 2) return '';
+  const title = t('stat.births');
+  const ticks = niceTicks(Math.max(...births.map((b) => b.n)));
+  const top = ticks.at(-1);
+  const every = Math.ceil(births.length / 8); // a year written under one column in `every`
+  const cols = births.map((b, i) => `<span class="st-col st-tip" tabindex="-1" data-tip="${esc(t('stat.birthsBar', b.from, b.to, b.n))}">`
+    + `<i data-style="height:${share(b.n, top)}%"></i><small>${i % every ? '' : b.from}</small></span>`).join('');
+  return statCard(title, `<div class="st-colchart" role="img" aria-label="${esc(title)}">${statScale(ticks, 'y', true)}`
+    + `<div class="st-cols" data-style="${gridStyle(ticks, true)}">${cols}</div></div>`
+    + statTable([t('stat.period'), t('stat.birthsN')], births.map((b) => [t('stat.band', b.from, b.to), b.n])));
+}
+
+/** Average age at death per generation: a bar for everyone, a dot for men and one for women, on one age axis. */
+function lifeGensCard({ lifeGens, generations }) {
+  if (!lifeGens.some((r) => r.n)) return '';
+  const title = t('stat.lifeGen');
+  const ticks = niceTicks(Math.max(...lifeGens.flatMap((r) => [r.all, r.M, r.F]).filter((v) => v !== null)));
+  const top = ticks.at(-1);
+  const grid = gridStyle(ticks, false);
+  const age = (v) => (v === null ? '—' : Math.round(v));
+  const dot = (cls, v) => (v === null ? '' : `<b class="st-dot ${cls}" data-style="left:${share(v, top)}%"></b>`);
+  const rows = lifeGens.map((r) => {
+    const tip = r.n ? [t('stat.lifeRow', r.gen, age(r.all), r.n), r.M !== null ? t('stat.lifeSex', t('stat.men'), age(r.M)) : '',
+      r.F !== null ? t('stat.lifeSex', t('stat.women'), age(r.F)) : ''].filter(Boolean).join(' · ') : `${t('stat.genShort', r.gen)} · —`;
+    return `<div class="st-life-row st-tip" tabindex="-1" data-tip="${esc(tip)}"><span class="st-life-g">${t('stat.genShort', r.gen)}</span>`
+      + `<span class="st-life-track" data-style="${grid}">${r.n ? `<i data-style="width:${share(r.all, top)}%"></i>` : ''}${dot('m', r.M)}${dot('f', r.F)}</span>`
+      + `<span class="st-life-v">${age(r.all)}</span></div>`;
+  }).join('');
+  const axis = `<div class="st-life-row st-life-axis"><span></span>${statScale(ticks, 'x')}<span>${t('stat.yearsUnit')}</span></div>`;
+  const gens = new Map(generations.map((g) => [g.gen, g]));
+  const table = statTable([t('stat.genCol'), t('stat.people'), t('stat.agesKnown'), t('stat.avg'), t('stat.men'), t('stat.women'), t('stat.kids')],
+    lifeGens.map((r) => {
+      const g = gens.get(r.gen) || { people: 0, parents: 0 };
+      return [t('stat.genShort', r.gen), g.people, r.n, age(r.all), age(r.M), age(r.F), g.parents ? decimal(g.children / g.parents) : '—'];
+    }));
+  return statCard(title, statLegend([['all', t('stat.longAll')], ['m dot', t('stat.men')], ['f dot', t('stat.women')]])
+    + `<div class="st-life" role="img" aria-label="${esc(title)}">${rows}${axis}</div>${table}`,
+  infoTip('lifeGenInfo', `<span class="ip">${t('stat.lifeGenHint')}</span>`));
+}
+
+/** The most frequent first given names, a card per century, men and women side by side. */
+function namesCard({ names }) {
+  if (!names.length) return '';
+  const list = (cls, label, rows) => {
     const max = Math.max(...rows.map((r) => r.n), 1);
-    return '<ol class="st-rank">' + rows.map((r, i) => `<li><span class="st-pos">${i + 1}</span><span class="st-name" title="${esc(r.name)}">${esc(r.name)}</span>`
-      + `<span class="st-track"><i data-style="width:${(r.n / max) * 100}%"></i></span><span class="st-n">${r.n}</span></li>`).join('') + '</ol>';
+    return `<div class="st-names-col">${statLegend([[cls, label]])}`
+      + (rows.length ? '<ol class="st-names-list">' + rows.map((r) => `<li><span class="st-name" title="${esc(r.name)}">${esc(r.name)}</span><span class="st-n">${r.n}</span>`
+        + `<span class="st-thin ${cls}"><i data-style="width:${share(r.n, max)}%"></i></span></li>`).join('') + '</ol>' : '<p class="unknown">—</p>') + '</div>';
   };
-  const pair = [st.surnames.length ? `<section class="rel st-card"><h3>${t('stat.surnames')}</h3>${ranked(st.surnames)}</section>` : '',
-    st.places.length ? `<section class="rel st-card"><h3>${t('stat.places')}</h3>${ranked(st.places)}</section>` : ''].join('');
-  if (pair) html += `<div class="st-pair">${pair}</div>`;
+  const centuries = names.map((c) => `<div class="st-century"><h4>${t('stat.century', c.from)}</h4><div class="st-names-cols">`
+    + list('m', t('stat.men'), c.M) + list('f', t('stat.women'), c.F) + '</div></div>').join('');
+  return statCard(t('stat.names'), `<div class="st-centuries">${centuries}</div>`, infoTip('namesInfo', `<span class="ip">${t('stat.namesHint')}</span>`));
+}
 
-  // Generations: people in each, and children per parent; ancestors found as a funnel
-  const gmax = Math.max(...st.generations.map((g) => g.people), 1);
-  const gens = st.generations.length ? `<section class="rel st-card"><h3>${t('stat.gens')} ${infoTip('gensInfo', `<span class="ip">${t('stat.gensHint')}</span>`)}</h3><div class="st-gens">`
-    + st.generations.map((g) => `<div class="st-gen" title="${esc(t('stat.genLine', g.people, g.parents ? decimal(g.children / g.parents) : ''))}">`
-      + `<span class="st-gen-n">${g.people}</span><span class="st-gen-bar"><i data-style="height:${(g.people / gmax) * 100}%"></i></span>`
-      + `<small>${t('stat.genShort', g.gen)}</small><small class="st-kids">${g.parents ? decimal(g.children / g.parents) : ''}</small></div>`).join('')
-    + '</div></section>' : '';
-  const funnel = st.completeness.length ? `<section class="rel st-card"><h3>${t('stat.complete')} ${infoTip('completeInfo', `<span class="ip">${t('stat.completeHint', name(S.focus))}</span>`)}</h3><div class="st-funnel">`
-    + st.completeness.map((r) => `<div class="st-fun-row" title="${t('percent', Math.round(r.pct * 10) / 10)}"><span class="st-fun-gen">${t('stat.genShort', r.gen)}</span>`
-      + `<span class="st-fun-track"><i data-style="width:${r.pct}%"></i></span><span class="st-fun-n">${t('stat.completeRow', r.found, r.expected)}</span></div>`).join('')
-    + '</div></section>' : '';
-  if (gens || funnel) html += `<div class="st-pair">${gens}${funnel}</div>`;
+/** Ranking of names or places: position, name, bar beside it, count. */
+function statRanked(rows) {
+  const max = Math.max(...rows.map((r) => r.n), 1);
+  return '<ol class="st-rank">' + rows.map((r, i) => `<li><span class="st-pos">${i + 1}</span><span class="st-name" title="${esc(r.name)}">${esc(r.name)}</span>`
+    + `<span class="st-track"><i data-style="width:${share(r.n, max)}%"></i></span><span class="st-n">${r.n}</span></li>`).join('') + '</ol>';
+}
 
-  // Longevity: men and women side by side, and the oldest
-  if (long.n) {
-    const lmax = Math.max(long.M || 0, long.F || 0, long.all || 0, 1);
-    const row = (label, v, cls) => (v === null ? '' : `<div class="st-life"><span>${label}</span><span class="st-track ${cls}"><i data-style="width:${(v / lmax) * 100}%"></i></span><b>${t('about', decimal(v))}</b></div>`);
-    html += `<section class="rel st-card"><h3>${t('stat.longevity')}</h3>`
-      + row(t('stat.longAll'), long.all, '') + row(t('stat.men'), long.M, 'm') + row(t('stat.women'), long.F, 'f')
-      + `<p class="hint an-hint">${t('stat.longN', long.n)}<br>${t('stat.oldest', personLink(long.oldest.id), long.oldest.age)}</p></section>`;
-  } else {
-    html += `<section class="rel st-card"><h3>${t('stat.longevity')}</h3><p class="unknown">${t('stat.noLong')}</p></section>`;
-  }
-  return `<div class="st-board">${html}</div>`;
+/** Ancestors found as a funnel, each generation's bar centred, as full as it is found. */
+const funnelCard = ({ completeness }) => (completeness.length ? statCard(t('stat.complete'), '<div class="st-funnel">'
+  + completeness.map((r) => `<div class="st-fun-row" title="${t('percent', Math.round(r.pct * 10) / 10)}"><span class="st-fun-gen">${t('stat.genShort', r.gen)}</span>`
+    + `<span class="st-fun-track"><i data-style="width:${r.pct}%"></i></span><span class="st-fun-n">${t('stat.completeRow', r.found, r.expected)}</span></div>`).join('')
+  + '</div>', infoTip('completeInfo', `<span class="ip">${t('stat.completeHint', name(S.focus))}</span>`)) : '');
+
+/**
+ * A dashboard: the headline figures in tiles, then the charts (ages at death, lifespan by
+ * generation, births over time, given names by century), each with its table, then the rankings.
+ */
+function statsView() {
+  const st = treeStats();
+  const ranks = [st.surnames.length ? statCard(t('stat.surnames'), statRanked(st.surnames)) : '',
+    st.places.length ? statCard(t('stat.places'), statRanked(st.places)) : '', funnelCard(st)].join('');
+  return `<div class="st-board">${statTiles(st)}<div class="st-pair">${pyramidCard(st)}${lifeGensCard(st)}</div>`
+    + birthsCard(st) + namesCard(st) + (ranks ? `<div class="st-pair">${ranks}</div>` : '') + '</div>';
 }
 
 /* ---------- Anniversaries ---------- */
