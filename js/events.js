@@ -19,6 +19,7 @@ import { renderRegister } from './ui/register.js';
 import {
   startLocate, placeRowValue, startInsee, restartInsee, inseeSendCode, inseeSendAuth, inseeOtherEmail, copyActs, exportActsCsv, findActsHall, findAllActsHalls, setActsCc, setActsKind, setActsStatus, setActsType, setActsQuery, setActsLetter, askedPatches, remindPatches, setLibraryFilter, setLibraryLetter, renderAnalysis, VIEWS, actTask, setTasksFilter,
 } from './ui/analysis.js';
+import { setGallery } from './ui/gallery.js';
 import { departmentHint, departmentFromCity } from './ui/form.js';
 import {
   openMedia, openArchive, archiveToGallery, askArchiveDelete, closeMedia, stepMedia, showMediaSide, placePin, cancelPin, addTag, removeTag, highlightTag, editCaption, saveCaption, openDraftMedia, askMediaDelete, askMediaArchive, archiveMedia, deleteMedia, cropMedia, addGalleryPhotos, onTagFind, pickFirstTag, setMediaBack, acceptGuesses, dismissGuess, pickFace } from './ui/media.js';
@@ -211,6 +212,8 @@ const CLICK_ACTIONS = {
   'acts-letter': (el) => setActsLetter(el.dataset.letter),
   'to-top': () => scrollListTop(),
   'lib-kind': (el) => setLibraryFilter(el.dataset.key),
+  'gal-kind': (el) => { setGallery({ kind: el.dataset.key }); renderAnalysis(); },
+  'gal-by': (el) => { setGallery({ by: el.dataset.key }); renderAnalysis(); },
   'lib-letter': (el) => setLibraryLetter(el.dataset.letter),
   'place-letter': (el) => {
     S.placeLetter = S.placeLetter === el.dataset.letter ? '' : el.dataset.letter;
