@@ -8,9 +8,11 @@ import { S } from '../state.js';
 import { $, esc, setHTML } from '../utils/dom.js';
 import { t } from '../i18n.js';
 import { photoSrc, SOURCE_KINDS } from '../model/people.js';
-import { readingOf, modernText } from '../model/sources.js';
+import { readingOf, modernText, cropLines } from '../model/sources.js';
+import { cropFree } from './crop-free.js';
+import { photoFolders } from '../model/photo-folders.js';
 import { listenButton } from './listen.js';
-import { opUpdate, beginAction, commitAction } from '../services/storage.js';
+import { opUpdate, beginAction, commitAction, storePhoto } from '../services/storage.js';
 import { checkHtr, canRead, readPhoto } from '../services/htr.js';
 import { emit } from '../services/notify.js';
 import { checkFill } from '../services/act-fill.js';
@@ -51,6 +53,8 @@ export function renderReading() {
       + `<button type="button" data-act="read-side" data-back="0" aria-pressed="${!cur.back}">${t('med.front')}</button>`
       + `<button type="button" data-act="read-side" data-back="1" aria-pressed="${cur.back}">${t('med.back')}</button></div>`
     : '';
+  // Cropping the side shown: a photo taken with the table around the act, a register's other page
+  const crop = S.canWrite ? `<button class="btn small" type="button" data-act="read-crop">${t('med.crop')}</button>` : '';
   // Each line read, as an invisible frame on the image: it lights up with its line of text
   const boxes = lines.map((l, i) => `<span class="rd-box" data-line="${i}" data-style="left:${l.box[0] * 100}%;top:${l.box[1] * 100}%;width:${l.box[2] * 100}%;height:${l.box[3] * 100}%"></span>`).join('');
   const reader = S.canWrite && canRead(ref);
@@ -76,7 +80,7 @@ export function renderReading() {
     + (reading || cur.busy || reader ? `<h3 class="rd-sub">${t('htr.show')}</h3>${text}` : '');
   // Filling the records from the act: the proposals above the text, the button below it
   text = fillSection(cur.sid) + text + fillButton(cur.sid);
-  setHTML($('#readCard'), `<div class="sheet-head"><h2 id="rdTitle">${esc(title)}</h2>${sides}`
+  setHTML($('#readCard'), `<div class="sheet-head"><h2 id="rdTitle">${esc(title)}</h2>${sides}${crop}`
     + `<button class="icon-btn" type="button" data-act="read-close" aria-label="${t('close')}">×</button></div>`
     + `<div class="rd-body"><div class="rd-pic"><img src="${esc(photoSrc(ref))}" alt="${esc(title)}">${boxes}</div>`
     + `<div class="rd-text">${text}</div></div>`);
@@ -188,6 +192,42 @@ export async function editLine(i, value) {
   const li = document.querySelector(`#readCard li[data-line="${i}"]`);
   if (li) li.className = 'ok on';
   emit('data');
+}
+
+/**
+ * Crops the side of the document shown (free frame): the cropped image replaces it, the lines
+ * read keep their place on it (those left outside go); one undoable action.
+ */
+export async function cropReading() {
+  const src = sourceOf();
+  if (!src || !S.canWrite) return;
+  const { sid, back } = cur;
+  const ref = imageOf(src, back);
+  let res;
+  try {
+    res = await cropFree(photoSrc(ref));
+  } catch (e) {
+    toast(e.message, true);
+    return;
+  }
+  if (!res) return;
+  const now = S.sources.get(sid);
+  if (!now || imageOf(now, back) !== ref) return; // the document changed meanwhile
+  const reading = readingOf(now, back);
+  beginAction('hist.mediaCrop');
+  try {
+    const photo = await storePhoto(res.photo, { given: now.title || now.kind || 'source' }, photoFolders(S).source(sid));
+    await opUpdate('sources', sid, {
+      [back ? 'back' : 'photo']: photo,
+      ...(reading ? { [keyOf(back)]: { ...reading, of: photo, lines: cleanLines(cropLines(reading.lines, res.rect)) } } : {}),
+    });
+  } catch (e) {
+    reportError(e);
+  } finally {
+    commitAction();
+    emit('data');
+  }
+  renderReading();
 }
 
 /* ---------- Reading every document not read yet ---------- */

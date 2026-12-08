@@ -45,7 +45,11 @@ Sans Kraken ou sans modèle, Lignée fonctionne comme avant et ne propose pas la
 - « Lire le texte de N documents », en haut de la vue Sources, lit l'un après l'autre tous ceux
   qui ne l'ont pas encore été ; « Arrêter » s'arrête après le document en cours.
 - La recherche de la vue Sources cherche aussi dans le texte lu.
-- Un texte lu sur une image remplacée depuis (recadrée, changée) ne compte plus.
+- « Recadrer », en haut de la fenêtre, recadre la face affichée (le même cadre libre que dans la
+  galerie) : l'image recadrée remplace l'ancienne, et les lignes déjà lues gardent leur place sur
+  elle (leurs cadres suivent, coupés au nouveau bord ; une ligne restée hors du cadre disparaît).
+  Ctrl+Z annule.
+- Un texte lu sur une image remplacée depuis par un autre moyen (changée sur la fiche) ne compte plus.
 
 ## Remplir les fiches d'après l'acte
 
