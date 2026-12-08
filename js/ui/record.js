@@ -1,14 +1,15 @@
 /** Detailed record of a person ("Record" tab). */
 import { S } from '../state.js';
 import { esc } from '../utils/dom.js';
-import { longDate } from '../utils/dates.js';
+import { longDate, yearOf } from '../utils/dates.js';
 import { t } from '../i18n.js';
 import {
   P, given, surname, maiden, fullName, photoOf, photoSrc, avatarOf, lifeYears, ageInfo,
   partnersOf, childrenOf, siblingsOf, isMinor, UNION_AGE, situationText, eventsOf, sourcesOf, eventLabel, factLabel, SOURCE_KINDS, mediaOf, mediaLabel, unionTypeLabel, unionCauseText, unionEndText,
 } from '../model/people.js';
-import { sourcesOfPerson, inLifeOrder, modernText } from '../model/sources.js';
-import { readLink } from './reading.js';
+import { sourcesOfPerson, inLifeOrder, modernText, readingOf, toCheckOf } from '../model/sources.js';
+import { lifeOf } from '../model/timeline.js';
+import { readLink, readSide } from './reading.js';
 import { listenButton } from './listen.js';
 import { occupationLabel } from '../model/occupations.js';
 import { parsePlace } from '../model/places.js';
@@ -56,10 +57,13 @@ function sourceSpeech(s, kind, fact, where) {
   return [head, modern || s.note || ''].filter(Boolean).join(' ');
 }
 
-/** A person's sources: certificate, supported fact, reference, note and document. */
-export function sourcesHTML(id) {
+/**
+ * A person's sources: certificate, supported fact, reference, note and document. `pics`: the
+ * images of the documents beside them (the record shows them apart, as thumbnails: see actsHTML).
+ */
+export function sourcesHTML(id, { pics = true } = {}) {
   const items = inLifeOrder(sourcesOfPerson(id)).map((s, i) => {
-    const img = photoSrc(s.photo);
+    const img = pics ? photoSrc(s.photo) : '';
     const back = photoSrc(s.back); // second side: a marriage contract, a two-sided certificate
     const kind = t('src.' + (SOURCE_KINDS.includes(s.kind) ? s.kind : 'other'));
     const where = [s.place, s.ref].map((x) => String(x || '').trim()).filter(Boolean).join(' · ');
@@ -73,6 +77,81 @@ export function sourcesHTML(id) {
       + `<div class="src-acts">${readLink(s.source, S.sources.get(s.source))}${listenButton('src:' + id + ':' + i, sourceSpeech(s, kind, fact, where))}</div></div></li>`;
   });
   return items.length ? `<ul class="srcs">${items.join('')}</ul>` : '';
+}
+
+/**
+ * The person's acts as thumbnails, in the order of their life, each document once: a tap opens
+ * the reading (ui/reading.js), its image beside the text read and the text in modern French.
+ * Marks tell which of the two there is.
+ */
+export function actsHTML(id) {
+  const seen = new Set();
+  const cells = inLifeOrder(sourcesOfPerson(id)).filter((s) => {
+    const key = s.source || s.id;
+    if (!photoSrc(s.photo) || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).map((s) => {
+    const src = (s.source && S.sources.get(s.source)) || null;
+    const kind = t('src.' + (SOURCE_KINDS.includes(s.kind) ? s.kind : 'other'));
+    const title = s.title || kind;
+    const sub = [factLabel(id, s.fact), s.role ? t('role.' + s.role) : ''].filter(Boolean).join(' · ');
+    const read = src && (readingOf(src) || readingOf(src, true));
+    const modern = modernText(src || s);
+    const marks = (read ? `<span class="act-mk">${t('rec.actRead')}</span>` : '')
+      + (modern ? `<span class="act-mk">${t('rec.actModern')}</span>` : '');
+    const body = `<img src="${esc(photoSrc(s.photo))}" alt="" loading="lazy">`
+      + `<span class="act-cap"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>`
+      + (marks ? `<span class="act-mks">${marks}</span>` : '');
+    // A document from before shared sources has no reading: its image is enlarged
+    return src
+      ? `<button class="act-th" type="button" data-act="read-open" data-source="${esc(s.source)}" data-back="${readSide(src) === 1 ? 1 : 0}"`
+        + ` title="${esc(t('rec.actOpen', title))}" aria-label="${esc(t('rec.actOpen', title))}">${body}</button>`
+      : `<div class="act-th"><img class="zoomable" src="${esc(photoSrc(s.photo))}" alt="${esc(title)}" data-act="photo-zoom">`
+        + `<span class="act-cap"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></div>`;
+  });
+  return cells.length ? `<div class="acts">${cells.join('')}</div>` : '';
+}
+
+/**
+ * "To check": the discrepancies the record's notes tell of and the remarks "À noter :" of its
+ * documents, in a callout under the header; a remark from a document opens its reading.
+ */
+export function toCheckHTML(id) {
+  const items = toCheckOf(id);
+  if (!items.length) return '';
+  const lis = items.map((x) => {
+    const src = x.source && S.sources.get(x.source);
+    const label = x.title || (src && src.title) || t('sources');
+    const doc = src && photoSrc(src.photo)
+      ? ` <button class="link rc-doc" type="button" data-act="read-open" data-source="${esc(x.source)}" data-back="${readSide(src) === 1 ? 1 : 0}">${esc(label)}</button>`
+      : x.title ? ` <small class="rc-doc">${esc(x.title)}</small>` : '';
+    return `<li>${esc(x.text)}${doc}</li>`;
+  }).join('');
+  return `<aside class="rec-check" aria-label="${esc(t('rec.check'))}"><h3><span class="rc-ico" aria-hidden="true">!</span>${t('rec.check')} <span class="n">${items.length}</span></h3>`
+    + `<ul>${lis}</ul><p class="hint">${t('rec.checkHint')}</p></aside>`;
+}
+
+const LIFE_SYMBOLS = { birth: '°', union: '×', child: '+', event: '•', death: '†' };
+
+/**
+ * The strip of a life on the record: birth, unions, children's births, events and death, with the
+ * age the person had then; a relative's name leads to their record.
+ */
+export function lifeHTML(id) {
+  const rows = lifeOf(id);
+  if (rows.length < 2) return '';
+  const born = yearOf(P(id).birthDate);
+  const items = rows.map((r) => {
+    const age = born && r.kind !== 'birth' && r.year >= born ? r.year - born : null;
+    const label = r.id && P(r.id)
+      ? `<button class="link" type="button" data-act="focus" data-id="${esc(r.id)}">${esc(r.label)}</button>`
+      : esc(r.label);
+    return `<li class="lf lf-${r.kind}"><span class="lf-y">${r.year}</span><span class="lf-dot" aria-hidden="true">${LIFE_SYMBOLS[r.kind]}</span>`
+      + `<span class="lf-l">${label}<small>${esc([r.date, age !== null ? t('time.at', age) : ''].filter(Boolean).join(' · '))}</small></span></li>`;
+  }).join('');
+  return `<section class="rel rec-life" data-rj="life"><h3>${t('rec.life')}</h3><ol class="lf-list">${items}</ol>`
+    + `<button class="link lf-all" type="button" data-act="time-open">${t('rec.lifeAll')}</button></section>`;
 }
 
 /** Button to another person, with their years and an optional note. */
@@ -227,7 +306,7 @@ export function recordHTML(id) {
   const avatar = photo ? '' : avatarOf(p.sex);
   const open = openTasks(p).length;
   // Summary at the top of the record, kept in view: a tap goes to that part
-  const parts = [['facts', t('rj.facts')], ['family', t('rj.family')],
+  const parts = [['facts', t('rj.facts')], ...(lifeOf(id).length > 1 ? [['life', t('rj.life')]] : []), ['family', t('rj.family')],
     ...(sourcesOfPerson(id).length ? [['sources', t('sources')]] : []),
     ...(p.notes ? [['notes', t('notes')]] : []),
     ...(tasksOf(p).length || S.canWrite ? [['tasks', t('task.title')]] : []),
@@ -238,25 +317,29 @@ export function recordHTML(id) {
       // The research still to do, counted discreetly
       + (to === 'tasks' && open ? ` <span class="n">${open}</span>` : '') + '</button>').join('') + '</nav>';
 
+  // Events and situation below the header; birth, death and age are in it
+  const rows = eventsOf(p).map((e) => `<div><dt>${esc(eventLabel(e))}</dt><dd>${fact(e.date, e.place)}${e.note ? `<small class="ev-note">${esc(e.note)}</small>` : ''}</dd></div>`)
+    .concat(situationText(p, id) ? [`<div><dt>${t('situation')}</dt><dd>${esc(situationText(p, id))}</dd></div>`] : []);
+  const years = lifeYears(p);
+  const vital = (sym, label, text) => `<li><span class="rv-s" title="${esc(label)}" aria-label="${esc(label)}">${sym}</span><span>${text}</span></li>`;
+
   let html = `<article class="record">
-    <div class="record-head">
+    <header class="record-head rec-band" data-rj="facts">
       ${photo ? `<img class="photo zoomable" src="${esc(photo)}" alt="${esc(t('photoOf', fullName(p)))}" data-act="photo-zoom">` : ''}
       ${avatar ? `<img class="photo avatar" src="${esc(avatar)}" alt="">` : ''}
-      <div>
-        <p class="eyebrow"><i class="sx ${esc(p.sex || 'U')}"></i>${sexWord}${p.example ? ` <span class="tag">${t('example')}</span>` : ''}</p>
+      <div class="rec-id">
+        <p class="eyebrow"><i class="sx ${esc(p.sex || 'U')}"></i>${sexWord}${years ? ` <span class="rec-years">${esc(years)}</span>` : ''}${p.example ? ` <span class="tag">${t('example')}</span>` : ''}</p>
         <h2 class="name">${esc(given(p))} <span class="sur">${esc(surname(p) || maiden(p))}</span></h2>
         ${maiden(p) && surname(p) ? `<p class="maiden">${t('nee')} <span class="sur">${esc(maiden(p))}</span></p>` : ''}
         ${p.occupation ? `<p class="occ">${esc(occupationLabel(p))}</p>` : ''}
+        <ul class="rec-vitals">${vital('°', t('birth'), fact(p.birthDate, p.birthPlace))}${hasDeathInfo || p.deceased ? vital('†', t('death'), death) : ''}</ul>
+        ${age ? `<p class="rec-age${age.dead ? ' dead' : ''}">${esc(age.label)} · <b>${esc(age.text)}</b></p>` : ''}
       </div>
-    </div>
+    </header>
     ${jump}
-    <dl class="facts" data-rj="facts">
-      <div><dt>° ${t('birth')}</dt><dd>${fact(p.birthDate, p.birthPlace)}</dd></div>
-      <div><dt>† ${t('death')}</dt><dd>${death}</dd></div>
-      ${eventsOf(p).map((e) => `<div><dt>${esc(eventLabel(e))}</dt><dd>${fact(e.date, e.place)}${e.note ? `<small class="ev-note">${esc(e.note)}</small>` : ''}</dd></div>`).join('')}
-      ${age ? `<div><dt>${esc(age.label)}</dt><dd>${esc(age.text)}</dd></div>` : ''}
-      ${situationText(p, id) ? `<div><dt>${t('situation')}</dt><dd>${esc(situationText(p, id))}</dd></div>` : ''}
-    </dl>
+    ${toCheckHTML(id)}
+    ${rows.length ? `<dl class="facts">${rows.join('')}</dl>` : ''}
+    ${lifeHTML(id)}
 
     <section class="rel" data-rj="family">
       <h3>${t('parents')}</h3>
@@ -291,7 +374,7 @@ export function recordHTML(id) {
       </div>
     </section>` : ''}
 
-    ${sourcesOfPerson(id).length ? `<section class="rel" data-rj="sources"><h3>${t('sources')} <span class="n">${sourcesOfPerson(id).length}</span></h3>${sourcesHTML(id)}</section>` : ''}
+    ${sourcesOfPerson(id).length ? `<section class="rel" data-rj="sources"><h3>${t('sources')} <span class="n">${sourcesOfPerson(id).length}</span></h3>${actsHTML(id)}${sourcesHTML(id, { pics: false })}</section>` : ''}
 
     ${p.notes ? `<section class="rel" data-rj="notes"><h3>${t('notes')}</h3><p class="notes">${esc(p.notes)}</p></section>` : ''}
 

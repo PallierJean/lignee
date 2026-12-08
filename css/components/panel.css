@@ -422,3 +422,279 @@ button.task-tick:focus-visible {
     grid-template-columns: 98px minmax(0, 1fr);
   }
 }
+
+/* ---------- Record header band: portrait, name, birth and death, age ---------- */
+
+.rec-band {
+  padding: 14px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--accent-soft), color-mix(in srgb, var(--paper) 70%, transparent));
+  border: 1px solid var(--line);
+}
+
+.rec-band .rec-id {
+  flex: 1;
+}
+
+.rec-years {
+  font-family: var(--f-mono);
+  letter-spacing: .02em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.rec-vitals {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: .9062rem;
+}
+
+.rec-vitals li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  overflow-wrap: anywhere;
+}
+
+.rv-s {
+  flex: none;
+  width: 1em;
+  text-align: center;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.rec-age {
+  display: inline-block;
+  margin: 10px 0 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: .8125rem;
+  color: var(--muted);
+}
+
+.rec-age b {
+  color: var(--ink);
+}
+
+/* ---------- "To check": discrepancies found in the acts ---------- */
+
+.rec-check {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--warn) 55%, transparent);
+  border-left-width: 4px;
+  background: color-mix(in srgb, var(--warn) 12%, var(--surface));
+}
+
+.rec-check h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: .7188rem;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.rc-ico {
+  display: inline-grid;
+  place-items: center;
+  width: 1.4em;
+  height: 1.4em;
+  border-radius: 50%;
+  background: var(--warn);
+  color: var(--surface);
+  font-weight: 800;
+}
+
+.rec-check ul {
+  margin: 0;
+  padding-left: 1.1em;
+  display: grid;
+  gap: 4px;
+  font-size: .875rem;
+}
+
+.rc-doc {
+  color: var(--muted);
+  font-size: .8125rem;
+}
+
+.rec-check .hint {
+  margin: 6px 0 0;
+  font-size: .75rem;
+  color: var(--muted);
+}
+
+/* ---------- Strip of a life: a rail, a dot per event ---------- */
+
+.lf-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+
+.lf-list::before {
+  content: "";
+  position: absolute;
+  left: calc(3.2rem + 17px);
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: var(--line);
+}
+
+.lf {
+  display: grid;
+  grid-template-columns: 3.2rem 20px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0 8px;
+  padding: 3px 0;
+}
+
+.lf-y {
+  font-family: var(--f-mono);
+  font-size: .8125rem;
+  color: var(--muted);
+  text-align: right;
+}
+
+.lf-dot {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  font-size: .75rem;
+  line-height: 1;
+}
+
+.lf-birth .lf-dot,
+.lf-death .lf-dot {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.lf-union .lf-dot {
+  border-color: var(--female);
+}
+
+.lf-child .lf-dot {
+  border-color: var(--male);
+}
+
+.lf-l {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: .875rem;
+}
+
+.lf-l .link {
+  text-align: left;
+}
+
+.lf-l small {
+  display: block;
+  color: var(--muted);
+  font-size: .75rem;
+}
+
+.lf-all {
+  margin-top: 6px;
+}
+
+/* ---------- Acts as thumbnails: a tap opens the reading ---------- */
+
+.acts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.act-th {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.act-th:hover,
+button.act-th:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.act-th img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--paper);
+}
+
+.act-cap {
+  min-width: 0;
+  font-size: .75rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.act-cap b,
+.act-cap small {
+  display: block;
+}
+
+.act-cap small {
+  color: var(--muted);
+}
+
+.act-mks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.act-mk {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: .6562rem;
+}
+
+@media (max-width: 480px) {
+  .rec-band {
+    padding: 12px;
+  }
+
+  .rec-band .photo {
+    width: 68px;
+    height: 85px;
+  }
+
+  .acts {
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  }
+}
