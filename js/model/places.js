@@ -121,6 +121,37 @@ export function placesByDepartment() {
 }
 
 /**
+ * The places view's groups: places by department (abroad by country, no department together), each
+ * department's communes with their places. `i` is the place's index in placesByDepartment(), the
+ * number of its fields. Counts: `n` mentions, `people` distinct people.
+ * [{ key, code, country, n, people, communes: [{ name, city, n, people, places: [{ name, n, i }] }] }]
+ */
+export function placeGroups() {
+  const groups = new Map();
+  placesByDepartment().forEach((u, i) => {
+    const pl = parsePlace(u.name);
+    const [rank, value] = departmentRank(pl);
+    const key = rank === 1 ? '?' : value;
+    const g = groups.get(key) || groups.set(key, {
+      key, code: rank === 0 ? departmentCode(pl.dept) : '', country: rank === 2 ? pl.country : '', n: 0, ids: new Set(), cities: new Map(),
+    }).get(key);
+    const name = cityOf(u.name);
+    const c = g.cities.get(name) || g.cities.set(name, { name, city: pl.city || pl.country || u.name, n: 0, ids: new Set(), places: [] }).get(name);
+    for (const x of [g, c]) {
+      x.n += u.n;
+      for (const id of u.ids) x.ids.add(id);
+    }
+    c.places.push({ name: u.name, n: u.n, i });
+  });
+  const cmp = (a, b) => a.city.localeCompare(b.city, 'fr', { sensitivity: 'base' }) || a.name.localeCompare(b.name);
+  return [...groups.values()].map(({ ids, cities, ...g }) => ({
+    ...g,
+    people: ids.size,
+    communes: [...cities.values()].sort(cmp).map(({ ids: who, ...c }) => ({ ...c, people: who.size })),
+  }));
+}
+
+/**
  * A place's commune, without its locality: "Bourg, Masseret (19)" -> "Masseret (19)". The map only
  * places communes: a locality is rarely known to the geocoding service.
  */
@@ -174,6 +205,56 @@ export function datedBirths() {
     if (year && name) out.push({ id, name, year });
   }
   return out;
+}
+
+/**
+ * Each person's move, for the map: from their birth commune to their death commune (`kind` 'life'),
+ * or from a parent's birth commune to their own ('origin'). `year` is the person's year of birth
+ * (null when unknown), `end` their year of death. [{ id, from, to, year, end }]
+ */
+export function personMoves(kind = 'life') {
+  const birthCity = (p) => (p && p.birthPlace ? cityOf(p.birthPlace) : '');
+  const out = [];
+  for (const [id, p] of S.people) {
+    const birth = birthCity(p);
+    if (!birth) continue;
+    const froms = kind === 'life' ? [] : [...new Set([p.fatherId, p.motherId])].map((x) => birthCity(P(x)));
+    const tos = kind === 'life' ? [p.deathPlace ? cityOf(p.deathPlace) : ''] : [];
+    const move = { id, year: yearOf(p.birthDate) || null, end: yearOf(p.deathDate) || null };
+    for (const to of tos) if (to && to !== birth) out.push({ ...move, from: birth, to });
+    for (const from of froms) if (from && from !== birth) out.push({ ...move, from, to: birth });
+  }
+  return out;
+}
+
+const SERIES = 3; // periods on the map at most: three hues stay apart, colour-blind readers included
+
+/**
+ * Periods of birth that colour the moves: up to three spans of whole decades covering the dated
+ * moves, an empty one left out. [{ from, to }], oldest first; [] without a dated move.
+ */
+export function movePeriods(moves) {
+  const years = moves.map((m) => m.year).filter(Boolean);
+  if (!years.length) return [];
+  const a = Math.floor(Math.min(...years) / 10) * 10;
+  const b = Math.ceil((Math.max(...years) + 1) / 10) * 10;
+  const n = Math.min(SERIES, Math.max(1, Math.floor((b - a) / 30)));
+  const step = Math.ceil((b - a) / n / 10) * 10;
+  const periods = [];
+  for (let k = 0; k < n; k++) periods.push({ from: a + k * step, to: a + (k + 1) * step - 1 });
+  return periods.filter((x) => years.some((y) => y >= x.from && y <= x.to));
+}
+
+/** Index of year `year`'s period in `periods`; -1 for an unknown year. */
+export const periodOf = (periods, year) => (year ? periods.findIndex((x) => year >= x.from && year <= x.to) : -1);
+
+/**
+ * Moves of the people born between `from` and `to` (null: no bound). An undated move is only kept
+ * without any bound: it has no place on the timeline.
+ */
+export function movesBetween(moves, from = null, to = null) {
+  if (from === null && to === null) return moves;
+  return moves.filter((m) => m.year && (from === null || m.year >= from) && (to === null || m.year <= to));
 }
 
 /* ---------- Birth records ---------- */

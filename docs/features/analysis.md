@@ -187,14 +187,34 @@ une flèche en bas à droite remonte en haut des longues listes (`ui/to-top.js`)
   proche, parents, frères et sœurs, conjoints et enfants ont leurs propres événements. Une vie qui
   continue finit sur « Aujourd'hui », avec l'âge atteint. Sur un écran étroit, la ligne passe à
   gauche.
-- **Lieux** : chaque lieu cité, avec son nombre de mentions, rangé par numéro de département, puis par
-  ville, puis par lieu-dit (les lieux sans département à la fin), en petites tuiles côte à côte ; la
-  première lettre de chaque ville prend une couleur tirée de celle du thème. On corrige la ville, le lieu-dit ou le
+- **Lieux** : les lieux cités, groupés par département (`placeGroups` dans `model/places.js`) : un
+  en-tête par département, son nom et son numéro, ses communes, ses personnes et ses mentions, et le
+  nombre de lieux à vérifier ; à l'étranger un groupe par pays, les lieux sans département dans un
+  groupe à part. Chaque groupe se replie (bouton de l'en-tête, « Tout déplier » / « Tout replier ») :
+  ouverts quand il y en a trois au plus ou qu'une initiale est choisie, repliés sinon ; le choix est
+  gardé tant que l'application reste ouverte. Dans un groupe, chaque commune a ses personnes et ses
+  mentions, puis ses lieux (lieux-dits compris) en petites tuiles côte à côte. La rangée A à Z garde
+  les seuls lieux des villes de cette initiale. On corrige la ville, le lieu-dit ou le
   département, puis « Renommer partout » : naissances, décès, événements et unions suivent, en une
-  seule action annulable. Donner le nom d'un lieu existant réunit les deux.
-- **Carte** : lieux et migrations (du lieu de naissance d'un parent à celui de son enfant), à la
-  taille de l'écran, les notes et les migrations dans une colonne à droite sur un grand écran
-  (`analysisMapSize`) ; elle se redessine quand la fenêtre change de taille.
+  seule action annulable. Donner le nom d'un lieu existant réunit les deux. Un département qui
+  contredit la ville est signalé dans la tuile, et déjà corrigé dans ses champs.
+- **Carte** : les communes citées et les migrations de chaque personne (`personMoves` dans
+  `model/places.js`) : de sa commune de naissance à celle de son décès, ou, au choix, de la commune
+  de naissance d'un parent à la sienne (le choix n'apparaît que si l'arbre a les deux sortes ; sans
+  décès localisé, ce sont celles des parents). Une flèche fine (2 px) par trajet et par période ; au
+  survol (ou au toucher, la zone sensible est plus large que le trait), le trajet et les personnes
+  qui l'ont fait, avec leurs années. La couleur suit la période de naissance : au plus trois périodes
+  de décennies entières (`movePeriods`), trois teintes qui restent distinctes pour les daltoniens,
+  avec un pas pour le thème clair et un pour le thème sombre (`light-dark()`), gris pour une date
+  inconnue. Une légende (couleur, période, nombre de migrations montrées) est toujours là dès deux
+  séries ; la liste des migrations, à côté ou sous la carte, en est le tableau : période, personne
+  (lien vers sa fiche), années, trajet, les plus anciennes naissances d'abord. La frise sous la
+  carte a deux curseurs par décennie, « à partir de » et « jusqu'à » (`movesBetween`) : seules les
+  personnes nées dans cette période sont montrées, points comme flèches, les dates inconnues seulement
+  sans borne ; ▶ fait défiler les décennies, « Tout » revient à toute la carte. Les couleurs ne
+  changent pas avec la frise. La carte est à la taille de l'écran, les notes et les migrations dans
+  une colonne à droite sur un grand écran (`analysisMapSize`) ; elle se redessine quand la fenêtre
+  change de taille.
   Le bouton « Localiser » envoie les noms des lieux, et eux seuls, à OpenStreetMap (Nominatim),
   un par seconde. Rien ne part sans ce clic. Les coordonnées sont gardées dans ce navigateur
   (clé `lignee.geo.v1`). Le fond est un contour simplifié de la France, sans fichier externe.

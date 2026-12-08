@@ -14,7 +14,7 @@ import { ignoredPairs, ignoredIssues, issueKey, browserRequested } from '../serv
 import { timelineOf } from '../model/timeline.js';
 import { placeFields, placeValue } from './form.js';
 import { mapView, locateMissing, setMapRefresh } from './places.js';
-import { placesByDepartment, parsePlace, actNumber, birthTown } from '../model/places.js';
+import { placesByDepartment, placeGroups, parsePlace, actNumber, birthTown } from '../model/places.js';
 import {
   loadCommunes, communesLoaded, placeDepartmentIssue, departmentsText, loadCommuneChanges, communeChangesLoaded, currentCommune,
   officialCommune, cityDepartments,
@@ -192,27 +192,75 @@ function checksView() {
 
 /* ---------- Places ---------- */
 
-/** Places cited, by department, city and locality, with their usage count; each is fixed everywhere at once. */
+const PLACE_GROUPS_OPEN = 3; // departments open at first when there are this many or fewer
+const placeOpen = new Map(); // department key → open or closed by the user
+
+/** Department (or country) group open: as the user left it, else open when there are few of them or a letter is chosen. */
+const placeGroupOpen = (key, count) => placeOpen.get(key) ?? (count <= PLACE_GROUPS_OPEN || !!S.placeLetter);
+
+/** Opens or closes the places of department `key`. */
+export function togglePlaceDept(key) {
+  const groups = placeGroups();
+  placeOpen.set(key, !placeGroupOpen(key, groups.length));
+  renderAnalysis();
+}
+
+/** Opens (or closes) every department of the places view. */
+export function setPlaceDepts(open) {
+  for (const g of placeGroups()) placeOpen.set(g.key, open);
+  renderAnalysis();
+}
+
+/** Name of a group of places: "Corrèze (19)", the country abroad, "No department". */
+const placeGroupName = (g) => {
+  if (g.country) return esc(g.country);
+  return g.code ? `${esc(departmentName(g.code))} <span class="pl-code">${esc(g.code)}</span>` : t('pl.noDept');
+};
+
+/** One place: its name, its mentions, a department to check, and its fields to rename it everywhere. */
+function placeRow(name, n, i) {
+  // Department contradicting the city: flagged, and already fixed in the fields when the city is unique
+  const issue = placeDepartmentIssue(name);
+  const city = parsePlace(name).city;
+  const warn = issue ? `<p class="hint">${esc(issue.fixed ? t('pl.deptFix', city, departmentsText(issue.expected)) : t('pl.deptConflict', city, departmentsText(issue.expected)))}</p>` : '';
+  return `<li class="chk place-row${issue ? ' warn' : ''}"><p><b class="pl-name">${esc(name)}</b> <span class="n">${t('pl.uses', n)}</span></p>${warn}`
+    + (S.canWrite
+      ? `${placeFields('pl-' + i, (issue && issue.fixed) || name)}<div class="row-btns"><button class="btn small" type="button" data-act="place-rename" data-i="${i}" data-from="${esc(name)}">${t('pl.rename')}</button></div>`
+      : '') + '</li>';
+}
+
+/**
+ * Places cited, grouped by department (number and name, people and mentions), each group folding;
+ * in it, the communes with their counts, then their places, each fixed everywhere at once.
+ */
 function placesView() {
   const uses = placesByDepartment();
   if (!uses.length) return `<p class="nofocus">${t('map.empty')}</p>`;
   if (!communesLoaded()) loadCommunes().then(renderAnalysis); // cities' departments, then redraw
   // A to Z on the town's name (the country's, for a place abroad without a town)
-  const letterOf = (u) => { const pl = parsePlace(u.name); return initial(pl.city || pl.country || u.name); };
-  const present = new Set(uses.map(letterOf));
+  const letterOf = (name) => { const pl = parsePlace(name); return initial(pl.city || pl.country || name); };
+  const present = new Set(uses.map((u) => letterOf(u.name)));
   if (!present.has(S.placeLetter)) S.placeLetter = '';
-  const rows = uses.map((u, i) => {
-    if (S.placeLetter && letterOf(u) !== S.placeLetter) return ''; // the index stays the place's own
-    // Department contradicting the city: flagged, and already fixed in the fields when the city is unique
-    const issue = placeDepartmentIssue(u.name);
-    const city = parsePlace(u.name).city;
-    const warn = issue ? `<p class="hint">${esc(issue.fixed ? t('pl.deptFix', city, departmentsText(issue.expected)) : t('pl.deptConflict', city, departmentsText(issue.expected)))}</p>` : '';
-    return `<li class="chk place-row${issue ? ' warn' : ''}"><p><b class="pl-name">${esc(u.name)}</b> <span class="n">${t('pl.uses', u.n)}</span></p>${warn}`
-    + (S.canWrite
-      ? `${placeFields('pl-' + i, (issue && issue.fixed) || u.name)}<div class="row-btns"><button class="btn small" type="button" data-act="place-rename" data-i="${i}" data-from="${esc(u.name)}">${t('pl.rename')}</button></div>`
-      : '') + '</li>';
+  const groups = placeGroups();
+  const counts = (people, n) => `${t('pl.people', people)} · ${t('pl.uses', n)}`;
+  const body = groups.map((g, gi) => {
+    // The letter keeps the communes of its towns; the index of a place stays its own
+    const communes = g.communes.map((c) => ({ ...c, places: c.places.filter((x) => !S.placeLetter || letterOf(x.name) === S.placeLetter) }))
+      .filter((c) => c.places.length);
+    if (!communes.length) return '';
+    const open = placeGroupOpen(g.key, groups.length);
+    const toCheck = communes.reduce((k, c) => k + c.places.filter((x) => placeDepartmentIssue(x.name)).length, 0);
+    const inner = communes.map((c) => `<div class="pl-commune"><h4>${esc(c.city)} <span class="n">${counts(c.people, c.n)}</span></h4>`
+      + `<ul class="chks places">${c.places.map((x) => placeRow(x.name, x.n, x.i)).join('')}</ul></div>`).join('');
+    return `<section class="pl-dept${open ? ' open' : ''}"><h3><button type="button" class="pl-dept-head" data-act="place-dept" data-key="${esc(g.key)}" aria-expanded="${open}" aria-controls="pld-${gi}">`
+      + `<span class="pl-dept-name">${placeGroupName(g)}</span><span class="n">${t('pl.communes', g.communes.length)} · ${counts(g.people, g.n)}</span>`
+      + (toCheck ? `<span class="pl-check">${t('pl.toCheck', toCheck)}</span>` : '') + '</button></h3>'
+      + `<div class="pl-dept-body" id="pld-${gi}"${open ? '' : ' hidden'}>${inner}</div></section>`;
   }).join('');
-  return `${noteLine('plInfo', t('pl.summary', uses.length), t('pl.hint'))}${letterBar(present, S.placeLetter, 'place-letter', t('pl.letters'))}<ul class="chks places">${rows}</ul>`;
+  const all = groups.length > 1
+    ? `<div class="row-btns pl-fold"><button class="btn small quiet" type="button" data-act="place-depts" data-open="1">${t('pl.openAll')}</button>`
+      + `<button class="btn small quiet" type="button" data-act="place-depts" data-open="0">${t('pl.closeAll')}</button></div>` : '';
+  return `${noteLine('plInfo', t('pl.summary', uses.length), t('pl.hint'))}${letterBar(present, S.placeLetter, 'place-letter', t('pl.letters'))}${all}<div class="pl-depts">${body}</div>`;
 }
 
 /** New text entered for the place on row `i`. */

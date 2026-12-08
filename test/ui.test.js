@@ -11,7 +11,7 @@ import { onFindInput, onFindKey, pickFind, showAllFind, closeFind, refreshFind }
 import { onPickInput, onPickKey, closePick } from '../js/ui/person-pick.js';
 import { resetHistory } from '../js/services/history.js';
 import { setLang } from '../js/i18n.js';
-import { mapZoom, mapFit, mapPick, mapDrag, mapPlay, setMapYear, tilesSVG, mapView } from '../js/ui/places.js';
+import { mapZoom, mapFit, mapPick, mapDrag, mapPlay, setMapYear, setMapFrom, setMapKind, tilesSVG, mapView } from '../js/ui/places.js';
 import { example, loadTree, person, resetApp, html } from './helpers.js';
 import { markExported } from '../js/services/exported.js';
 import { EXPORT_KEY } from '../js/config.js';
@@ -327,10 +327,12 @@ describe('onglet Analyse', () => {
     ]);
     const out = view('map');
     assert.ok(out.includes('class="pt"'));
-    assert.ok(out.includes('class="mv"'));
+    assert.match(out, /<path class="mv su" d="M[^"]+" marker-end="url\(#mvEnd-su\)"\/>/, 'sans naissance → décès : celles des parents, date inconnue en gris');
+    assert.doesNotMatch(out, /data-act="map-kind"/, 'une seule sorte de migration : pas de choix');
     assert.ok(out.includes('Introuvables : Nantes'));
     assert.match(out, /class="map[^"]*" viewBox="0 0 800 /, 'dessinée à la largeur de la vue, pas étirée');
-    assert.ok(out.includes('Principales migrations'));
+    assert.match(out, /<h3>Migrations <span class="n">1<\/span><\/h3><ul class="mv-list"><li><span class="mv-key su"[^>]*><\/span>.*Lyon → Paris/);
+    assert.doesNotMatch(out, /class="mv-legend"/, 'une seule série : pas de légende');
     assert.ok(out.includes('© les contributeurs d’<a href="https://www.openstreetmap.org/copyright"'), 'mention de la licence ODbL');
   });
 
@@ -360,12 +362,22 @@ describe('onglet Analyse', () => {
     const cx = (name) => +new RegExp(`cx="([\\d.-]+)"[^>]*data-name="${name.replace(/[()]/g, '\\$&')}"`).exec(svg())[1];
 
     // Commune choisie : ses personnes, ses migrations en évidence ; un second clic la quitte
-    mapPick('Tulle (19)');
-    assert.match(document.getElementById('mapPlace').innerHTML, /Tulle \(19\) <span class="n">1 mention<\/span>.*Jean ROUX/);
+    assert.match(out, /data-act="map-kind" data-kind="life" aria-pressed="true"/, 'naissance → décès d’abord');
+    assert.match(out, /<title>Brive-la-Gaillarde \(19\) → Bordeaux \(33\)\nAnne ROUX<\/title><path class="mv-hit"/, 'au survol : le trajet et la personne');
+    mapPick('Brive-la-Gaillarde (19)');
+    assert.match(document.getElementById('mapPlace').innerHTML, /Brive-la-Gaillarde \(19\) <span class="n">1 mention<\/span>.*Anne ROUX/);
     assert.match(svg(), /class="map picking"/);
-    assert.match(svg(), /class="mv on"/);
-    mapPick('Tulle (19)');
+    assert.match(svg(), /class="mv su on"/);
+    mapPick('Brive-la-Gaillarde (19)');
     assert.equal(document.getElementById('mapPlace').innerHTML, '');
+
+    // Des parents à l'enfant : de Tulle à Brive ; puis retour à naissance → décès
+    setMapKind('origin');
+    assert.match(svg(), /<title>Tulle \(19\) → Brive-la-Gaillarde \(19\)\nAnne ROUX<\/title>/);
+    assert.doesNotMatch(svg(), /→ Bordeaux/);
+    assert.match(document.getElementById('mapMoves').innerHTML, /Tulle \(19\) → Brive-la-Gaillarde \(19\)/);
+    setMapKind('life');
+    assert.match(svg(), /→ Bordeaux/);
 
     // Recadrage sur la Corrèze (Bordeaux sort du cadre), zoom (les communes s'écartent), puis tout voir
     mapFit('19');
@@ -408,11 +420,32 @@ describe('onglet Analyse', () => {
     assert.match(svg(), /data-name="Brive-la-Gaillarde \(19\)"/);
     assert.doesNotMatch(svg(), /data-name="Bordeaux \(33\)"/, 'pas encore né à Bordeaux');
     assert.match(svg(), /class="pt fresh"[^>]*data-name="Brive/, 'née dans la décennie');
-    assert.match(svg(), /class="mv fresh"/, 'migration de la décennie');
+    assert.match(svg(), /class="mv s0 fresh"/, 'migration de la décennie');
     assert.equal(/cx="([\d.-]+)"[^>]*data-name="Tulle/.exec(svg())[1], frame, 'le cadre ne bouge pas');
     setMapYear(1919);
-    assert.match(svg(), /class="mv"/, 'migration d’avant : plus en évidence');
-    assert.match(svg(), /class="mv fresh"/);
+    assert.match(svg(), /class="mv s0"/, 'migration d’avant : plus en évidence');
+    assert.match(svg(), /class="mv s0 fresh"/);
+
+    // Borne basse : nés à partir de 1900 seulement ; elle repousse la borne haute
+    assert.match(out, /<input type="range" id="map-from" min="1850" max="1910" step="10" value="1850"/);
+    setMapFrom(1900);
+    assert.match(time(), /De 1900 à 1919/);
+    assert.doesNotMatch(svg(), /→ Brive/, 'Anne, née en 1884 : hors de la période');
+    assert.match(svg(), /→ Bordeaux/);
+    assert.doesNotMatch(svg(), /data-name="Tulle/);
+    assert.match(document.getElementById('mapMoves').innerHTML, /Migrations <span class="n">1<\/span>.*Paul ROUX/);
+    setMapYear(1889);
+    assert.match(time(), /De 1880 à 1889/, 'la borne haute avant la basse : la basse suit');
+    setMapFrom(1900);
+    assert.match(time(), /De 1900 à 1909/);
+    assert.match(document.getElementById('mapMoves').innerHTML, /Aucune migration pour ces années/);
+    setMapFrom(1850);
+    assert.match(time(), /Jusqu’en 1909/, 'la première décennie : pas de borne basse');
+    setMapYear(null);
+    setMapFrom(1900);
+    assert.match(time(), /Depuis 1900/);
+    setMapFrom(null);
+    setMapYear(1919);
 
     // Lecture : depuis la première décennie, puis pause ; « Tout » revient à toute la carte
     mapPlay();
@@ -423,6 +456,33 @@ describe('onglet Analyse', () => {
     setMapYear(null);
     assert.match(time(), /Toutes les années/);
     assert.match(time(), /data-act="map-all" id="mapAll" hidden>/);
+  });
+
+  test('carte : migrations en couleur par période, légende et liste', () => {
+    localStorage.setItem('lignee.geo.v2', JSON.stringify({ 'Tulle (19)': { lat: 45.27, lon: 1.77 }, 'Brive-la-Gaillarde (19)': { lat: 45.16, lon: 1.53 }, 'Bordeaux (33)': { lat: 44.84, lon: -0.58 } }));
+    loadTree([
+      person('a', { given: 'Ana', surname: 'Ferrand', birthDate: '1705', birthPlace: 'Tulle (19)', deathPlace: 'Bordeaux (33)' }),
+      person('b', { given: 'Basile', surname: 'Ferrand', birthDate: '1801', birthPlace: 'Tulle (19)', deathPlace: 'Brive-la-Gaillarde (19)' }),
+      person('c', { given: 'Céleste', surname: 'Ferrand', birthDate: '1902', birthPlace: 'Brive-la-Gaillarde (19)', deathPlace: 'Bordeaux (33)' }),
+      person('d', { given: 'Denis', surname: 'Ferrand', birthPlace: 'Bordeaux (33)', deathPlace: 'Tulle (19)' }),
+    ]);
+    const out = view('map');
+    const legend = () => document.getElementById('mapLegend').innerHTML;
+    setMapYear(null); // legend and list redrawn in their places
+    assert.match(out, /class="mv s0"[^>]*mvEnd-s0/);
+    assert.match(out, /class="mv s1"/);
+    assert.match(out, /class="mv s2"/);
+    assert.match(out, /class="mv su"/);
+    assert.match(legend(), /<ul class="mv-legend" aria-label="Période de naissance"><li><span class="mv-key s0" aria-hidden="true"><\/span>1700–1769 <span class="n">1<\/span><\/li>/);
+    assert.match(legend(), /1770–1839.*1840–1909.*Date inconnue <span class="n">1<\/span>/);
+    const list = document.getElementById('mapMoves').innerHTML;
+    assert.match(list, /Ana FERRAND.*Basile FERRAND.*Céleste FERRAND.*Denis FERRAND/, 'les plus anciennes naissances d’abord, date inconnue à la fin');
+    // Sur la frise : les dates inconnues sortent, les couleurs restent celles de leur période
+    setMapYear(1849);
+    assert.match(legend(), /1840–1909 <span class="n">0<\/span>.*Date inconnue <span class="n">0<\/span>/);
+    assert.doesNotMatch(document.getElementById('mapBox').innerHTML, /class="mv su/);
+    assert.match(document.getElementById('mapBox').innerHTML, /class="mv s1/);
+    setMapYear(null);
   });
 });
 

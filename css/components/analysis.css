@@ -126,6 +126,87 @@
   margin-top: 6px;
 }
 
+/* Places by department (ui/analysis.js): a folding group per department, its communes inside */
+.pl-fold {
+  margin: 6px 0;
+}
+
+.pl-dept {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  background: var(--surface);
+}
+
+.pl-dept > h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.pl-dept-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pl-dept-head::before {
+  content: "▸";
+  display: inline-block;
+  color: var(--muted);
+}
+
+.pl-dept.open .pl-dept-head::before {
+  transform: rotate(90deg);
+}
+
+.pl-dept-name {
+  font-weight: 600;
+}
+
+.pl-code {
+  margin-left: 4px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.pl-dept-head .n {
+  font-size: .8125rem;
+  font-weight: 400;
+}
+
+.pl-check {
+  margin-left: auto;
+  font-size: .75rem;
+  font-weight: 400;
+}
+
+.pl-dept-body {
+  padding: 0 12px 10px;
+}
+
+.pl-commune > h4 {
+  margin: 10px 0 6px;
+  font-size: .9375rem;
+}
+
+.pl-commune > h4 .n {
+  font-weight: 400;
+  font-size: .8125rem;
+}
+
 /* Differences with the INSEE certificate: one row per item, "Report" at the end */
 .ins-diffs {
   margin: 6px 0 4px;
@@ -965,14 +1046,88 @@
   filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.85);
 }
 
+/*
+ * Migrations coloured by period of birth: three hues that stay apart for colour-blind readers too,
+ * a step for each colour scheme (light-dark() follows the theme's color-scheme), grey for an unknown date.
+ */
+.map,
+.mv-legend,
+.mv-list {
+  --mv-0: light-dark(#257de0, #338ced);
+  --mv-1: light-dark(#f47230, #e76624);
+  --mv-2: light-dark(#00b894, #00a888);
+  --mv-u: light-dark(#7d8783, #98a29e);
+}
+
+@supports not (color: light-dark(#000, #fff)) {
+  .map,
+  .mv-legend,
+  .mv-list {
+    --mv-0: #257de0;
+    --mv-1: #f47230;
+    --mv-2: #00b894;
+    --mv-u: #7d8783;
+  }
+}
+
 .map .mv {
   fill: none;
-  stroke: var(--edge);
-  opacity: .8;
+  stroke: var(--mv-u);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  opacity: .85;
+  pointer-events: none;
+}
+
+/* A wider, invisible line under each migration: easier to hover, or to touch on a phone */
+.map .mv-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12px;
+  pointer-events: stroke;
+}
+
+.map .mvg:hover .mv {
+  stroke-width: 3px;
+  opacity: 1;
 }
 
 .map .mv-end {
-  fill: var(--edge);
+  fill: var(--mv-u);
+}
+
+.map .mv.s0,
+.mv-key.s0 {
+  stroke: var(--mv-0);
+  background: var(--mv-0);
+}
+
+.map .mv.s1,
+.mv-key.s1 {
+  stroke: var(--mv-1);
+  background: var(--mv-1);
+}
+
+.map .mv.s2,
+.mv-key.s2 {
+  stroke: var(--mv-2);
+  background: var(--mv-2);
+}
+
+.mv-key.su {
+  background: var(--mv-u);
+}
+
+.map .mv-end.s0 {
+  fill: var(--mv-0);
+}
+
+.map .mv-end.s1 {
+  fill: var(--mv-1);
+}
+
+.map .mv-end.s2 {
+  fill: var(--mv-2);
 }
 
 .map .pt {
@@ -1030,7 +1185,7 @@
 }
 
 .map .mv.on {
-  stroke: var(--accent);
+  stroke-width: 3px;
   opacity: 1;
 }
 
@@ -1055,11 +1210,64 @@
   stroke-width: 3px;
 }
 
-.mv-row {
+/* Which migrations, their legend and their list (the map's table) */
+.map-kind {
   display: flex;
-  justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.map-kind .btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.mv-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: .8125rem;
+}
+
+.mv-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mv-key {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.mv-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   font-size: .8438rem;
+}
+
+.mv-list li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: center;
+  gap: 0 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.mv-list .mv-way {
+  grid-column: 2;
+  color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
 /* Fan chart */
@@ -2316,13 +2524,23 @@
 .map-time {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 6px;
 }
 
-.map-time input[type="range"] {
-  flex: 1;
+/* Two sliders, from and up to, one above the other */
+.map-range {
+  display: flex;
+  flex: 1 1 12em;
+  flex-direction: column;
   min-width: 0;
+}
+
+.map-time input[type="range"] {
+  width: 100%;
+  min-width: 0;
+  min-height: 24px;
   accent-color: var(--accent);
 }
 
@@ -2333,7 +2551,7 @@
 }
 
 .map .mv.fresh {
-  stroke: var(--accent);
+  stroke-width: 3px;
   opacity: 1;
 }
 

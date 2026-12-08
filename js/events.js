@@ -17,7 +17,7 @@ import {
 } from './ui/transfer.js';
 import { renderRegister } from './ui/register.js';
 import {
-  startLocate, placeRowValue, startInsee, restartInsee, inseeSendCode, inseeSendAuth, inseeOtherEmail, copyActs, exportActsCsv, findActsHall, findAllActsHalls, setActsCc, setActsKind, setActsStatus, setActsType, setActsQuery, setActsLetter, askedPatches, remindPatches, setLibraryFilter, setLibraryLetter, renderAnalysis, VIEWS, actTask, setTasksFilter,
+  startLocate, placeRowValue, togglePlaceDept, setPlaceDepts, startInsee, restartInsee, inseeSendCode, inseeSendAuth, inseeOtherEmail, copyActs, exportActsCsv, findActsHall, findAllActsHalls, setActsCc, setActsKind, setActsStatus, setActsType, setActsQuery, setActsLetter, askedPatches, remindPatches, setLibraryFilter, setLibraryLetter, renderAnalysis, VIEWS, actTask, setTasksFilter,
 } from './ui/analysis.js';
 import { setGallery } from './ui/gallery.js';
 import { departmentHint, departmentFromCity } from './ui/form.js';
@@ -29,7 +29,7 @@ import { openReading, closeReading, cropReading, readingSide, runReading, lightL
 import { runFill, rejectProposal, setFillMatch, closeFill } from './ui/act-fill.js';
 import { openPersonDlg, closePersonDlg } from './ui/person-dlg.js';
 import { fanHover, fanMove, fanClick, fanRecenter, fanBack } from './ui/fan-hover.js';
-import { mapZoom, mapFit, mapPick, mapWheel, mapDrag, mapPlay, setMapYear } from './ui/places.js';
+import { mapZoom, mapFit, mapPick, mapWheel, mapDrag, mapPlay, setMapYear, setMapFrom, setMapKind } from './ui/places.js';
 import { closeCrop, cropZoomInput, cropWheel, cropDrag, cropOpen } from './ui/crop.js';
 import { pinch } from './ui/pinch.js';
 import { openArchives } from './ui/record.js';
@@ -276,6 +276,9 @@ const CLICK_ACTIONS = {
   'map-point': (el) => mapPick(el.dataset.name),
   'map-play': () => mapPlay(),
   'map-all': () => setMapYear(null),
+  'map-kind': (el) => setMapKind(el.dataset.kind),
+  'place-dept': (el) => togglePlaceDept(el.dataset.key),
+  'place-depts': (el) => setPlaceDepts(el.dataset.open === '1'),
   'place-rename': (el) => A.renamePlace(el.dataset.from, placeRowValue(+el.dataset.i)),
   'insee-check': () => startInsee(),
   'acts-copy': (el) => copyActs(el.dataset.i === undefined ? undefined : Number(el.dataset.i)),
@@ -790,6 +793,7 @@ export function bindEvents() {
     if (ev.target.id === 'lib-q') setLibraryFilter(undefined, ev.target.value);
     if (ev.target.id === 'acts-q') setActsQuery(ev.target.value);
     if (ev.target.id === 'map-year') setMapYear(ev.target.value);
+    if (ev.target.id === 'map-from') setMapFrom(ev.target.value);
     if (ev.target.id === 'tagFind') onTagFind(ev.target.value);
     if (ev.target.classList && ev.target.classList.contains('fc-find')) onFacesFind(+ev.target.dataset.g, ev.target.value);
     if (ev.target.id === 'q') {

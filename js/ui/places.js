@@ -3,13 +3,15 @@
  * projection of the tiles), with a simplified outline of France underneath when they can't load.
  * It can be explored: zoom (buttons, wheel), mouse drag, framing a department;
  * a click on a commune lists its people and highlights its migrations.
+ * Migrations are each person's: birth → death, or a parent's birth commune → their own, coloured by
+ * period of birth, filtered by a range of years, listed beside the map.
  */
 import { S } from '../state.js';
 import { $, esc } from '../utils/dom.js';
 import { t } from '../i18n.js';
 import { isOffline } from '../utils/helpers.js';
 import { P, fullName, lifeYears } from '../model/people.js';
-import { cityUses, migrations, datedBirths, parsePlace } from '../model/places.js';
+import { cityUses, datedBirths, parsePlace, personMoves, movePeriods, periodOf, movesBetween } from '../model/places.js';
 import { departmentCode, departmentName } from '../model/departments.js';
 import { knownPlaces, locatePlaces, placesToLocate, placesToRelocate } from '../services/geocode.js';
 import { toast } from './toast.js';
@@ -34,10 +36,14 @@ let busy = null;     // { done, total } while locating
 let view = null;     // { lon, lat, k }: centre and pixels per degree of longitude; null: show everything
 let selected = '';   // chosen commune
 let drag = null;     // { x, y, lon, lat, k, moved } during a drag
-let year = null;     // timeline: births and migrations up to this year; null: everything
+let year = null;     // timeline: people born up to this year; null: no upper bound
+let since = null;    // timeline: people born from this year; null: no lower bound
+let kind = null;     // migrations shown: 'life' (birth → death), 'origin' (parents → birth); null: chosen by the data
 let playing = null;  // timer while the timeline plays
 const STEP = 10;     // years per step of the timeline
 const PLAY_MS = 900; // pause between two steps
+const LIST_MAX = 150; // migrations listed beside the map at most
+const TITLE_MAX = 6;  // people named in a migration's tooltip at most
 
 /** Located communes: [{ name, n, ids, lat, lon }]. */
 function located() {
@@ -53,44 +59,101 @@ function span() {
 }
 
 /**
- * What the map shows: every commune cited and every migration, or, on the timeline, the communes
- * of birth up to `year` (born in the last decade: fresh) and the migrations already made.
+ * The migrations shown: those chosen, else birth → death when the tree has some, else parents →
+ * birth. A choice without any migration (another tree opened since) gives way to the other kind.
+ */
+function moveKind() {
+  const other = kind === 'origin' ? 'life' : 'origin';
+  if (kind && (personMoves(kind).length || !personMoves(other).length)) return kind;
+  return personMoves('life').length || !personMoves('origin').length ? 'life' : 'origin';
+}
+
+/** Every migration of the kind shown, their periods (the colours, whatever the timeline), and those of the timeline. */
+function moveSet() {
+  const all = personMoves(moveKind());
+  const periods = movePeriods(all);
+  const moves = movesBetween(all, since, year).map((m) => ({ ...m, s: periodOf(periods, m.year) }));
+  return { all, periods, moves };
+}
+
+/** Series class of period index `s`: s0, s1, s2, or su for an unknown year. */
+const seriesClass = (s) => (s < 0 ? 'su' : 's' + s);
+
+/**
+ * What the map shows: every commune cited, or, on the timeline, the communes of birth of the
+ * people born in its range (born in its last decade: fresh); the migrations of the range, one line
+ * per way and period, with the people who made it.
  */
 function shown() {
   const all = located();
-  if (year === null) return { points: all, moves: migrations(), frame: all };
+  const { moves } = moveSet();
+  const lines = new Map();
+  for (const m of moves) {
+    const key = `${m.from}→${m.to}→${m.s}`;
+    const line = lines.get(key) || lines.set(key, { from: m.from, to: m.to, s: m.s, ids: [], fresh: false }).get(key);
+    line.ids.push(m.id);
+    if (year !== null && m.year > year - STEP) line.fresh = true;
+  }
+  if (year === null && since === null) return { points: all, lines: [...lines.values()], frame: all };
   const known = knownPlaces();
   const cities = new Map();
   for (const b of datedBirths()) {
-    if (b.year > year || !known.get(b.name)) continue;
+    if ((year !== null && b.year > year) || (since !== null && b.year < since) || !known.get(b.name)) continue;
     const c = cities.get(b.name) || cities.set(b.name, { name: b.name, n: 0, ids: new Set(), fresh: false, ...known.get(b.name) }).get(b.name);
     c.n++;
     c.ids.add(b.id);
-    if (b.year > year - STEP) c.fresh = true;
+    if (year !== null && b.year > year - STEP) c.fresh = true;
   }
-  const moves = migrations(year).map((m) => ({ ...m, fresh: m.years.some((y) => y > year - STEP) }));
-  return { points: [...cities.values()], moves, frame: all };
+  return { points: [...cities.values()], lines: [...lines.values()], frame: all };
 }
 
-/** The timeline under the map: a slider by decade, play or pause, everything. */
+/** Text of the timeline's range: all years, up to, from, or between two years. */
+function rangeText() {
+  if (year === null && since === null) return t('map.allYears');
+  if (since === null) return t('map.until', year);
+  if (year === null) return t('map.since', since);
+  return t('map.between', since, year);
+}
+
+/** The timeline under the map: two sliders by decade (from, up to), play or pause, everything. */
 function timelineHTML() {
   const s = span();
   if (!s || s.to - s.from < STEP) return '';
   const at = year === null ? s.to : year;
   return `<button class="btn small" type="button" data-act="map-play" aria-pressed="${!!playing}" aria-label="${t(playing ? 'map.pause' : 'map.play')}">${playing ? '⏸' : '▶'}</button>`
+    + '<span class="map-range">'
+    + `<input type="range" id="map-from" min="${s.from}" max="${s.to - STEP + 1}" step="${STEP}" value="${since === null ? s.from : since}" aria-label="${t('map.from')}">`
     + `<input type="range" id="map-year" min="${s.from + STEP - 1}" max="${s.to}" step="${STEP}" value="${at}" aria-label="${t('map.year')}">`
-    + `<span class="map-year" id="mapYear">${year === null ? t('map.allYears') : t('map.until', year)}</span>`
-    + `<button class="btn small quiet" type="button" data-act="map-all" id="mapAll"${year === null ? ' hidden' : ''}>${t('map.all')}</button>`;
+    + '</span>'
+    + `<span class="map-year" id="mapYear">${rangeText()}</span>`
+    + `<button class="btn small quiet" type="button" data-act="map-all" id="mapAll"${year === null && since === null ? ' hidden' : ''}>${t('map.all')}</button>`;
 }
 
-/** Shows the map up to `y` (a year of the timeline), or everything with null. */
+/** Shows the people born up to `y` (a year of the timeline), or without an upper bound with null. */
 export function setMapYear(y) {
   const s = span();
   year = y === null || !s ? null : Math.min(s.to, Math.max(s.from + STEP - 1, Number(y)));
+  if (y === null) since = null; // "All": the whole timeline again
+  else if (year !== null && since !== null && since > year) since = year - STEP + 1;
   redraw();
 }
 
-/** Plays the timeline, decade after decade from the first; a second press pauses it. */
+/** Shows the people born from `y` (a year of the timeline); the first decade or null: no lower bound. */
+export function setMapFrom(y) {
+  const s = span();
+  const from = y === null || !s ? null : Math.min(s.to - STEP + 1, Math.max(s.from, Number(y)));
+  since = from === null || from <= s.from ? null : from;
+  if (since !== null && year !== null && year < since) year = since + STEP - 1;
+  redraw();
+}
+
+/** Migrations shown: 'life' (birth → death) or 'origin' (parents' birth → birth). */
+export function setMapKind(k) {
+  kind = k === 'origin' ? 'origin' : 'life';
+  redraw();
+}
+
+/** Plays the timeline, decade after decade from the first of its range; a second press pauses it. */
 export function mapPlay() {
   if (playing) {
     clearInterval(playing);
@@ -100,7 +163,8 @@ export function mapPlay() {
   }
   const s = span();
   if (!s) return;
-  if (year === null || year >= s.to) year = s.from + STEP - 1;
+  const first = (since === null ? s.from : since) + STEP - 1;
+  if (year === null || year >= s.to) year = first;
   playing = setInterval(() => {
     // The map left the screen (another view, another tab): the timeline stops
     if (!$('#mapBox') || year >= s.to) {
@@ -111,6 +175,7 @@ export function mapPlay() {
   }, PLAY_MS);
   redraw();
 }
+
 
 /** View that shows all these communes. */
 function fit(points) {
@@ -167,29 +232,45 @@ function darkTheme() {
   }
 }
 
-function mapSVG(points, moves, v) {
+/** Tooltip of a migration: its way, then the people who made it, with their years. */
+function lineTitle(line) {
+  const who = line.ids.filter((id) => P(id)).map((id) => {
+    const years = lifeYears(P(id));
+    return fullName(P(id)) + (years ? ` (${years})` : '');
+  });
+  const more = who.length > TITLE_MAX ? '\n' + t('map.more', who.length - TITLE_MAX) : '';
+  return `${line.from} → ${line.to}\n${who.slice(0, TITLE_MAX).join('\n')}${more}`;
+}
+
+function mapSVG(points, lines, v) {
   const { xy } = projector(v);
   const at = new Map(points.map((p) => [p.name, xy(p.lon, p.lat)]));
+  // The ends of a migration are placed even when their dot isn't shown (timeline)
+  const ends = new Map(located().map((p) => [p.name, xy(p.lon, p.lat)]));
   const inside = ([x, y]) => x > -20 && x < W + 20 && y > -20 && y < H + 20;
   const outline = FRANCE.map(([lon, lat]) => xy(lon, lat).map((n) => n.toFixed(1)).join(',')).join(' ');
   const maxN = Math.max(1, ...points.map((p) => p.n));
-  const lines = moves.filter((m) => at.has(m.from) && at.has(m.to)).map((m) => {
-    const [ax, ay] = at.get(m.from);
-    const [bx, by] = at.get(m.to);
+  // Oldest periods underneath; each line has a wider invisible twin, easier to hover or touch
+  const paths = lines.filter((m) => ends.has(m.from) && ends.has(m.to)).sort((a, b) => (a.s < 0) - (b.s < 0) || a.s - b.s).map((m) => {
+    const [ax, ay] = ends.get(m.from);
+    const [bx, by] = ends.get(m.to);
     const cx = (ax + bx) / 2 + (by - ay) * 0.14;
     const cy = (ay + by) / 2 - (bx - ax) * 0.14;
+    const d = `M${ax.toFixed(1)},${ay.toFixed(1)}Q${cx.toFixed(1)},${cy.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}`;
     const on = (selected && (m.from === selected || m.to === selected) ? ' on' : '') + (m.fresh ? ' fresh' : '');
-    return `<path class="mv${on}" d="M${ax.toFixed(1)},${ay.toFixed(1)}Q${cx.toFixed(1)},${cy.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}" stroke-width="${Math.min(4, 1 + m.n * 0.5)}" marker-end="url(#mvEnd)"><title>${esc(m.from)} → ${esc(m.to)} (${m.n})</title></path>`;
+    const s = seriesClass(m.s);
+    return `<g class="mvg"><title>${esc(lineTitle(m))}</title><path class="mv-hit" d="${d}"/>`
+      + `<path class="mv ${s}${on}" d="${d}" marker-end="url(#mvEnd-${s})"/></g>`;
   }).join('');
-  const shown = points.filter((p) => inside(at.get(p.name)));
-  const dots = shown.map((p) => {
+  const shownPoints = points.filter((p) => inside(at.get(p.name)));
+  const dots = shownPoints.map((p) => {
     const [x, y] = at.get(p.name);
     return `<circle class="pt${p.name === selected ? ' sel' : ''}${p.fresh ? ' fresh' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(3 + 6 * Math.sqrt(p.n / maxN)).toFixed(1)}"`
       + ` data-act="map-point" data-name="${esc(p.name)}"><title>${esc(p.name)} (${p.n})</title></circle>`;
   }).join('');
   // Most cited communes first (the chosen one above all); a label that would overlap another is left out
   const placed = [];
-  const labels = [...shown].sort((a, b) => (b.name === selected) - (a.name === selected) || b.n - a.n).map((p) => {
+  const labels = [...shownPoints].sort((a, b) => (b.name === selected) - (a.name === selected) || b.n - a.n).map((p) => {
     const [x, y] = at.get(p.name);
     const w = 6 + p.name.length * 5.2;
     const right = x < W * 0.7;
@@ -198,9 +279,49 @@ function mapSVG(points, moves, v) {
     placed.push([x0, y, w]);
     return `<text class="pl-t" x="${(x + (right ? 9 : -9)).toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${right ? 'start' : 'end'}">${esc(p.name)}</text>`;
   }).join('');
+  const markers = ['s0', 's1', 's2', 'su'].map((s) => `<marker id="mvEnd-${s}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L8,4L0,8Z" class="mv-end ${s}"/></marker>`).join('');
   return `<svg class="map${selected ? ' picking' : ''}${darkTheme() ? ' dark' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('map.label')}">`
-    + '<defs><marker id="mvEnd" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L8,4L0,8Z" class="mv-end"/></marker></defs>'
-    + `<polygon class="fr" points="${outline}"/>${tilesSVG(v)}${lines}${dots}${labels}</svg>`;
+    + `<defs>${markers}</defs><polygon class="fr" points="${outline}"/>${tilesSVG(v)}${paths}${dots}${labels}</svg>`;
+}
+
+/** Label of a series: its period ("1850–1899"), or "date unknown". */
+const seriesLabel = (periods, s) => (s < 0 ? t('map.undated') : t('map.period', periods[s].from, periods[s].to));
+
+/**
+ * Legend of the colours, when there are two series or more (periods, date unknown): a key, the
+ * period and the migrations shown in it. Nothing for a single series: the note names it.
+ */
+function legendHTML() {
+  const { all, periods, moves } = moveSet();
+  const series = periods.map((_, s) => s);
+  if (all.some((m) => !m.year)) series.push(-1);
+  if (series.length < 2) return '';
+  return `<ul class="mv-legend" aria-label="${t('map.legendTitle')}">` + series.map((s) => `<li><span class="mv-key ${seriesClass(s)}" aria-hidden="true"></span>`
+    + `${esc(seriesLabel(periods, s))} <span class="n">${moves.filter((m) => m.s === s).length}</span></li>`).join('') + '</ul>';
+}
+
+/** Choice of the migrations shown: birth → death, or parents' birth → birth. */
+function kindHTML() {
+  const k = moveKind();
+  return `<div class="map-kind" role="group" aria-label="${t('map.kind')}">`
+    + ['life', 'origin'].map((x) => `<button class="btn small" type="button" data-act="map-kind" data-kind="${x}" aria-pressed="${k === x}">${t('map.kind.' + x)}</button>`).join('')
+    + '</div>';
+}
+
+/**
+ * The migrations of the timeline's range as a list, the map's table: period key, person (a link to
+ * their record), years, from → to. Oldest births first, unknown dates last.
+ */
+function movesHTML() {
+  const { periods, moves } = moveSet();
+  const sorted = moves.filter((m) => P(m.id)).sort((a, b) => (a.year || 1e9) - (b.year || 1e9) || a.from.localeCompare(b.from));
+  const head = `<h3>${t('map.movesList')} <span class="n">${sorted.length}</span></h3>`;
+  if (!sorted.length) return head + `<p class="hint an-hint">${t('map.noMoves')}</p>`;
+  const rows = sorted.slice(0, LIST_MAX).map((m) => `<li><span class="mv-key ${seriesClass(m.s)}" title="${esc(seriesLabel(periods, m.s))}"></span>`
+    + `<span class="mv-who"><button class="link" type="button" data-act="person-open" data-id="${esc(m.id)}">${esc(fullName(P(m.id)))}</button> <small>${esc(lifeYears(P(m.id)))}</small></span>`
+    + `<span class="mv-way">${esc(m.from)} → ${esc(m.to)}</span></li>`).join('');
+  const more = sorted.length > LIST_MAX ? `<p class="hint an-hint">${t('map.more', sorted.length - LIST_MAX)}</p>` : '';
+  return `${head}<ul class="mv-list">${rows}</ul>${more}`;
 }
 
 /** Departments (or countries) of the located communes, most cited first: [{ key, label, n, points }]. */
@@ -258,7 +379,9 @@ export function mapView(size = { w: 340, h: 360 }) {
   const points = located();
   const missing = placesToLocate(uses.map((u) => u.name));
   const notFound = uses.filter((u) => known.get(u.name) === null);
-  const moves = migrations();
+  const life = personMoves('life').length;
+  const origin = personMoves('origin').length;
+  const legend = t(moveKind() === 'life' ? 'map.legend.life' : 'map.legend.origin');
 
   let html = '';
   let main = '';
@@ -268,13 +391,15 @@ export function mapView(size = { w: 340, h: 360 }) {
     main = `<div class="row-btns map-tools"><button class="btn small" type="button" data-act="map-zoom" data-d="1" aria-label="${t('ctl.zoomIn')}">+</button>`
       + `<button class="btn small" type="button" data-act="map-zoom" data-d="-1" aria-label="${t('ctl.zoomOut')}">−</button>`
       + `<button class="btn small" type="button" data-act="map-region">${t('map.fit')}</button>${chips}</div>`
-      + `<div class="map-box" id="mapBox">${mapBox()}</div><div class="map-time" id="mapTime">${timelineHTML()}</div>`;
-    html += noteLine('mapInfo', '', t('map.help'), t('map.legend'))
+      + (life && origin ? kindHTML() : '') // a choice only between two kinds that both have migrations
+      + `<div class="map-box" id="mapBox">${mapBox()}</div><div class="map-time" id="mapTime">${timelineHTML()}</div>`
+      + `<div id="mapLegend">${legendHTML()}</div>`;
+    html += noteLine('mapInfo', '', t('map.help'), legend)
       + `<p class="hint an-hint map-credit">${t('map.credit')}</p><div id="mapPlace">${placeHTML(points)}</div>`;
   } else {
     main = `<p class="nofocus">${t('map.none')}</p>`;
+    html += noteLine('mapInfo', '', legend);
   }
-  if (!points.length) html += noteLine('mapInfo', '', t('map.legend'));
   if (busy) html += `<p class="hint an-hint">${t('map.progress', busy.done, busy.total)}</p>`;
   else if (missing.length) {
     // What is sent, and where, behind the ⓘ beside the button that sends it
@@ -282,33 +407,42 @@ export function mapView(size = { w: 340, h: 360 }) {
       + `${infoTip('mapPrivacy', `<span class="ip">${t('map.privacy')}</span>`)}</div>`;
   }
   if (notFound.length) html += `<p class="hint an-hint">${t('map.notFound', esc(notFound.map((x) => x.name).join(', ')))}</p>`;
-  if (moves.length) {
-    const top = moves.slice().sort((a, b) => b.n - a.n).slice(0, 8);
-    html += `<section class="rel"><h3>${t('map.moves')}</h3><div class="bars">`
-      + top.map((m) => `<div class="mv-row"><span>${esc(m.from)} → ${esc(m.to)}</span><span class="bv">${m.n}</span></div>`).join('') + '</div></section>';
-  }
+  if (life || origin) html += `<section class="rel mv-moves" id="mapMoves">${movesHTML()}</section>`;
   return size.side ? `<div class="map-split"><div class="map-main">${main}</div><aside class="map-side">${html}</aside></div>` : main + html;
 }
 
 /** The map as framed. */
 function mapBox() {
-  const { points, moves, frame } = shown();
-  return mapSVG(points, moves, view || fit(frame));
+  const { points, lines, frame } = shown();
+  return mapSVG(points, lines, view || fit(frame));
 }
 
-/** Redraws the map, its timeline and the chosen commune, without the rest of the view (drag, wheel, timeline). */
+/** Replaces the content of element `#id`, when it is on screen. */
+function fill(id, html) {
+  const el = $('#' + id);
+  if (el) el.innerHTML = html;
+}
+
+/** Redraws the map, its timeline, legend, list and the chosen commune, without the rest of the view (drag, wheel, timeline). */
 function redraw() {
   const box = $('#mapBox');
   const points = located();
   if (!box || !points.length) return;
   box.innerHTML = mapBox();
-  $('#mapPlace').innerHTML = placeHTML(points);
+  fill('mapPlace', placeHTML(points));
+  fill('mapLegend', legendHTML());
+  fill('mapMoves', movesHTML());
+  for (const b of document.querySelectorAll('[data-act="map-kind"]')) b.setAttribute('aria-pressed', String(b.dataset.kind === moveKind()));
   const time = $('#mapTime');
   if (!time) return;
-  // The slider being dragged stays in place: only its label and the "All" button follow
-  if (document.activeElement && document.activeElement.id === 'map-year') {
-    $('#mapYear').textContent = year === null ? t('map.allYears') : t('map.until', year);
-    $('#mapAll').hidden = year === null;
+  // The slider being dragged stays in place: its label, the other slider and the "All" button follow
+  const active = document.activeElement && document.activeElement.id;
+  if (active === 'map-year' || active === 'map-from') {
+    const s = span();
+    $('#mapYear').textContent = rangeText();
+    $('#mapAll').hidden = year === null && since === null;
+    if (active === 'map-from') $('#map-year').value = String(year === null ? s.to : year);
+    else $('#map-from').value = String(since === null ? s.from : since);
   } else time.innerHTML = timelineHTML();
 }
 

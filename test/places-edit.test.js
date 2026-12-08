@@ -151,6 +151,46 @@ describe('lieux en trois parties', () => {
     S.placeLetter = '';
   });
 
+  test('vue Lieux : par département, communes et comptes, groupes repliables', async () => {
+    resetApp();
+    loadTree([
+      person('a', { birthPlace: 'Tulle (19)', deathPlace: 'la Borie, Tulle (19)' }),
+      person('b', { birthPlace: 'Brive-la-Gaillarde (19)' }),
+      person('c', { birthPlace: 'Bordeaux (33)' }),
+      person('d', { birthPlace: 'Bruxelles, Belgique' }),
+      person('e', { birthPlace: 'Ailleurs' }),
+    ]);
+    S.focus = 'a';
+    A.setTab('analysis');
+    A.setAnalysisView('places');
+    const { togglePlaceDept, setPlaceDepts } = await import('../js/ui/analysis.js');
+    let out = html('paneAnalysis');
+    assert.match(out, /data-act="place-dept" data-key="019" aria-expanded="false" aria-controls="pld-0"><span class="pl-dept-name">Corrèze <span class="pl-code">19<\/span><\/span><span class="n">2 communes · 2 personnes · 3 mentions<\/span>/);
+    assert.match(out, /<span class="pl-dept-name">Belgique<\/span>/);
+    assert.match(out, /<span class="pl-dept-name">Sans département<\/span>/);
+    assert.match(out, /<div class="pl-dept-body" id="pld-0" hidden>/, 'plus de trois groupes : repliés');
+    assert.match(out, /<h4>Tulle <span class="n">1 personne · 2 mentions<\/span><\/h4>/);
+    assert.ok(out.includes('id="pl-1-city"'), 'les champs restent là, repliés');
+    togglePlaceDept('019');
+    assert.match(html('paneAnalysis'), /data-key="019" aria-expanded="true"/);
+    assert.match(html('paneAnalysis'), /id="pld-0">/);
+    togglePlaceDept('019');
+    assert.match(html('paneAnalysis'), /data-key="019" aria-expanded="false"/);
+    setPlaceDepts(true);
+    out = html('paneAnalysis');
+    assert.doesNotMatch(out, /class="pl-dept-body"[^>]* hidden/);
+    setPlaceDepts(false);
+    assert.doesNotMatch(html('paneAnalysis'), /aria-expanded="true"/);
+    // Une initiale : les seuls groupes de ses villes, ouverts
+    S.placeLetter = 'B';
+    togglePlaceDept('019');
+    togglePlaceDept('019');
+    out = html('paneAnalysis');
+    assert.doesNotMatch(out, /<h4>Tulle/);
+    assert.match(out, /<h4>Bordeaux/);
+    S.placeLetter = '';
+  });
+
   test('vue Lieux : une ligne par lieu, renommage depuis ses trois champs', async () => {
     resetApp();
     resetHistory();
