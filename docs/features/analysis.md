@@ -242,15 +242,18 @@ une flèche en bas à droite remonte en haut des longues listes (`ui/to-top.js`)
   « Regrouper » (Par époque : par quart de siècle, le plus ancien d'abord, « Sans date » à la fin ;
   Par personne : un groupe par personne, dans l'ordre des noms, son nom ouvrant sa fiche, une image
   montrant plusieurs personnes étant dans chacun de leurs groupes ; les petits groupes se rangent
-  côte à côte). L'année d'une photo est sa date, sinon une année écrite dans son titre ou sa légende,
-  sinon une estimation : pas avant la naissance de la plus jeune personne identifiée (« ≥ 1961 »,
-  cadre pointillé). L'année d'un acte est celle du fait qu'il appuie (naissance, décès, union,
-  événement), sinon celle de son titre ou de son texte moderne ; sa vignette porte son type et son
-  année, et s'ouvre dans la lecture (texte lu et texte moderne). Une photo s'ouvre dans la
+  côte à côte). Chaque image est une carte : l'image carrée (le haut de la page pour un acte), puis
+  la ou les personnes concernées, et « Décès · 1708 » ou « Photo · 1931 ». L'année d'une photo est
+  sa date, sinon une année écrite dans son titre ou sa légende ; sans elle, la photo est « Sans
+  date », avec en italique « ≥ 1992 » : au plus tôt la naissance de la plus jeune personne
+  identifiée (une borne, pas une date : elle ne la range pas dans une époque). L'année d'un acte est
+  celle du fait qu'il appuie (naissance, décès, union, événement), sinon celle de son titre ou de son
+  texte moderne ; un acte s'ouvre dans la lecture (texte lu et texte moderne). « Ajouter des photos »
+  et « Visages à identifier » sont dans le cadre des filtres. Une photo s'ouvre dans la
   visionneuse, dont les flèches suivent les photos dans l'ordre de la mosaïque. Au survol, un aperçu
   trois fois plus grand (`ui/peek.js`). Rangées à part des fiches (voir
-  [Galerie](../data-format.md#galerie-media)). La première case ajoute des photos à la galerie de
-  l'arbre, sans personne identifiée ; la même case, sur une fiche, ajoute des photos où la personne
+  [Galerie](../data-format.md#galerie-media)). « Ajouter des photos » les ajoute à la galerie de
+  l'arbre, sans personne identifiée ; la première case de la galerie d'une fiche, sur une fiche, ajoute des photos où la personne
   est identifiée (sans repère, à placer ensuite sur son visage). Une seule image s'ouvre d'abord
   dans le recadrage libre (`ui/crop-free.js` : un cadre à poignées, déplaçable et redimensionnable,
   sans format imposé) ; ensuite, la visionneuse l'affiche pour identifier les personnes. Dans la

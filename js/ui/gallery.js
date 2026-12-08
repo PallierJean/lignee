@@ -25,23 +25,34 @@ export const galleryState = () => ({ kind: galKind, by: galBy });
 
 const ACT_KINDS = ['birth', 'baptism', 'marriage', 'death', 'burial'];
 
-/** A thumbnail: a photo opens the viewer (going through the `group`), an act its reading. */
+/** Names of the people of an item, for its caption: "Anne ROUX", "Anne ROUX, Paul BLANC +2". */
+function names(ids) {
+  const list = ids.filter((id) => P(id)).map((id) => fullName(P(id)));
+  return list.length > 2 ? `${list.slice(0, 2).join(', ')} +${list.length - 2}` : list.join(', ');
+}
+
+/**
+ * A card: the picture, then who it is about and what it is ("Décès · 1708"). A photo opens the
+ * viewer (going through the `group`), an act its reading.
+ */
 function tile(x, group) {
+  const when = x.year ? `<span>${x.year}</span>`
+    : x.after ? `<span class="est" title="${esc(t('gal.estimated', x.after))}">≥ ${x.after}</span>` : '';
   if (x.type === 'photo') {
     const m = S.media.get(x.id);
     const label = mediaLabel(m);
-    return `<button class="med" type="button" data-act="media-open" data-id="${esc(x.id)}" data-group="${esc(group)}" data-label="${esc(label)}">`
-      + `<img src="${esc(photoSrc(m.photo))}" alt="${esc(label)}" loading="lazy">`
+    const title = m.title ? m.title : names(x.people) || label;
+    return `<button class="med gal-card" type="button" data-act="media-open" data-id="${esc(x.id)}" data-group="${esc(group)}" data-label="${esc(label)}">`
+      + `<span class="gal-pic"><img src="${esc(photoSrc(m.photo))}" alt="${esc(label)}" loading="lazy">`
       + (x.people.length ? `<span class="med-n" title="${esc(t('med.taggedN', x.people.length))}">${x.people.length}</span>` : '')
-      + (photoSrc(m.back) ? `<span class="med-rv" title="${t('med.hasBack')}">${t('med.rv')}</span>` : '')
-      + (x.year ? `<span class="med-y${x.estimated ? ' est' : ''}" title="${esc(x.estimated ? t('gal.estimated', x.year) : String(x.year))}">${x.estimated ? '≥ ' : ''}${x.year}</span>` : '')
-      + '</button>';
+      + (photoSrc(m.back) ? `<span class="med-rv" title="${t('med.hasBack')}">${t('med.rv')}</span>` : '') + '</span>'
+      + `<span class="gal-cap"><b>${esc(title)}</b><small>${t('gal.photo')}${when ? ' · ' + when : ''}</small></span></button>`;
   }
   const kind = t('gal.k.' + (ACT_KINDS.includes(x.kind) ? x.kind : 'other'));
   const label = x.title || kind;
-  return `<button class="med med-act" type="button" data-act="read-open" data-source="${esc(x.id)}" data-back="0" data-label="${esc(label)}">`
-    + `<img src="${esc(photoSrc(x.img))}" alt="${esc(label)}" loading="lazy">`
-    + `<span class="med-kind ${esc(x.kind || 'other')}">${esc(kind)}${x.year ? ' ' + x.year : ''}</span></button>`;
+  return `<button class="med gal-card gal-act" type="button" data-act="read-open" data-source="${esc(x.id)}" data-back="0" data-label="${esc(label)}">`
+    + `<span class="gal-pic"><img src="${esc(photoSrc(x.img))}" alt="${esc(label)}" loading="lazy"></span>`
+    + `<span class="gal-cap"><b>${esc(names(x.people) || label)}</b><small><span class="gal-k ${esc(x.kind || 'other')}">${esc(kind)}</span>${when ? ' · ' + when : ''}</small></span></button>`;
 }
 
 /** Heading of a group: the period, or the person (opening their record). */
@@ -56,7 +67,7 @@ function heading(g) {
 }
 
 /** The filter and grouping buttons, each choice with its count. */
-function controls(counts) {
+function controls(counts, tools = '') {
   const btn = (act, key, on, label, n) => `<button type="button" class="btn small toggle" data-act="${act}" data-key="${key}" aria-pressed="${on}">`
     + `${esc(label)}${n == null ? '' : ` <span class="n">${n}</span>`}</button>`;
   return `<div class="filter-panel gal-filters"><div class="flt-row" role="group" aria-label="${esc(t('gal.show'))}"><span class="flt-l">${t('gal.show')}</span>`
@@ -65,7 +76,8 @@ function controls(counts) {
     + btn('gal-kind', 'act', galKind === 'act', t('gal.acts'), counts.act) + '</div>'
     + `<div class="flt-row" role="group" aria-label="${esc(t('gal.group'))}"><span class="flt-l">${t('gal.group')}</span>`
     + btn('gal-by', 'era', galBy === 'era', t('gal.byEra'))
-    + btn('gal-by', 'person', galBy === 'person', t('gal.byPerson')) + '</div></div>';
+    + btn('gal-by', 'person', galBy === 'person', t('gal.byPerson')) + '</div>'
+    + (tools ? `<div class="gal-tools">${tools}</div>` : '') + '</div>';
 }
 
 /** Every image of the tree as a mosaic; the viewer goes through the photos in this order as `group`. */
@@ -75,13 +87,14 @@ export function galleryHTML(group = 'all') {
   const items = galKind ? every.filter((x) => x.type === galKind) : every;
   // First cell: add photos to the tree's gallery, identifying no one yet (not among the acts)
   const lead = galKind === 'act' ? '' : addMediaTile();
+  const tools = (galKind === 'act' ? '' : facesButton()) + lead;
   if (!every.length) return lead ? `<div class="meds">${lead}</div><p class="nofocus">${t('med.empty')}</p>` : `<p class="nofocus">${t('med.empty')}</p>`;
   const groups = galBy === 'person' ? byPerson(items, t('locale')) : byEra(items);
   // The viewer's arrows follow the photos as shown, each once
   const order = [];
   for (const g of groups) for (const x of g.items) if (x.type === 'photo' && !order.includes(x.id)) order.push(x.id);
   mediaGroups.set(group, order);
-  const sections = groups.map((g, i) => `<section class="gal-sec">${heading(g)}<div class="meds">${i === 0 ? lead : ''}${g.items.map((x) => tile(x, group)).join('')}</div></section>`).join('');
-  return controls(counts) + (galKind === 'act' ? '' : facesButton())
-    + (groups.length ? `<div class="gal-${galBy}">${sections}</div>` : (lead ? `<div class="meds">${lead}</div>` : '') + `<p class="nofocus">${t('gal.none')}</p>`);
+  const sections = groups.map((g) => `<section class="gal-sec">${heading(g)}<div class="gal-grid">${g.items.map((x) => tile(x, group)).join('')}</div></section>`).join('');
+  return controls(counts, tools)
+    + (groups.length ? `<div class="gal-${galBy}">${sections}</div>` : `<p class="nofocus">${t('gal.none')}</p>`);
 }

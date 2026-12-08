@@ -436,12 +436,12 @@ describe('galerie en mosaïque : photos et actes, par époque ou par personne', 
     person('c', { given: 'Jean', surname: 'Roux', sex: 'M', sources: [{ kind: 'baptism', title: 'Baptême de Jean (1689)', photo: 'data:image/png;base64,C' }] }),
   ]);
 
-  test('les années : date de la photo, ou écrite, ou estimée ; date du fait de l’acte, sinon celle du titre', async () => {
+  test('les années : date de la photo, ou écrite, sinon au plus tôt la naissance du plus jeune ; date du fait de l’acte, sinon celle du titre', async () => {
     const { galleryItems, eraOf, yearIn } = await import('../js/model/gallery.js');
     tree();
     const items = galleryItems();
     const of = (title) => items.find((x) => x.type === 'act' && x.title === title);
-    assert.deepEqual(items.filter((x) => x.type === 'photo').map(({ id, year, estimated }) => [id, year, estimated]), [['m1', 1931, false], ['m2', 1902, true]]);
+    assert.deepEqual(items.filter((x) => x.type === 'photo').map(({ id, year, after }) => [id, year, after]), [['m1', 1931, undefined], ['m2', null, 1902]]);
     assert.deepEqual([of('Naissance').year, of('Décès').year, of('Baptême de Jean (1689)').year], [1902, 1960, 1689]);
     assert.equal(items.some((x) => x.title === 'Lettre' || x.title === 'Sans image'), false, 'ni archives ni actes sans image');
     assert.deepEqual(galleryItems('act').map((x) => x.type), ['act', 'act', 'act']);
@@ -453,7 +453,7 @@ describe('galerie en mosaïque : photos et actes, par époque ou par personne', 
   test('par époque, la plus ancienne d’abord ; par personne, dans l’ordre des noms, une image chez chacun', async () => {
     const { galleryItems, byEra, byPerson } = await import('../js/model/gallery.js');
     tree();
-    assert.deepEqual(byEra(galleryItems()).map((g) => [g.era, g.items.length]), [[1675, 1], [1900, 2], [1925, 1], [1950, 1]]);
+    assert.deepEqual(byEra(galleryItems()).map((g) => [g.era, g.items.length]), [[1675, 1], [1900, 1], [1925, 1], [1950, 1], [null, 1]]);
     assert.deepEqual(byEra([{ year: null, people: [] }, { year: 1801, people: [] }]).map((g) => g.era), [1800, null]);
     const people = byPerson(galleryItems());
     assert.deepEqual(people.map((g) => [g.id, g.items.length]), [['b', 2], ['a', 3], ['c', 1]]);
@@ -468,9 +468,11 @@ describe('galerie en mosaïque : photos et actes, par époque ou par personne', 
     let html = galleryHTML('all');
     assert.match(html, /data-act="gal-kind" data-key="act" aria-pressed="false">Actes <span class="n">3<\/span>/);
     assert.match(html, /<h3 class="gal-h">1675 – 1699 <span class="n">1<\/span><\/h3>/);
-    assert.match(html, /data-act="read-open" data-source="[^"]+" data-back="0" data-label="Baptême de Jean \(1689\)">.*Baptême 1689/);
-    assert.match(html, /class="med-y est" title="Date estimée : pas avant 1902/);
-    assert.deepEqual(mediaGroups.get('all'), ['m2', 'm1']);
+    assert.match(html, /data-act="read-open" data-source="[^"]+" data-back="0" data-label="Baptême de Jean \(1689\)">.*<b>Jean ROUX<\/b><small><span class="gal-k baptism">Baptême<\/span> · <span>1689/);
+    assert.match(html, /<b>Paul BLANC, Anne ROUX<\/b><small>Photo · <span class="est" title="Sans date : prise au plus tôt en 1902/);
+    assert.match(html, /<b>Noces, 1931<\/b>/);
+    assert.match(html, /<div class="gal-tools">.*med-add/);
+    assert.deepEqual(mediaGroups.get('all'), ['m1', 'm2'], 'la photo sans date à la fin');
     setGallery({ kind: 'act', by: 'person' });
     assert.deepEqual(galleryState(), { kind: 'act', by: 'person' });
     html = galleryHTML('all');

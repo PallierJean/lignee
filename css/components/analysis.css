@@ -1457,50 +1457,58 @@
   gap: 8px;
 }
 
-/* Gallery mosaic (ui/gallery.js): one section per period or per person */
+/* Gallery mosaic (ui/gallery.js): one section per period or per person, cards with a caption */
 .gal-filters {
-  margin-bottom: 12px;
+  position: relative;
+  margin-bottom: 16px;
+}
+
+/* Adding photos, faces to identify: in the filters' panel, not among the pictures */
+.gal-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.gal-tools .med-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  aspect-ratio: auto;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+}
+
+.gal-tools .med-add .plus {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.gal-tools .med-add small {
+  font-size: .8125rem;
+}
+
+.gal-tools > * {
+  margin: 0;
 }
 
 .gal-era .gal-sec + .gal-sec {
-  margin-top: 18px;
-}
-
-/* By person: the groups side by side, each as wide as its thumbnails (or its name) */
-.gal-person {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px 28px;
-}
-
-.gal-person .gal-sec {
-  flex: 0 1 auto;
-  max-width: 100%;
-}
-
-.gal-person .meds {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.gal-person .med {
-  width: 140px;
-}
-
-@media (max-width: 640px) {
-  .gal-person .med {
-    width: 92px;
-  }
+  margin-top: 26px;
 }
 
 .gal-h {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 8px;
-  padding-bottom: 4px;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 10px;
+  padding-bottom: 6px;
   border-bottom: 1px solid var(--line);
-  font-size: .9375rem;
+  font-family: var(--f-display);
+  font-size: 1.125rem;
 }
 
 .gal-h .n {
@@ -1519,13 +1527,14 @@
   background: none;
   color: inherit;
   font: inherit;
+  font-size: .9375rem;
   text-align: left;
   cursor: pointer;
 }
 
 .gal-who img {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   object-fit: cover;
 }
@@ -1546,37 +1555,140 @@
   color: var(--accent);
 }
 
-/* On a photo: its year (≥ when estimated); on an act: its kind and year */
-.med-y,
-.med-kind {
-  position: absolute;
-  left: 4px;
-  bottom: 4px;
-  max-width: calc(100% - 34px);
-  padding: 0 5px;
+.gal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px 12px;
+}
+
+/* A card: the picture, square, then two lines under it */
+.med.gal-card {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: auto;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.gal-pic {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-family: var(--f-mono);
-  font-size: .625rem;
-  line-height: 1rem;
-  color: var(--ink);
-  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 4px;
-}
-
-.med-y.est {
-  color: var(--muted);
-  border-style: dashed;
-}
-
-.med-act {
+  border-radius: 6px;
   background: var(--surface);
 }
 
-.med-act img {
+.gal-card:hover .gal-pic,
+.gal-card:focus-visible .gal-pic {
+  border-color: var(--accent);
+}
+
+.gal-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .2s;
+}
+
+.gal-card:hover .gal-pic img {
+  transform: scale(1.04);
+}
+
+/* An act: the top of the page, where the names are written */
+.gal-act .gal-pic img {
   object-position: top;
+}
+
+.gal-cap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 6px 2px 0;
+  line-height: 1.25;
+}
+
+.gal-cap b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font-size: .8125rem;
+}
+
+.gal-cap small {
+  font-size: .75rem;
+  color: var(--muted);
+}
+
+.gal-cap .est {
+  font-style: italic;
+}
+
+/* The kind of an act, before its year: a small mark of its colour family */
+.gal-k::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
+  border-radius: 50%;
+  vertical-align: 1px;
+  background: var(--muted);
+}
+
+.gal-k.birth::before,
+.gal-k.baptism::before {
+  background: var(--accent);
+}
+
+.gal-k.marriage::before {
+  border: 1px solid var(--ink);
+  background: none;
+}
+
+.gal-k.death::before,
+.gal-k.burial::before {
+  background: var(--ink);
+}
+
+/* By person: the groups side by side, each as wide as its cards (or its name) */
+.gal-person {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px 32px;
+}
+
+.gal-person .gal-sec {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
+.gal-person .gal-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.gal-person .gal-card {
+  width: 150px;
+}
+
+@media (max-width: 640px) {
+  .gal-grid {
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  }
+
+  .gal-person .gal-card {
+    width: 110px;
+  }
 }
 
 /* Preview of a thumbnail under the mouse (ui/peek.js) */

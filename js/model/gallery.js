@@ -2,10 +2,11 @@
  * The gallery's mosaic: the tree's photos (S.media) and the pictures of its acts (sources with a
  * photo, the family papers aside: they have the Archives view), grouped by person or by period.
  *
- *   item: { type: 'photo' | 'act', id, img, kind?, people: [person id], year, estimated }
+ *   item: { type: 'photo' | 'act', id, img, kind?, people: [person id], year, after? }
  *
- * A photo's year is its date, else a year written in its title or caption, else an estimate:
- * not before the birth of the youngest person identified on it (`estimated`). An act's year is
+ * A photo's year is its date, else a year written in its title or caption; without one, `after`
+ * says it was taken no earlier than the birth of the youngest person identified on it (a bound,
+ * not a date: it doesn't place the photo in a period). An act's year is
  * the date of the fact it supports, else a year in its title or modern French text.
  */
 import { S } from '../state.js';
@@ -49,8 +50,8 @@ export function photoItems(media = S.media) {
     const people = [...new Set(tagsOf(m).map((x) => x.id).filter((x) => P(x)))];
     const written = yearOf(m.date) || yearIn(m.title) || yearIn(m.note);
     const births = people.map((x) => yearOf(P(x).birthDate)).filter(Boolean);
-    const year = written || (births.length ? Math.max(...births) : null);
-    return { type: 'photo', id, img: m.photo, people, year, estimated: !written && year != null };
+    const after = !written && births.length ? Math.max(...births) : null;
+    return { type: 'photo', id, img: m.photo, people, year: written || null, ...(after ? { after } : {}) };
   });
 }
 
@@ -62,7 +63,7 @@ export function actItems() {
       const src = x.source && S.sources.get(x.source);
       if (!src || src.kind === ARCHIVE_KIND || !photoSrc(src.photo)) continue;
       if (!byId.has(x.source)) {
-        byId.set(x.source, { type: 'act', id: x.source, img: src.photo, kind: src.kind, title: src.title || '', people: [], year: null, estimated: false });
+        byId.set(x.source, { type: 'act', id: x.source, img: src.photo, kind: src.kind, title: src.title || '', people: [], year: null });
       }
       const item = byId.get(x.source);
       // The act is about its subject (a spouse for a marriage); a parent or a witness is only named in it
