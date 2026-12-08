@@ -426,3 +426,61 @@ describe('archives : icônes dans la liste', () => {
     assert.equal(document.getElementById('mediaDlg').hidden, true);
   });
 });
+
+describe('galerie en mosaïque : photos et actes, par époque ou par personne', () => {
+  const tree = () => loadTree([
+    person('a', { given: 'Anne', surname: 'Roux', sex: 'F', birthDate: '1902', media: [{ id: 'm1', photo: 'data:image/png;base64,A', title: 'Noces, 1931' }],
+      sources: [{ kind: 'birth', title: 'Naissance', photo: 'data:image/png;base64,N' }, { kind: 'family', title: 'Lettre', photo: 'data:image/png;base64,L' }] }),
+    person('b', { given: 'Paul', surname: 'Blanc', sex: 'M', birthDate: '1898', deathDate: '1960', media: [{ id: 'm2', photo: 'data:image/png;base64,B', tags: [{ id: 'a' }] }],
+      sources: [{ kind: 'death', title: 'Décès', photo: 'data:image/png;base64,D' }, { kind: 'birth', title: 'Sans image' }] }),
+    person('c', { given: 'Jean', surname: 'Roux', sex: 'M', sources: [{ kind: 'baptism', title: 'Baptême de Jean (1689)', photo: 'data:image/png;base64,C' }] }),
+  ]);
+
+  test('les années : date de la photo, ou écrite, ou estimée ; date du fait de l’acte, sinon celle du titre', async () => {
+    const { galleryItems, eraOf, yearIn } = await import('../js/model/gallery.js');
+    tree();
+    const items = galleryItems();
+    const of = (title) => items.find((x) => x.type === 'act' && x.title === title);
+    assert.deepEqual(items.filter((x) => x.type === 'photo').map(({ id, year, estimated }) => [id, year, estimated]), [['m1', 1931, false], ['m2', 1902, true]]);
+    assert.deepEqual([of('Naissance').year, of('Décès').year, of('Baptême de Jean (1689)').year], [1902, 1960, 1689]);
+    assert.equal(items.some((x) => x.title === 'Lettre' || x.title === 'Sans image'), false, 'ni archives ni actes sans image');
+    assert.deepEqual(galleryItems('act').map((x) => x.type), ['act', 'act', 'act']);
+    assert.deepEqual(galleryItems('photo').length, 2);
+    assert.deepEqual([eraOf(1689), eraOf(1900), eraOf(1924)], [1675, 1900, 1900]);
+    assert.deepEqual([yearIn('été 2026'), yearIn('n°815'), yearIn('')], [2026, null, null]);
+  });
+
+  test('par époque, la plus ancienne d’abord ; par personne, dans l’ordre des noms, une image chez chacun', async () => {
+    const { galleryItems, byEra, byPerson } = await import('../js/model/gallery.js');
+    tree();
+    assert.deepEqual(byEra(galleryItems()).map((g) => [g.era, g.items.length]), [[1675, 1], [1900, 2], [1925, 1], [1950, 1]]);
+    assert.deepEqual(byEra([{ year: null, people: [] }, { year: 1801, people: [] }]).map((g) => g.era), [1800, null]);
+    const people = byPerson(galleryItems());
+    assert.deepEqual(people.map((g) => [g.id, g.items.length]), [['b', 2], ['a', 3], ['c', 1]]);
+    assert.deepEqual(byPerson([{ year: 1, people: [] }, { year: 2, people: ['a'] }]).map((g) => g.id), ['a', '']);
+  });
+
+  test('la vue : filtre et regroupement ; une photo ouvre la visionneuse, un acte sa lecture', async () => {
+    const { galleryHTML, setGallery, galleryState } = await import('../js/ui/gallery.js');
+    const { mediaGroups } = await import('../js/ui/record.js');
+    tree();
+    setGallery({ kind: '', by: 'era' });
+    let html = galleryHTML('all');
+    assert.match(html, /data-act="gal-kind" data-key="act" aria-pressed="false">Actes <span class="n">3<\/span>/);
+    assert.match(html, /<h3 class="gal-h">1675 – 1699 <span class="n">1<\/span><\/h3>/);
+    assert.match(html, /data-act="read-open" data-source="[^"]+" data-back="0" data-label="Baptême de Jean \(1689\)">.*Baptême 1689/);
+    assert.match(html, /class="med-y est" title="Date estimée : pas avant 1902/);
+    assert.deepEqual(mediaGroups.get('all'), ['m2', 'm1']);
+    setGallery({ kind: 'act', by: 'person' });
+    assert.deepEqual(galleryState(), { kind: 'act', by: 'person' });
+    html = galleryHTML('all');
+    assert.doesNotMatch(html, /media-open|med-add/);
+    assert.match(html, /data-act="person-open" data-id="c">.*<b>Jean ROUX<\/b>/);
+    setGallery({ kind: 'nope', by: 'nope' });
+    assert.deepEqual(galleryState(), { kind: 'act', by: 'person' });
+    setGallery({ kind: 'photo', by: 'era' });
+    loadTree([person('z')]);
+    assert.match(galleryHTML('all'), /Aucune image pour l’instant/);
+    setGallery({ kind: '', by: 'era' });
+  });
+});

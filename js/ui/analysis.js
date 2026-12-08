@@ -1,7 +1,7 @@
 /** "Analysis" tab: kinship, consistency, statistics, anniversaries. */
 import { AN_GROUPS, groupOf } from '../model/analysis-groups.js';
 import { S } from '../state.js';
-import { facesButton } from './faces.js';
+import { galleryHTML } from './gallery.js';
 import { $, esc, setHTML } from '../utils/dom.js';
 import { t, getLang } from '../i18n.js';
 import { P, fullName, longName, photoOf, avatarOf, isDead, queryWords, matchesWords, lifeYears, eventLabel, allMedia, sourcesOf, factLabel, photoSrc, SOURCE_KINDS, ARCHIVE_KIND, surname, maiden, given } from '../model/people.js';
@@ -19,7 +19,7 @@ import {
   loadCommunes, communesLoaded, placeDepartmentIssue, departmentsText, loadCommuneChanges, communeChangesLoaded, currentCommune,
   officialCommune, cityDepartments,
 } from '../model/communes.js';
-import { mediaGrid, addMediaTile, mediaGroups, taskMeta } from './record.js';
+import { mediaGroups, taskMeta } from './record.js';
 import { treeTasks, groupTasks, countByKind, TASK_KINDS, TASK_STATUSES } from '../model/tasks.js';
 import { ICON_TO_GALLERY, ICON_TRASH } from './icons.js';
 import { initial, letterBar } from './letters.js';
@@ -1389,14 +1389,8 @@ function libraryList(all, archives = false) {
   return html;
 }
 
-/** Every image of the tree, the viewer going through them in this order as `group`. */
-export function galleryHTML(group) {
-  const items = allMedia();
-  // First cell: add photos to the tree's gallery, identifying no one yet
-  const lead = addMediaTile();
-  if (!items.length) return `${lead ? mediaGrid([], group, lead) : ''}<p class="nofocus">${t('med.empty')}</p>`;
-  return facesButton() + mediaGrid(items, group, lead);
-}
+// The Gallery view: a mosaic of photos and acts (ui/gallery.js)
+export { galleryHTML };
 
 const galleryView = () => galleryHTML('all');
 

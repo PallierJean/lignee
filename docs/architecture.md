@@ -93,6 +93,7 @@ lignee/
 │   │   ├── duplicates.js       Doublons probables, fiche fusionnée
 │   │   ├── stats.js            Statistiques de l'arbre
 │   │   ├── analysis-groups.js  Thèmes de l'analyse et leurs vues, chacun un espace de la navigation
+│   │   ├── gallery.js          Mosaïque de la galerie : photos et actes, leur année, par époque ou par personne
 │   │   ├── ephemerides.js      Anniversaires du jour et du mois
 │   │   ├── timeline.js         Frise chronologique
 │   │   ├── history-data.js     Repères historiques de la frise
@@ -157,6 +158,7 @@ lignee/
 │       ├── media.js            Visionneuse de la galerie, identification sur les photos
 │       ├── peek.js             Aperçu agrandi d'une vignette de la galerie, au survol
 │       ├── faces.js            Fenêtre « Visages à identifier » : groupes d'inconnus, portraits à ajouter
+│       ├── gallery.js          Vue Galerie : filtre photos / actes, regroupement, vignettes
 │       ├── reading.js          Lecture d'un document : image, texte lu, corrections
 │       ├── act-fill.js         « Remplir les fiches » : les propositions tirées de l'acte, à accepter ou rejeter
 │       ├── voice.js            Le micro et la bulle des commandes à la voix

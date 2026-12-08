@@ -1262,6 +1262,128 @@
   gap: 8px;
 }
 
+/* Gallery mosaic (ui/gallery.js): one section per period or per person */
+.gal-filters {
+  margin-bottom: 12px;
+}
+
+.gal-era .gal-sec + .gal-sec {
+  margin-top: 18px;
+}
+
+/* By person: the groups side by side, each as wide as its thumbnails (or its name) */
+.gal-person {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+}
+
+.gal-person .gal-sec {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
+.gal-person .meds {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.gal-person .med {
+  width: 140px;
+}
+
+@media (max-width: 640px) {
+  .gal-person .med {
+    width: 92px;
+  }
+}
+
+.gal-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: .9375rem;
+}
+
+.gal-h .n {
+  font-family: var(--f-mono);
+  font-size: .75rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.gal-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gal-who img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.gal-who span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.gal-who small {
+  font-weight: 400;
+  font-size: .75rem;
+  color: var(--muted);
+}
+
+.gal-who:hover b {
+  color: var(--accent);
+}
+
+/* On a photo: its year (≥ when estimated); on an act: its kind and year */
+.med-y,
+.med-kind {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  max-width: calc(100% - 34px);
+  padding: 0 5px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--f-mono);
+  font-size: .625rem;
+  line-height: 1rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.med-y.est {
+  color: var(--muted);
+  border-style: dashed;
+}
+
+.med-act {
+  background: var(--surface);
+}
+
+.med-act img {
+  object-position: top;
+}
+
 /* Preview of a thumbnail under the mouse (ui/peek.js) */
 .med-peek {
   position: fixed;
