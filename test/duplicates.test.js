@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { S } from '../js/state.js';
 import { test, describe } from 'node:test';
-import { findDuplicates, mergedData } from '../js/model/duplicates.js';
+import { findDuplicates, mergedData, sideBySide } from '../js/model/duplicates.js';
 import { example, loadTree, person } from './helpers.js';
 
 describe('doublons', () => {
@@ -33,6 +33,26 @@ describe('doublons', () => {
     assert.equal(pair.key, 'a|b');
     assert.ok(pair.reasons.includes('dup.birth'));
     assert.deepEqual(findDuplicates(new Set(['a|b'])), []);
+  });
+
+  test('côte à côte : champs identiques, différents, d’un seul côté ; vides omis', () => {
+    loadTree([
+      person('p', { given: 'Paul', sex: 'M' }),
+      person('q', { given: 'Rose', sex: 'F' }),
+      person('a', { given: 'Jean', surname: 'Martin', sex: 'M', birthDate: '1900', birthPlace: 'Lyon', fatherId: 'p' }),
+      person('b', { given: 'jean', surname: 'Martin', sex: 'M', birthDate: '1901', occupation: 'Boulanger', fatherId: 'p' }),
+    ], [{ a: 'a', b: 'q' }]);
+    const rows = Object.fromEntries(sideBySide('a', 'b').map((r) => [r.field, r]));
+    assert.equal(rows.given.state, 'same', 'sans la casse');
+    assert.equal(rows.surname.state, 'same');
+    assert.equal(rows.sex.state, 'same');
+    assert.equal(rows.birthDate.state, 'differ');
+    assert.equal(rows.birthPlace.state, 'only');
+    assert.equal(rows.occupation.state, 'only');
+    assert.deepEqual([rows.father.a, rows.father.state], [['p'], 'same']);
+    assert.deepEqual([rows.partners.a, rows.partners.b, rows.partners.state], [['q'], [], 'only']);
+    assert.equal(rows.deathDate, undefined, 'vide des deux côtés');
+    assert.equal(rows.mother, undefined);
   });
 
   test('fusion : champs complétés, listes réunies, faits reliés aux éléments conservés', () => {

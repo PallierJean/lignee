@@ -22,9 +22,17 @@ une flèche en bas à droite remonte en haut des longues listes (`ui/to-top.js`)
   Les deux personnes sont deux cartes (portrait, années, recherche comme dans l'en-tête), avec un
   bouton ⇄ qui les échange ; le lien s'écrit en grand, puis le chemin se dessine personne par
   personne, l'ancêtre commun dans la couleur du thème.
-- **Cohérence** : erreurs certaines et points à vérifier (limites dans `model/checks.js`), une ligne
-  par point, les noms cliquables ; l'icône à droite ignore un point (gardé dans ce navigateur), et
-  « Tout réafficher » les ramène. Leur nombre s'affiche sur le bouton Vérifier de la navigation.
+- **Cohérence** : trois niveaux de gravité (limites dans `model/checks.js`, ordre `SEVERITIES`) :
+  **erreurs** (impossible), **à vérifier** (très improbable) et **pour information** (faute de
+  profession probable, parent non rattaché, marié sans conjoint, décès manquant, nom de naissance
+  différent de celui du père). En haut, un compteur par niveau (signe ✕ / ! / i, nombre, libellé)
+  mène à sa liste ; les erreurs d'abord. Chaque ligne porte un badge (signe et mot, jamais la couleur
+  seule), le message aux noms cliquables, puis ses actions : « Corriger » quand la correction est
+  connue (profession : d'un clic, annulable ; département d'un lieu : « Corriger dans Lieux »),
+  sinon « Modifier » ouvre le formulaire de la fiche (en écriture seulement) ; « Ouvrir » affiche la
+  fiche ; « Ignorer » masque le point (gardé dans ce navigateur), et « Tout réafficher » les ramène.
+  Sur téléphone, le badge, le message et les actions s'empilent. Leur nombre s'affiche sur le
+  bouton Vérifier de la navigation.
   Les dates imprécises ne sont signalées que si l'incohérence est certaine ; « vers » compte pour
   cinq ans de marge, et le texte libre n'est pas contrôlé.
   Les liens sont aussi vérifiés : sexe du père et de la mère, grand-parent et petit-enfant à moins
@@ -43,7 +51,15 @@ une flèche en bas à droite remonte en haut des longues listes (`ui/to-top.js`)
   grégorien recopié entre parenthèses est retiré. Elle est contrôlée sur son équivalent grégorien ;
   un jour qui n'existe pas (« 31 brumaire an II », « 11 nivôse an XIV ») est une date impossible.
 
-- **Doublons** : fiches au même prénom usuel et au même nom, sans date contradictoire. La fusion
+- **Doublons** : fiches au même prénom usuel et au même nom, sans date contradictoire. Chaque paire
+  est une carte : les raisons du rapprochement en pastilles, le décompte des champs identiques et
+  différents, puis les deux fiches côte à côte (portrait, nom, années), champ par champ (prénoms,
+  nom, nom de naissance, sexe, naissance et décès avec leurs lieux, profession, père, mère,
+  conjoints ; `sideBySide` dans `model/duplicates.js`). Chaque champ porte un signe et son mot :
+  = identique, ≠ différent (ligne surlignée), + d'un seul côté ; les champs vides des deux côtés
+  sont omis. Sur téléphone, le nom du champ passe au-dessus des deux valeurs.
+  « Fusionner, garder la fiche 1 / 2 » : la fiche gardée conserve ses champs remplis, l'autre
+  complète les vides ; la fusion
   reporte enfants, unions et identifications sur la fiche gardée ; elle s'annule. « Ce n'est pas
   un doublon » est gardé dans ce navigateur, pour chaque arbre (clé `lignee.dups.v1`) : la paire
   n'est plus proposée, même après rechargement.

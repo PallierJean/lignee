@@ -76,6 +76,45 @@ export function findDuplicates(ignored = new Set()) {
   return [...pairs.values()].sort((x, y) => y.score - x.score);
 }
 
+/** Fields set side by side for a pair: [field, value of a record]; kin fields give ids. */
+const SIDE_FIELDS = [
+  ['given', (p) => String(p.given || '').trim()],
+  ['surname', (p) => String(p.surname || '').trim()],
+  ['maidenName', (p) => String(p.maidenName || '').trim()],
+  ['sex', (p) => (p.sex === 'M' || p.sex === 'F' ? p.sex : '')],
+  ['birthDate', (p) => String(p.birthDate || '').trim()],
+  ['birthPlace', (p) => String(p.birthPlace || '').trim()],
+  ['deathDate', (p) => String(p.deathDate || '').trim()],
+  ['deathPlace', (p) => String(p.deathPlace || '').trim()],
+  ['occupation', (p) => String(p.occupation || '').trim()],
+  ['father', (p) => (p.fatherId ? [p.fatherId] : [])],
+  ['mother', (p) => (p.motherId ? [p.motherId] : [])],
+  ['partners', (p, id) => partnersOf(id).map((x) => x.id).sort()],
+];
+
+/**
+ * The two records of a pair, field by field: [{ field, a, b, state }], the fields empty on both sides left out.
+ * `state`: 'same' (equal), 'differ' (both filled, unlike), 'only' (filled on one side). Text values are
+ * compared without case or accents; kin fields (father, mother, partners) are lists of ids, the same
+ * when they share one.
+ */
+export function sideBySide(ida, idb) {
+  const pa = P(ida);
+  const pb = P(idb);
+  const out = [];
+  for (const [field, read] of SIDE_FIELDS) {
+    const a = read(pa, ida);
+    const b = read(pb, idb);
+    const list = Array.isArray(a);
+    const filled = (v) => (list ? v.length > 0 : !!v);
+    if (!filled(a) && !filled(b)) continue;
+    const alike = list ? a.some((x) => b.includes(x)) : same(a, b);
+    const state = filled(a) && filled(b) ? (alike ? 'same' : 'differ') : 'only';
+    out.push({ field, a, b, state });
+  }
+  return out;
+}
+
 /**
  * Merged record: `keep` keeps its filled fields, `drop` fills in the others.
  * Events, sources and documents are added, without repeating an identical event.
