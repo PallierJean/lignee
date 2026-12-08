@@ -1633,31 +1633,100 @@
   font-style: italic;
 }
 
-/* The kind of an act, before its year: a small mark of its colour family */
-.gal-k::before {
-  content: '';
+/* The kind of an act, on its picture and on the filters: a sign, a word and a colour of its own
+   (validated for colour blindness; the sign and the word carry it too) */
+.gal-act,
+.gal-tb {
+  --k: #6b7280;
+}
+
+.gal-act.birth,
+.gal-tb.birth {
+  --k: #18794e;
+}
+
+.gal-act.baptism,
+.gal-tb.baptism {
+  --k: #1d5fd1;
+}
+
+.gal-act.marriage,
+.gal-tb.marriage {
+  --k: #b35c00;
+}
+
+.gal-act.death,
+.gal-tb.death {
+  --k: #a3245a;
+}
+
+.gal-act.burial,
+.gal-tb.burial {
+  --k: #6d4fc2;
+}
+
+.gal-badge {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  padding: 2px 8px 2px 6px;
+  border-radius: 999px;
+  background: var(--k);
+  color: #fff;
+  font-size: .75rem;
+  font-weight: 600;
+  line-height: 1.1rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
+}
+
+.gal-badge > span {
   display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-right: 5px;
+  min-width: .8em;
+  text-align: center;
+  font-weight: 700;
+}
+
+/* The picture of an act framed in its colour */
+.gal-act .gal-pic {
+  border-color: var(--k);
+  box-shadow: inset 0 -3px 0 var(--k);
+}
+
+.gal-act:hover .gal-pic,
+.gal-act:focus-visible .gal-pic {
+  border-color: var(--k);
+  outline: 2px solid var(--k);
+  outline-offset: 1px;
+}
+
+/* A filter by kind: its sign in a disc of its colour */
+.gal-sign {
+  display: inline-grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-right: 2px;
   border-radius: 50%;
-  vertical-align: 1px;
-  background: var(--muted);
+  background: var(--k);
+  color: #fff;
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
-.gal-k.birth::before,
-.gal-k.baptism::before {
-  background: var(--accent);
+.btn.toggle.gal-tb[aria-pressed="true"] {
+  background: var(--k);
+  border-color: var(--k);
+  color: #fff;
 }
 
-.gal-k.marriage::before {
-  border: 1px solid var(--ink);
-  background: none;
+.btn.toggle.gal-tb[aria-pressed="true"] .gal-sign {
+  background: #fff;
+  color: var(--k);
 }
 
-.gal-k.death::before,
-.gal-k.burial::before {
-  background: var(--ink);
+.btn.toggle.gal-tb[aria-pressed="true"] .n {
+  color: inherit;
 }
 
 /* By person: the groups side by side, each as wide as its cards (or its name) */
