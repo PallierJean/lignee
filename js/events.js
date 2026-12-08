@@ -214,6 +214,7 @@ const CLICK_ACTIONS = {
   'lib-kind': (el) => setLibraryFilter(el.dataset.key),
   'gal-kind': (el) => { setGallery({ kind: el.dataset.key }); renderAnalysis(); },
   'gal-by': (el) => { setGallery({ by: el.dataset.key }); renderAnalysis(); },
+  'gal-type': (el) => { setGallery({ type: el.dataset.key }); renderAnalysis(); },
   'lib-letter': (el) => setLibraryLetter(el.dataset.letter),
   'place-letter': (el) => {
     S.placeLetter = S.placeLetter === el.dataset.letter ? '' : el.dataset.letter;

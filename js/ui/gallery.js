@@ -14,16 +14,29 @@ import { facesButton } from './faces.js';
 // The view's choices: what is shown ('' all, 'photo', 'act') and how it is grouped ('era', 'person')
 let galKind = '';
 let galBy = 'era';
+let galType = ''; // an act's kind ('' all): birth, baptism, marriage, death, burial, other
 
 /** Sets what the gallery shows and how it is grouped (an unknown value keeps the current one). */
-export function setGallery({ kind, by } = {}) {
-  if (['', 'photo', 'act'].includes(kind)) galKind = kind;
+export function setGallery({ kind, by, type } = {}) {
+  if (['', 'photo', 'act'].includes(kind)) {
+    galKind = kind;
+    if (kind !== 'act') galType = ''; // the kinds are those of the acts
+  }
   if (['era', 'person'].includes(by)) galBy = by;
+  // A kind of act shows only those acts; the same kind again, all the acts
+  if (type === '' || TYPES.includes(type)) {
+    galType = type === galType ? '' : type;
+    if (galType) galKind = 'act';
+  }
 }
 
-export const galleryState = () => ({ kind: galKind, by: galBy });
+export const galleryState = () => ({ kind: galKind, by: galBy, type: galType });
 
 const ACT_KINDS = ['birth', 'baptism', 'marriage', 'death', 'burial'];
+const TYPES = [...ACT_KINDS, 'other'];
+/** The genealogists' signs: ° born, ≈ baptised, × married, † died, □ buried. */
+const SIGNS = { birth: '°', baptism: '≈', marriage: '×', death: '†', burial: '□', other: '•' };
+const typeOf = (x) => (ACT_KINDS.includes(x.kind) ? x.kind : 'other');
 
 /** Names of the people of an item, for its caption: "Anne ROUX", "Anne ROUX, Paul BLANC +2". */
 function names(ids) {
@@ -48,11 +61,15 @@ function tile(x, group) {
       + (photoSrc(m.back) ? `<span class="med-rv" title="${t('med.hasBack')}">${t('med.rv')}</span>` : '') + '</span>'
       + `<span class="gal-cap"><b>${esc(title)}</b><small>${t('gal.photo')}${when ? ' · ' + when : ''}</small></span></button>`;
   }
-  const kind = t('gal.k.' + (ACT_KINDS.includes(x.kind) ? x.kind : 'other'));
+  const type = typeOf(x);
+  const kind = t('gal.k.' + type);
   const label = x.title || kind;
-  return `<button class="med gal-card gal-act" type="button" data-act="read-open" data-source="${esc(x.id)}" data-back="0" data-label="${esc(label)}">`
-    + `<span class="gal-pic"><img src="${esc(photoSrc(x.img))}" alt="${esc(label)}" loading="lazy"></span>`
-    + `<span class="gal-cap"><b>${esc(names(x.people) || label)}</b><small><span class="gal-k ${esc(x.kind || 'other')}">${esc(kind)}</span>${when ? ' · ' + when : ''}</small></span></button>`;
+  const src = S.sources.get(x.id);
+  const place = src && src.place ? String(src.place) : '';
+  return `<button class="med gal-card gal-act ${type}" type="button" data-act="read-open" data-source="${esc(x.id)}" data-back="0" data-label="${esc(label)}">`
+    + `<span class="gal-pic"><img src="${esc(photoSrc(x.img))}" alt="${esc(label)}" loading="lazy">`
+    + `<span class="gal-badge ${type}"><span aria-hidden="true">${SIGNS[type]}</span> ${esc(kind)}</span></span>`
+    + `<span class="gal-cap"><b>${esc(names(x.people) || label)}</b><small>${[when, esc(place)].filter(Boolean).join(' · ')}</small></span></button>`;
 }
 
 /** Heading of a group: the period, or the person (opening their record). */
@@ -67,7 +84,7 @@ function heading(g) {
 }
 
 /** The filter and grouping buttons, each choice with its count. */
-function controls(counts, tools = '') {
+function controls(counts, tools = '', types = []) {
   const btn = (act, key, on, label, n) => `<button type="button" class="btn small toggle" data-act="${act}" data-key="${key}" aria-pressed="${on}">`
     + `${esc(label)}${n == null ? '' : ` <span class="n">${n}</span>`}</button>`;
   return `<div class="filter-panel gal-filters"><div class="flt-row" role="group" aria-label="${esc(t('gal.show'))}"><span class="flt-l">${t('gal.show')}</span>`
@@ -77,6 +94,9 @@ function controls(counts, tools = '') {
     + `<div class="flt-row" role="group" aria-label="${esc(t('gal.group'))}"><span class="flt-l">${t('gal.group')}</span>`
     + btn('gal-by', 'era', galBy === 'era', t('gal.byEra'))
     + btn('gal-by', 'person', galBy === 'person', t('gal.byPerson')) + '</div>'
+    + (types.length > 1 ? `<div class="flt-row" role="group" aria-label="${esc(t('gal.type'))}"><span class="flt-l">${t('gal.type')}</span>`
+      + types.map(([type, n]) => `<button type="button" class="btn small toggle gal-tb ${type}" data-act="gal-type" data-key="${type}" aria-pressed="${galType === type}">`
+        + `<span class="gal-sign" aria-hidden="true">${SIGNS[type]}</span> ${esc(t('gal.k.' + type))} <span class="n">${n}</span></button>`).join('') + '</div>' : '')
     + (tools ? `<div class="gal-tools">${tools}</div>` : '') + '</div>';
 }
 
@@ -84,7 +104,10 @@ function controls(counts, tools = '') {
 export function galleryHTML(group = 'all') {
   const every = galleryItems();
   const counts = { all: every.length, photo: every.filter((x) => x.type === 'photo').length, act: every.filter((x) => x.type === 'act').length };
-  const items = galKind ? every.filter((x) => x.type === galKind) : every;
+  const acts = every.filter((x) => x.type === 'act');
+  const types = galKind === 'photo' ? [] : TYPES.map((type) => [type, acts.filter((x) => typeOf(x) === type).length]).filter(([, n]) => n);
+  if (galType && !types.some(([type]) => type === galType)) galType = '';
+  const items = galType ? acts.filter((x) => typeOf(x) === galType) : galKind ? every.filter((x) => x.type === galKind) : every;
   // First cell: add photos to the tree's gallery, identifying no one yet (not among the acts)
   const lead = galKind === 'act' ? '' : addMediaTile();
   const tools = (galKind === 'act' ? '' : facesButton()) + lead;
@@ -95,6 +118,6 @@ export function galleryHTML(group = 'all') {
   for (const g of groups) for (const x of g.items) if (x.type === 'photo' && !order.includes(x.id)) order.push(x.id);
   mediaGroups.set(group, order);
   const sections = groups.map((g) => `<section class="gal-sec">${heading(g)}<div class="gal-grid">${g.items.map((x) => tile(x, group)).join('')}</div></section>`).join('');
-  return controls(counts, tools)
+  return controls(counts, tools, types)
     + (groups.length ? `<div class="gal-${galBy}">${sections}</div>` : `<p class="nofocus">${t('gal.none')}</p>`);
 }

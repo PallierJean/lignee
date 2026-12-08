@@ -242,8 +242,14 @@ une flèche en bas à droite remonte en haut des longues listes (`ui/to-top.js`)
   « Regrouper » (Par époque : par quart de siècle, le plus ancien d'abord, « Sans date » à la fin ;
   Par personne : un groupe par personne, dans l'ordre des noms, son nom ouvrant sa fiche, une image
   montrant plusieurs personnes étant dans chacun de leurs groupes ; les petits groupes se rangent
-  côte à côte). Chaque image est une carte : l'image carrée (le haut de la page pour un acte), puis
-  la ou les personnes concernées, et « Décès · 1708 » ou « Photo · 1931 ». L'année d'une photo est
+  côte à côte). Une troisième rangée, « Type d'acte », filtre les actes par type (Naissance,
+  Baptême, Mariage, Décès, Sépulture, Autre, ceux de l'arbre seulement, avec leur nombre ; le même
+  type à nouveau les montre tous ; choisir un type passe sur « Actes »). Chaque image est une carte :
+  l'image carrée (le haut de la page pour un acte), puis la ou les personnes concernées, et l'année
+  (et le lieu pour un acte) ou « Photo · 1931 ». Un acte porte sur son image une pastille de son
+  type : le signe des généalogistes (° naissance, ≈ baptême, × mariage, † décès, □ sépulture), le mot
+  et une couleur propre, reprise par son cadre et par son bouton de filtre (couleurs vérifiées pour
+  les daltoniens ; le signe et le mot suffisent sans elles). L'année d'une photo est
   sa date, sinon une année écrite dans son titre ou sa légende ; sans elle, la photo est « Sans
   date », avec en italique « ≥ 1992 » : au plus tôt la naissance de la plus jeune personne
   identifiée (une borne, pas une date : elle ne la range pas dans une époque). L'année d'un acte est
