@@ -25,7 +25,7 @@ import {
   openMedia, openArchive, archiveToGallery, askArchiveDelete, closeMedia, stepMedia, showMediaSide, placePin, cancelPin, addTag, removeTag, highlightTag, editCaption, saveCaption, openDraftMedia, askMediaDelete, askMediaArchive, archiveMedia, deleteMedia, cropMedia, addGalleryPhotos, onTagFind, pickFirstTag, setMediaBack, acceptGuesses, dismissGuess, pickFace } from './ui/media.js';
 import { closeCropFree, resetCropFree, cropFreeDrag, cropFreeOpen } from './ui/crop-free.js';
 import { openFaces, closeFaces, facesOpen, onFacesFind, pickFirstFace, dropFace, skipGroup, skipPortrait, nameGroup, choosePortrait } from './ui/faces.js';
-import { openReading, closeReading, readingSide, runReading, lightLine, editLine, readAll, stopBatch, readingOpen, fitLine, readingSource } from './ui/reading.js';
+import { openReading, closeReading, cropReading, readingSide, runReading, lightLine, editLine, readAll, stopBatch, readingOpen, fitLine, readingSource } from './ui/reading.js';
 import { runFill, rejectProposal, setFillMatch, closeFill } from './ui/act-fill.js';
 import { openPersonDlg, closePersonDlg } from './ui/person-dlg.js';
 import { fanHover, fanMove, fanClick, fanRecenter, fanBack } from './ui/fan-hover.js';
@@ -321,6 +321,7 @@ const CLICK_ACTIONS = {
   'media-close': () => closeMedia(),
   'read-open': (el) => openReading(el.dataset.source, el.dataset.back === '1'),
   'read-close': () => closeReading(),
+  'read-crop': once(() => cropReading()),
   'read-side': (el) => readingSide(el.dataset.back === '1'),
   'read-run': () => runReading(),
   'read-all': () => readAll(),

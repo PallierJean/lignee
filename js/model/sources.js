@@ -39,6 +39,26 @@ export function readingOf(src, back = false) {
 }
 
 /**
+ * Lines read (`box`: x, y, width, height in fractions of the image) once the image is cropped to
+ * `rect` (same fractions): each frame follows its line, cut to the new edges; a line left wholly
+ * outside goes.
+ */
+export function cropLines(lines, rect) {
+  const out = [];
+  for (const l of Array.isArray(lines) ? lines : []) {
+    const [x, y, w, h] = l.box;
+    const x0 = Math.max(0, (x - rect.x) / rect.w);
+    const y0 = Math.max(0, (y - rect.y) / rect.h);
+    const x1 = Math.min(1, (x + w - rect.x) / rect.w);
+    const y1 = Math.min(1, (y + h - rect.y) / rect.h);
+    if (x1 <= x0 || y1 <= y0) continue;
+    const r = (v) => Math.round(v * 10000) / 10000;
+    out.push({ ...l, box: [r(x0), r(y0), r(x1 - x0), r(y1 - y0)] });
+  }
+  return out;
+}
+
+/**
  * Translation in modern French of document `src`: the line of its note that starts with
  * "En français moderne :" (or "In modern French:"), without those words; '' without one.
  */
