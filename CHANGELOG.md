@@ -1,5 +1,39 @@
 # Changelog
 
+## [4.17.0](https://github.com/PallierJean/lignee/compare/v4.16.0...v4.17.0) (2026-12-11)
+
+### Features
+
+* The kind of each record on the gallery, and a filter by kind ([3f66e0a](https://github.com/PallierJean/lignee/commit/3f66e0afe8b6f3f42524cbf57911391a4e09ba56))
+* Crop a record's picture from its reading ([b35ad37](https://github.com/PallierJean/lignee/commit/b35ad37f076f11d2b944b3e5ba51305c525079c8))
+* Places by department and a map of each person's migrations ([a8088de](https://github.com/PallierJean/lignee/commit/a8088de869ca9540873a0167326731e0e06676ea))
+* A statistics dashboard with charts ([b90588d](https://github.com/PallierJean/lignee/commit/b90588d74d8a419b04968ed25b1f2624b0c738f2))
+* A redesigned person record ([3fef237](https://github.com/PallierJean/lignee/commit/3fef237a7d0033433eff7d582bf30a2daed94461))
+* Checks by severity and duplicates side by side ([62879eb](https://github.com/PallierJean/lignee/commit/62879ebcc20d56e424f48613b62a0aeae0e51289))
+* A gallery mosaic of photos and records, by period or by person ([7dc0ddf](https://github.com/PallierJean/lignee/commit/7dc0ddf96ed80e1c6d28fbf8b0110b61126098e9))
+
+### Bug Fixes
+
+* Gallery cards with who and what, undated photos kept apart ([806a501](https://github.com/PallierJean/lignee/commit/806a50157fff3809d0ac58225818f0e26ab9ff15))
+* Only discrepancies in the record's "to check" callout ([44896b1](https://github.com/PallierJean/lignee/commit/44896b13a31be9e7d458e91f31aaf776cbb17537))
+
+---
+
+### Nouveautés
+
+* Dans la galerie, chaque acte affiche clairement son type (naissance, baptême, mariage, décès…) et un filtre par type d'acte ([3f66e0a](https://github.com/PallierJean/lignee/commit/3f66e0afe8b6f3f42524cbf57911391a4e09ba56))
+* Recadrer l'image d'un acte depuis la fenêtre de lecture, le texte lu suit le recadrage ([b35ad37](https://github.com/PallierJean/lignee/commit/b35ad37f076f11d2b944b3e5ba51305c525079c8))
+* Lieux groupés par département et repliables ; la carte montre les migrations de chacun, en couleur par période, avec une frise à deux curseurs, une légende et la liste ([a8088de](https://github.com/PallierJean/lignee/commit/a8088de869ca9540873a0167326731e0e06676ea))
+* Les statistiques deviennent un tableau de bord : pyramide des âges au décès, longévité par génération, naissances par décennie et prénoms par siècle, chacun avec son tableau ([b90588d](https://github.com/PallierJean/lignee/commit/b90588d74d8a419b04968ed25b1f2624b0c738f2))
+* Une fiche repensée : bandeau d'identité, encadré « À vérifier », frise de la vie et actes en vignettes ([3fef237](https://github.com/PallierJean/lignee/commit/3fef237a7d0033433eff7d582bf30a2daed94461))
+* Cohérence classée par gravité avec actions directes ; doublons comparés côte à côte, champ par champ ([62879eb](https://github.com/PallierJean/lignee/commit/62879ebcc20d56e424f48613b62a0aeae0e51289))
+* La galerie devient une mosaïque des photos et des actes, par époque ou par personne, avec un filtre photos / actes ([7dc0ddf](https://github.com/PallierJean/lignee/commit/7dc0ddf96ed80e1c6d28fbf8b0110b61126098e9))
+
+### Corrections
+
+* Galerie en cartes (qui, quoi, quand sous chaque image) ; les photos sans date ne sont plus rangées dans une mauvaise époque ([806a501](https://github.com/PallierJean/lignee/commit/806a50157fff3809d0ac58225818f0e26ab9ff15))
+* L'encadré « À vérifier » ne montre plus que les écarts, pas chaque ligne qui cite un acte ([44896b1](https://github.com/PallierJean/lignee/commit/44896b13a31be9e7d458e91f31aaf776cbb17537))
+
 ## [4.16.0](https://github.com/PallierJean/lignee/compare/v4.15.1...v4.16.0) (2026-12-07)
 
 ### Features
