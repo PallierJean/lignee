@@ -86,7 +86,9 @@ export function hidePersonPeek() {
 
 /** mouseover anywhere: a link to a person starts their card, anything else ends it. */
 export function onPersonPeekOver(target) {
-  const link = target && target.closest ? target.closest(LINKS) : null;
+  const found = target && target.closest ? target.closest(LINKS) : null;
+  // The fan's sectors (data-sosa) have their own tip: not a second card on top of it
+  const link = found && !found.dataset.sosa ? found : null;
   if (link === shown) return;
   hidePersonPeek();
   if (link && canHover()) timer = setTimeout(() => show(link), DELAY);
