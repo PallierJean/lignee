@@ -819,4 +819,30 @@ describe('lecture rapide du dépôt', () => {
     await saveRepo();
     assert.ok(!calls.some((c) => c.url.endsWith('/git/blobs') && c.method === 'POST'), 'no photo sent again');
   });
+
+  test('reconnecting with the local server: its photo files are read from the disk, not downloaded', async () => {
+    S.mode = 'file';
+    S.trees.get(S.tree).name = 'Principal';
+    S.people.set('p0', { given: 'P0', photo: 'photos/P0/a.jpg' });
+    S.people.set('p1', { given: 'P1', photo: 'photos/P1/b.jpg' });
+    S.people.set('p2', { given: 'P2', photo: 'photos/P2/c.jpg' });
+    serve({ ...manyPhotos(3), [photoPath(2)]: 'changée sur GitHub' }, 0, true);
+    const github = globalThis.fetch;
+    const disk = { 'P0/a.jpg': 'image 0', 'P1/b.jpg': 'image 1', 'P2/c.jpg': 'image 2' };
+    const local = [];
+    globalThis.fetch = async (url, init) => {
+      const m = String(url).match(/^api\/trees\/[^/]+\/photos\/(.+)$/);
+      if (!m) return github(url, init);
+      local.push(url);
+      const name = decodeURIComponent(m[1]);
+      return name in disk ? new Response(new Blob([disk[name]], { type: 'image/jpeg' })) : new Response('', { status: 404 });
+    };
+    el('repoToken').value = 'jeton';
+    await connectRepo(el('repoConnect'));
+    assert.equal(S.repoLink.path, 'principal.json');
+    assert.equal(local.length, 3, 'the three files read from the disk');
+    assert.equal(photoReads(), 1, 'only the image changed on GitHub is downloaded');
+    assert.equal(S.repoLink.photos.size, 3);
+    S.mode = 'local';
+  });
 });

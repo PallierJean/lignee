@@ -232,13 +232,12 @@ export async function arrangePhotos() {
 export async function photoData(photo) {
   const res = await fetch(photoSrc(photo), { cache: 'no-store' });
   if (!res.ok) throw new Error(String(res.status));
+  // As FileReader.readAsDataURL writes it, but also outside a browser
   const blob = await res.blob();
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(blob);
-  });
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return `data:${blob.type || 'application/octet-stream'};base64,${btoa(binary)}`;
 }
 
 /** Standalone .json backup: in file mode, photos are embedded in it as data URLs. */
