@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.20.0](https://github.com/PallierJean/lignee/compare/v4.19.1...v4.20.0) (2026-12-18)
+
+### Features
+
+* Recent birth and marriage certificates, for your direct line and as genealogy ([85aba09](https://github.com/PallierJean/lignee/commit/85aba096a13f47052ea8bab801879dd2bd52ede4))
+
+---
+
+### Nouveautés
+
+* Les actes de moins de 75 ans : ceux de votre lignée directe (choisissez votre fiche) et les autres mariages, avec un courriel qui explique le lien de parenté et accepte un refus ([85aba09](https://github.com/PallierJean/lignee/commit/85aba096a13f47052ea8bab801879dd2bd52ede4))
+
 ## [4.19.1](https://github.com/PallierJean/lignee/compare/v4.19.0...v4.19.1) (2026-12-18)
 
 ### Bug Fixes
