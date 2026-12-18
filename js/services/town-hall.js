@@ -27,7 +27,8 @@ const pages = new Map();
  * through geo.api.gouv.fr: the site works even when its API doesn't. null if the commune isn't known.
  */
 export async function townHallPage(city, dept) {
-  if (!FRENCH_DEPT.test(dept)) return null;
+  // Paris: a town hall per arrondissement, and no page for the city itself
+  if (!FRENCH_DEPT.test(dept) || dept === '75') return null;
   const k = dept + '|' + city;
   if (pages.has(k)) return pages.get(k);
   const params = new URLSearchParams({ nom: city, codeDepartement: dept, fields: 'nom,code,departement,region', limit: '5' });
