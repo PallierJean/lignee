@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.18.1](https://github.com/PallierJean/lignee/compare/v4.18.0...v4.18.1) (2026-12-18)
+
+### Performance Improvements
+
+* Reconnecting with the local server reads the photos from the disk, not from GitHub ([b446c67](https://github.com/PallierJean/lignee/commit/b446c674e4b6c02bcbb58710b2945fc380e2a110))
+
+---
+
+### Performances
+
+* À la reconnexion avec le serveur local, reconnaître les photos déjà sur le disque au lieu de les retélécharger depuis GitHub ([b446c67](https://github.com/PallierJean/lignee/commit/b446c674e4b6c02bcbb58710b2945fc380e2a110))
+
 ## [4.18.0](https://github.com/PallierJean/lignee/compare/v4.17.1...v4.18.0) (2026-12-18)
 
 ### Features
