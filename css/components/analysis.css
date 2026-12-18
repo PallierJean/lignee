@@ -4935,6 +4935,11 @@ a.ins-count:hover {
   min-width: 0;
 }
 
+/* A couple's names on one line, "&" between them */
+.at-names {
+  align-self: flex-start;
+}
+
 .at-who .link {
   align-self: flex-start;
   font-weight: 600;
@@ -5013,4 +5018,242 @@ a.ins-count:hover {
   display: flex;
   gap: 8px;
   margin-left: auto;
+}
+
+/* ---------- Certificates: where the requests stand, then the list chosen ---------- */
+.acts-recap {
+  margin: 4px 0 18px;
+  padding: 16px 18px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.acts-recap h3 {
+  margin: 0 0 10px;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ar-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 6px 4px;
+  margin: 0 -6px;
+  table-layout: fixed;
+}
+
+.ar-table thead th {
+  padding: 0 4px 2px;
+  font-size: .8125rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--muted);
+}
+
+.ar-table thead td,
+.ar-table tbody th {
+  width: 9.5em;
+}
+
+.ar-table tbody th {
+  padding: 0 4px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.ar-sign {
+  display: inline-block;
+  width: 1.3em;
+  font-family: var(--f-display);
+  font-size: 1.05rem;
+  color: var(--accent);
+}
+
+.ar-table td {
+  padding: 0;
+}
+
+/* Each number a button: its list shows below */
+.ar-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 4px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color .15s, border-color .15s;
+}
+
+.ar-cell:hover {
+  border-color: var(--line);
+}
+
+.ar-cell:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ar-n {
+  font-family: var(--f-mono);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.ar-cell.todo .ar-n {
+  color: var(--accent);
+}
+
+.ar-cell.received .ar-n {
+  color: var(--ok);
+}
+
+.ar-cell.zero .ar-n {
+  color: var(--muted);
+  font-weight: 400;
+  opacity: .55;
+}
+
+.ar-late {
+  margin-top: 2px;
+  font-size: .6875rem;
+  color: var(--warn);
+}
+
+.ar-cell[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.ar-table tbody tr.on th {
+  color: var(--accent);
+}
+
+/* INSEE: records still to check, or all checked */
+.ar-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border-left: 3px solid var(--warn);
+  background: color-mix(in srgb, var(--warn) 10%, transparent);
+  font-size: .875rem;
+}
+
+.ar-fresh {
+  margin: 10px 0 0;
+  font-size: .8125rem;
+  color: var(--ok);
+}
+
+/* The list chosen: its title, its tools, its cards */
+.acts-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 10px;
+}
+
+.acts-head h3 {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.acts-head h3 .n {
+  margin-left: 4px;
+  font-family: var(--f-mono);
+  font-size: .9rem;
+  color: var(--muted);
+}
+
+.acts-sub {
+  font-size: .875rem;
+  color: var(--muted);
+}
+
+.acts-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 12px;
+}
+
+.acts-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Certificates received: the picture, who and what */
+.acts-got {
+  list-style: none;
+  margin: 0;
+  padding: 4px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.acts-got li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.acts-got li + li {
+  border-top: 1px solid var(--line);
+}
+
+.ag-pic {
+  flex: none;
+  width: 40px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.ag-pic.zoomable {
+  cursor: zoom-in;
+}
+
+@media (max-width: 640px) {
+  .ar-table thead td,
+  .ar-table tbody th {
+    width: 6.5em;
+  }
+
+  .ar-n {
+    font-size: 1.1rem;
+  }
+
+  .acts-cc {
+    margin-left: 0;
+  }
 }

@@ -17,7 +17,7 @@ import {
 } from './ui/transfer.js';
 import { renderRegister } from './ui/register.js';
 import {
-  startLocate, placeRowValue, togglePlaceDept, setPlaceDepts, startInsee, restartInsee, inseeSendCode, inseeSendAuth, inseeOtherEmail, copyActs, exportActsCsv, findActsHall, findAllActsHalls, setActsCc, setActsKind, setActsStatus, setActsType, setActsQuery, setActsLetter, askedPatches, remindPatches, setLibraryFilter, setLibraryLetter, renderAnalysis, VIEWS, actTask, setTasksFilter,
+  startLocate, placeRowValue, togglePlaceDept, setPlaceDepts, startInsee, restartInsee, inseeSendCode, inseeSendAuth, inseeOtherEmail, copyActs, exportActsCsv, findActsHall, findAllActsHalls, setActsCc, pickActs, setActsQuery, askedPatches, remindPatches, setLibraryFilter, setLibraryLetter, renderAnalysis, VIEWS, actTask, setTasksFilter,
 } from './ui/analysis.js';
 import { setGallery } from './ui/gallery.js';
 import { departmentHint, departmentFromCity } from './ui/form.js';
@@ -209,7 +209,6 @@ const CLICK_ACTIONS = {
 
   // Tree and navigation
   focus: (el) => A.setFocus(el.dataset.id, !!el.closest('#reglist')),
-  'acts-letter': (el) => setActsLetter(el.dataset.letter),
   'to-top': () => scrollListTop(),
   'lib-kind': (el) => setLibraryFilter(el.dataset.key),
   'gal-kind': (el) => { setGallery({ kind: el.dataset.key }); renderAnalysis(); },
@@ -285,9 +284,7 @@ const CLICK_ACTIONS = {
   'acts-copy': (el) => copyActs(el.dataset.i === undefined ? undefined : Number(el.dataset.i)),
   'acts-csv': () => exportActsCsv(),
   'acts-hall': (el) => findActsHall(Number(el.dataset.i)),
-  'acts-type': (el) => setActsType(el.dataset.type),
-  'acts-kind': (el) => setActsKind(el.dataset.key),
-  'acts-status': (el) => setActsStatus(el.dataset.key),
+  'acts-pick': (el) => pickActs(el.dataset.type, el.dataset.status),
   'acts-asked': once((el) => A.setActRequests(askedPatches(Number(el.dataset.i)))),
   'acts-remind': once((el) => {
     const { patches, url } = remindPatches(Number(el.dataset.i));

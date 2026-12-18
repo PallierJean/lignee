@@ -4,7 +4,7 @@ import { S } from '../js/state.js';
 import * as A from '../js/actions.js';
 import { resetHistory } from '../js/services/history.js';
 import { recordBirthAct, recordMarriageAct, hasBirthDocument, hasMarriageDocument } from '../js/model/civil-acts.js';
-import { renderAnalysis, copyActs, resetActsHalls, setActsType, askedPatches } from '../js/ui/analysis.js';
+import { renderAnalysis, copyActs, resetActsHalls, pickActs, askedPatches } from '../js/ui/analysis.js';
 import { loadCommuneChanges } from '../js/model/communes.js';
 import { hasDeathDocument } from '../js/model/people.js';
 import { loadTree, person, resetApp, html } from './helpers.js';
@@ -95,13 +95,16 @@ describe('actes de naissance et de mariage à demander', () => {
     A.setTab('analysis');
     A.setAnalysisView('acts');
     await loadCommuneChanges();
-    setActsType('birth');
+    pickActs('birth', 'todo');
     let out = html('paneAnalysis');
-    assert.match(out, /data-type="death" aria-pressed="false">Décès <span class="n">0<\/span>/);
-    assert.match(out, /data-type="birth" aria-pressed="true">Naissances <span class="n">2<\/span>/);
-    assert.match(out, /data-type="marriage" aria-pressed="false">Mariages <span class="n">1<\/span>/);
-    assert.match(out, /2 actes de naissance à demander à 2 mairies/);
-    assert.match(out, /Jean ROUX<\/button><small>naissance le 02 Janvier 1900<\/small>/);
+    // Le récapitulatif : chaque type, ce qui reste à demander, en attente, reçu
+    assert.match(out, /<h3>Où en sont mes demandes<\/h3>/);
+    assert.match(out, /data-type="death" data-status="todo" aria-pressed="false" aria-label="Décès, à demander : 0"><span class="ar-n">0<\/span>/);
+    assert.match(out, /data-type="birth" data-status="todo" aria-pressed="true" aria-label="Naissances, à demander : 2"><span class="ar-n">2<\/span>/);
+    assert.match(out, /data-type="marriage" data-status="todo" aria-pressed="false" aria-label="Mariages, à demander : 1">/);
+    assert.match(out, /<h3>Naissances à demander <span class="n">2<\/span><\/h3><span class="acts-sub">à 2 destinataires<\/span>/);
+    assert.doesNotMatch(out, /ar-notice|ar-fresh/, 'sans l’INSEE : pas de rappel');
+    assert.match(out, /Jean ROUX<\/button><\/span><small>naissance le 02 Janvier 1900<\/small>/);
     assert.doesNotMatch(out, /Paul ROUX/, 'moins de 75 ans');
     let copied = null;
     Object.defineProperty(globalThis, 'navigator', { value: { clipboard: { writeText: async (x) => { copied = x; } } }, configurable: true });
@@ -115,16 +118,35 @@ describe('actes de naissance et de mariage à demander', () => {
     assert.equal(S.people.get('b').birthActAsked, undefined);
     assert.equal(S.people.get('a').actAsked, undefined, 'l’acte de décès reste à part');
 
-    setActsType('marriage');
     out = html('paneAnalysis');
-    assert.match(out, /Jean ROUX<\/button> & <button[^>]*>Anne ROUX<\/button><small>mariage le 04 Mai 1925<\/small>/);
+    assert.doesNotMatch(out, /Jean ROUX/, 'demandé : plus dans la liste à demander');
+    assert.match(out, /data-type="birth" data-status="waiting" aria-pressed="false" aria-label="Naissances, en attente : 1">/);
+    pickActs('birth', 'waiting');
+    assert.match(html('paneAnalysis'), /<h3>Naissances en attente de réponse <span class="n">1<\/span><\/h3>.*Jean ROUX/s);
+
+    pickActs('marriage', 'todo');
+    out = html('paneAnalysis');
+    assert.match(out, /Jean ROUX<\/button> & <button[^>]*>Anne ROUX<\/button><\/span><small>mariage le 04 Mai 1925<\/small>/);
     await copyActs();
     assert.equal(copied, 'Mairie de Tulle (19)\n- Mariage de Roux Jean et de Petit Anne, le 04 Mai 1925 (numéro d’acte inconnu)');
     await A.setActRequests(askedPatches(0));
     assert.match(S.unions.get('u1').actAsked, /^\d{2}\/\d{2}\/\d{4}$/, 'gardé dans l’union');
+    assert.match(html('paneAnalysis'), /Rien à demander pour l’instant/);
+    pickActs('marriage', 'waiting');
     assert.match(html('paneAnalysis'), /acts-town done/);
     await A.undo();
     assert.equal(S.unions.get('u1').actAsked, undefined);
-    setActsType('death');
+
+    // Reçus : la photo de l'acte dans une source de la fiche
+    S.sources.set('N1', { id: 'N1', kind: 'birth', title: 'Acte n° 3', photo: 'data:image/png;base64,A' });
+    S.people.get('b').citations = [{ id: 'cN1', source: 'N1', fact: 'birth' }];
+    pickActs('birth', 'received');
+    out = html('paneAnalysis');
+    assert.match(out, /aria-label="Naissances, reçus : 1"/);
+    assert.match(out, /<h3>Actes de naissance reçus <span class="n">1<\/span><\/h3>/);
+    assert.match(out, /<ul class="acts-got"><li><img class="ag-pic zoomable"[^>]*data-act="photo-zoom"><div class="at-who"><span class="at-names"><button[^>]*>Anne ROUX<\/button><\/span><small>Acte n° 3 · en 1902 · Limoges \(87\)<\/small>/);
+    pickActs('marriage', 'received');
+    assert.match(html('paneAnalysis'), /Aucun acte reçu pour l’instant/);
+    pickActs('death', 'todo');
   });
 });

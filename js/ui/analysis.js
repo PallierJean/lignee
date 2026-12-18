@@ -4,7 +4,7 @@ import { S } from '../state.js';
 import { galleryHTML } from './gallery.js';
 import { $, esc, setHTML } from '../utils/dom.js';
 import { t, getLang } from '../i18n.js';
-import { P, fullName, longName, photoOf, avatarOf, isDead, queryWords, matchesWords, lifeYears, eventLabel, allMedia, sourcesOf, factLabel, photoSrc, SOURCE_KINDS, ARCHIVE_KIND, surname, maiden, given } from '../model/people.js';
+import { P, fullName, longName, photoOf, avatarOf, isDead, queryWords, matchesWords, lifeYears, eventLabel, allMedia, sourcesOf, factLabel, photoSrc, SOURCE_KINDS, ARCHIVE_KIND, surname, maiden, given, deathDocument } from '../model/people.js';
 import { relationship } from '../model/kinship.js';
 import { currentIssues, tidyPatches, SEVERITIES } from '../model/checks.js';
 import { treeStats, niceTicks } from '../model/stats.js';
@@ -29,7 +29,7 @@ import { downloadBlob, fileBase } from './transfer.js';
 import { buildActsCsv } from '../services/csv.js';
 import { findTownHall, townHallSearchUrl, findArchives, archivesSearchUrl } from '../services/town-hall.js';
 import { departmentName } from '../model/departments.js';
-import { birthActRows, marriageActRows, hasBirthDocument, hasMarriageDocument, FREE_AFTER } from '../model/civil-acts.js';
+import { birthActRows, marriageActRows, birthDocument, marriageDocument, FREE_AFTER } from '../model/civil-acts.js';
 import { CC_KEY, narrow } from '../config.js';
 import { sleep, norm, isOffline } from '../utils/helpers.js';
 import { longDate, dateParts } from '../utils/dates.js';
@@ -407,20 +407,12 @@ function deathGroups() {
 }
 
 /**
- * Which certificates the view lists: every one, those the town hall finds with INSEE's number, deaths
- * before 1970 (no number: from the records), or those for the departmental archives (before 1800).
+ * Where a request stands, the lists of the view: still to request, requested and waiting for an answer
+ * (to remind after REMIND_DAYS without one, since it was sent or last reminded), or received: the
+ * picture of the certificate is in one of the record's sources.
  */
-const ACT_KINDS = ['all', 'insee', 'old', 'hall', 'archives'];
-let actsKind = 'all';
-/** Births and marriages: the town hall or the archives, the INSEE number being for deaths only. */
-const rowKind = (g, r) => (g.archives ? 'archives' : r.act.type ? 'hall' : r.act.record ? 'old' : 'insee');
-
-/**
- * And where the request stands: still to request, requested and waiting, or without an answer for
- * REMIND_DAYS since it was sent or last reminded.
- */
-const ACT_STATUSES = ['all', 'todo', 'done', 'late'];
-let actsStatus = 'all';
+const ACT_STATUSES = ['todo', 'waiting', 'received'];
+let actsStatus = 'todo';
 const REMIND_DAYS = 42;
 
 /** "DD/MM/YYYY" as a date, or null. */
@@ -467,17 +459,38 @@ const requestPatch = (id, on, reminded = '') => {
 const waited = (a) => daysSince(a.reminded || a.on);
 const rowStatus = (r, asked) => (!asked[r.id] ? 'todo' : waited(asked[r.id]) >= REMIND_DAYS ? 'late' : 'done');
 
-/** How many certificates of each kind and of each status: { kind: { all, insee, … }, status: { all, todo, done, late } }. */
-function actCounts(groups, asked = requestedActs()) {
-  const kind = { all: 0, insee: 0, old: 0, hall: 0, archives: 0 };
-  const status = { all: 0, todo: 0, done: 0, late: 0 };
-  for (const g of groups) for (const r of g.rows) {
-    kind.all++;
-    kind[rowKind(g, r)]++;
-    status.all++;
-    status[rowStatus(r, asked)]++;
+/** Certificates of type `type` in hand, by name: [{ people, src, date, place }], `src` the source with their picture. */
+function receivedActs(type = actsType) {
+  const list = type === 'marriage'
+    ? [...S.unions].map(([uid, u]) => ({ u, src: marriageDocument(uid) })).filter((x) => x.src && (P(x.u.a) || P(x.u.b)))
+      .map(({ u, src }) => ({ people: [u.a, u.b].filter((id) => P(id)), src, date: u.date, place: u.place }))
+    : [...S.people].map(([id, p]) => ({ id, p, src: (type === 'birth' ? birthDocument : deathDocument)(p) })).filter((x) => x.src)
+      .map(({ id, p, src }) => ({ people: [id], src, date: type === 'birth' ? p.birthDate : p.deathDate, place: type === 'birth' ? p.birthPlace : p.deathPlace }));
+  const name = (x) => norm(x.people.map((id) => [surname(P(id)) || maiden(P(id)), given(P(id))].join(' ')).join(' '));
+  return list.sort((a, b) => name(a).localeCompare(name(b), 'fr'));
+}
+
+/**
+ * Where the certificates of type `type` stand: { todo, waiting, late, received, towns }, `towns` the
+ * town halls and archives still to write to.
+ */
+function actsTally(type, groups = actGroups(type)) {
+  const asked = requestedActs(type);
+  const n = { todo: 0, waiting: 0, late: 0, received: receivedActs(type).length, towns: 0 };
+  const towns = new Set();
+  for (const g of groups) {
+    for (const r of g.rows) {
+      if (!asked[r.id]) {
+        n.todo++;
+        towns.add(hallKey(g));
+      } else {
+        n.waiting++;
+        if (waited(asked[r.id]) >= REMIND_DAYS) n.late++;
+      }
+    }
   }
-  return { kind, status };
+  n.towns = towns.size;
+  return n;
 }
 
 /** Each group keeping only the certificates `keep(g, row)` accepts; groups left empty are dropped. */
@@ -486,16 +499,6 @@ const keepRows = (groups, keep) => groups.map((g) => {
   return { ...g, rows, former: g.archives ? g.former : [...new Set(rows.map((r) => r.former).filter(Boolean))].sort() };
 }).filter((g) => g.rows.length);
 
-/** The kind and status chosen, or 'all' for a choice that no certificate matches any more. */
-function chosenFilters(groups, asked) {
-  const n = actCounts(groups, asked);
-  return { kind: n.kind[actsKind] ? actsKind : 'all', status: n.status[actsStatus] ? actsStatus : 'all' };
-}
-
-/** By kind only, by status only: what each menu counts, the other menu's choice applied. */
-const byKind = (groups, kind) => (kind === 'all' ? groups : keepRows(groups, (g, r) => rowKind(g, r) === kind));
-const byStatus = (groups, status, asked) => (status === 'all' ? groups : keepRows(groups, (g, r) => rowStatus(r, asked) === status));
-
 // Search of the view: the certificates of the people whose name (or place, date) holds every word
 let actsQuery = '';
 const byQuery = (groups) => {
@@ -503,29 +506,11 @@ const byQuery = (groups) => {
   return words.length ? keepRows(groups, (g, r) => (r.people || [r.id]).some((id) => P(id) && matchesWords(P(id), words))) : groups;
 };
 
-// A to Z: the certificates of the people whose surname (or maiden name) starts with the letter
-let actsLetter = '';
-const rowInitials = (r) => (r.people || [r.id]).flatMap((id) => (P(id) ? [surname(P(id)), maiden(P(id))] : [])).map(initial).filter(Boolean);
-const byLetter = (groups) => (actsLetter ? keepRows(groups, (g, r) => rowInitials(r).includes(actsLetter)) : groups);
-
-/** The groups shown: the certificates of the kind and status chosen (both menus at once), searched, by letter. */
+/** The groups shown: the certificates still to request, or those waiting for an answer, searched by name. */
 function shownActGroups(groups = actGroups()) {
   const asked = requestedActs();
-  const { kind, status } = chosenFilters(groups, asked);
-  return byLetter(byQuery(byStatus(byKind(groups, kind), status, asked)));
-}
-
-/** Chooses the letter of the surnames shown; the same letter again shows them all. */
-export function setActsLetter(letter) {
-  actsLetter = actsLetter === letter ? '' : letter;
-  renderAnalysis();
-}
-
-/** The row of letters over the certificates: those of the surnames among them. */
-function actsLetters(every) {
-  const present = new Set(every.flatMap((g) => g.rows.flatMap(rowInitials)));
-  if (!present.has(actsLetter)) actsLetter = '';
-  return letterBar(present, actsLetter, 'acts-letter', t('reg.letters'));
+  const waiting = actsStatus === 'waiting';
+  return byQuery(keepRows(groups, (g, r) => Boolean(asked[r.id]) === waiting));
 }
 
 /** Searches the certificates by name; the field keeps the cursor through the redraw. */
@@ -579,42 +564,16 @@ function lateWeeks(g, asked) {
   return days.length ? Math.floor(Math.max(...days) / 7) : 0;
 }
 
-/** Chooses the kind of certificates listed (menu of the view). */
-export function setActsKind(kind) {
-  actsKind = ACT_KINDS.includes(kind) ? kind : 'all';
-  renderAnalysis();
-}
-
-/** Chooses the certificates listed by request: all, still to request, already requested. */
+/** Chooses the list shown: still to request, waiting for an answer, or received. */
 export function setActsStatus(status) {
-  actsStatus = ACT_STATUSES.includes(status) ? status : 'all';
+  actsStatus = ACT_STATUSES.includes(status) ? status : 'todo';
   renderAnalysis();
 }
 
-/**
- * One row of chips: "all" then the choices given, each with its count; the chosen one pressed.
- * `act` is the action of a click (data-key: the choice), the full wording in the chip's tooltip.
- */
-const chipRow = (act, label, keys, counts, chosen) => `<div class="flt-row" role="group" aria-label="${esc(t(label))}"><span class="flt-l">${t(label)}</span>`
-  + ['all', ...keys].map((k) => `<button type="button" class="btn small toggle" data-act="${act}" data-key="${k}" aria-pressed="${k === chosen}" title="${esc(t(label + '.' + k, counts[k]))}">`
-    + `${esc(t(label + '.chip.' + k))} <span class="n">${counts[k]}</span></button>`).join('') + '</div>';
-
-/**
- * The filters of the certificates, in one panel: kind of certificate and request as chips (each counts
- * the certificates the other leaves; a choice no certificate has isn't offered, a row with a single choice
- * isn't shown), then the search and the letters of the surnames.
- */
-function actsFilters(groups, first = '') {
-  const asked = requestedActs();
-  const all = actCounts(groups, asked);
-  const { kind, status } = chosenFilters(groups, asked);
-  const kinds = ACT_KINDS.filter((k) => k !== 'all' && all.kind[k]);
-  const statuses = ACT_STATUSES.filter((k) => k !== 'all' && all.status[k]);
-  const rows = (kinds.length > 1 ? chipRow('acts-kind', 'acts.kind', kinds, actCounts(byStatus(groups, status, asked), asked).kind, kind) : '')
-    + (statuses.length > 1 ? chipRow('acts-status', 'acts.status', statuses, actCounts(byKind(groups, kind), asked).status, status) : '');
-  const search = `<label class="find-box"><span class="sr">${t('lib.search')}</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`
-    + `<input id="acts-q" type="search" value="${esc(actsQuery)}" placeholder="${t('acts.searchPlaceholder')}" autocomplete="off"></label>`;
-  return `<div class="filter-panel">${first}${rows}<div class="filter-find">${search}${actsLetters(groups)}</div></div>`;
+/** A cell of the summary: the certificates of `type` at `status` ("Births · To request"), shown below. */
+export function pickActs(type, status) {
+  actsType = ACT_TYPES.includes(type) ? type : 'death';
+  setActsStatus(status);
 }
 
 /** A certificate in plain text, as written in a request to the town hall; `former`: town of death if since merged. */
@@ -643,21 +602,6 @@ const canLookUp = (g) => g.archives || Boolean(g.city && g.dept);
 /** Directory search page for group `g`'s recipient, when it isn't found automatically. */
 const searchUrl = (g, found) => (g.archives ? archivesSearchUrl(departmentName(g.dept)) : townHallSearchUrl(found.city || g.city));
 
-/** The first row of the filters: deaths, births or marriages, each with how many certificates are left to request. */
-function actsTypes() {
-  const count = (type) => actGroups(type).reduce((n, g) => n + g.rows.length, 0);
-  return `<div class="flt-row" role="group" aria-label="${t('acts.types')}"><span class="flt-l">${t('acts.typeLabel')}</span>`
-    + ACT_TYPES.map((type) => `<button type="button" class="btn small toggle" data-act="acts-type" data-type="${type}" aria-pressed="${type === actsType}">`
-    + `${t('acts.type.' + type)} <span class="n">${count(type)}</span></button>`).join('') + '</div>';
-}
-
-/** How many records or unions of the type shown already have a picture of their certificate. */
-function obtainedCount() {
-  if (actsType === 'birth') return [...S.people.values()].filter(hasBirthDocument).length;
-  if (actsType === 'marriage') return [...S.unions.keys()].filter(hasMarriageDocument).length;
-  return [...S.people.values()].filter(hasDeathDocument).length;
-}
-
 /** An ⓘ that shows `html` on hover, focus or touch, as a note beside it. */
 export const infoTip = (id, html) => `<span class="info-tip"><button type="button" class="info-btn" aria-label="${t('info')}" aria-describedby="${id}">i</button>`
   + `<span class="info-pop" role="tooltip" id="${id}">${html}</span></span>`;
@@ -672,42 +616,111 @@ function tasksLink() {
   return n ? `<p class="hint an-hint"><button class="link" type="button" data-act="analysis-view" data-view="tasks">${t('tasks.link', n)}</button></p>` : '';
 }
 
+/** The genealogists' sign of each type of certificate. */
+const ACT_SIGNS = { death: '†', birth: '°', marriage: '×' };
+
+/** At the top of the view: where the requests stand for each type, a click on a number showing its list. */
+function actsRecap(tallies) {
+  const cell = (type, status, n, extra = '') => {
+    const on = type === actsType && status === actsStatus;
+    return `<td><button type="button" class="ar-cell ${status}${n ? '' : ' zero'}" data-act="acts-pick" data-type="${type}" data-status="${status}" aria-pressed="${on}"`
+      + ` aria-label="${esc(t('acts.pick', t('acts.type.' + type), t('acts.col.' + status), n))}"><span class="ar-n">${n}</span>${extra}</button></td>`;
+  };
+  const rows = ACT_TYPES.map((type) => {
+    const n = tallies[type];
+    return `<tr${type === actsType ? ' class="on"' : ''}><th scope="row"><span class="ar-sign" aria-hidden="true">${ACT_SIGNS[type]}</span>${t('acts.type.' + type)}</th>`
+      + cell(type, 'todo', n.todo) + cell(type, 'waiting', n.waiting, n.late ? `<span class="ar-late">${t('acts.lateShort', n.late)}</span>` : '')
+      + cell(type, 'received', n.received) + '</tr>';
+  }).join('');
+  return `<section class="acts-recap"><h3>${t('acts.recap')}</h3><table class="ar-table"><thead><tr><td></td>`
+    + ACT_STATUSES.map((k) => `<th scope="col" class="${k}">${t('acts.col.' + k)}</th>`).join('') + `</tr></thead><tbody>${rows}</tbody></table>`
+    + inseeNotice() + '</section>';
+}
+
+/** Under the summary: the records not yet checked with INSEE, whose deaths may still be missing from the lists. */
+function inseeNotice() {
+  if (!inseeAvailable()) return '';
+  const n = inseePending().length;
+  return n ? `<div class="ar-notice"><span>${t('acts.inseePending', n)}</span><button class="btn small" type="button" data-act="analysis-view" data-view="insee">${t('acts.inseeGo')}</button></div>`
+    : `<p class="ar-fresh">✓ ${t('acts.inseeFresh')}</p>`;
+}
+
+/** A certificate in hand: its picture (a click enlarges it, or shows its reading), who and what. */
+function receivedRow(x) {
+  const pic = photoSrc(x.src.photo);
+  const doc = x.src.source ? S.sources.get(x.src.source) : null;
+  const label = esc(String(x.src.title || t('src.' + (x.src.kind || actsType))));
+  const img = !pic ? '<span class="ag-pic none" aria-hidden="true"></span>' : doc && readSide(doc) >= 0
+    ? `<img class="ag-pic zoomable" src="${esc(pic)}" alt="${label}" title="${t('htr.zoom')}" loading="lazy" data-act="read-open" data-source="${esc(x.src.source)}" data-back="0">`
+    : `<img class="ag-pic zoomable" src="${esc(pic)}" alt="${label}" title="${t('lib.zoom')}" loading="lazy" data-act="photo-zoom">`;
+  const when = [x.date ? onDate(x.date) : '', String(x.place || '').trim()].filter(Boolean).join(' · ');
+  return `<li>${img}<div class="at-who"><span class="at-names">${x.people.map(personLink).join(' & ')}</span><small>${label}${when ? ' · ' + esc(when) : ''}</small></div></li>`;
+}
+
+/** The certificates received, searched by name. */
+function receivedList() {
+  const words = queryWords(actsQuery);
+  const all = receivedActs();
+  const list = words.length ? all.filter((x) => x.people.some((id) => matchesWords(P(id), words))) : all;
+  if (!all.length) return `<p class="nofocus">${t('acts.emptyReceived')}</p>`;
+  if (!list.length) return `<p class="nofocus">${t('acts.noneFound')}</p>`;
+  return `<ul class="acts-got">${list.map(receivedRow).join('')}</ul>`;
+}
+
+/** The search over the list, and what can be done with it. */
+function actsTools(groups) {
+  const search = `<label class="find-box"><span class="sr">${t('lib.search')}</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`
+    + `<input id="acts-q" type="search" value="${esc(actsQuery)}" placeholder="${t('acts.searchPlaceholder')}" autocomplete="off"></label>`;
+  if (actsStatus === 'received' || !groups.length) return `<div class="acts-tools">${search}</div>`;
+  const cc = `<label class="acts-cc"><span>${t('acts.ccShort')}</span><input type="email" id="actsCc" autocomplete="email" value="${esc(ccEmail())}" placeholder="${t('acts.ccPlaceholder')}" title="${esc(t('acts.ccHint'))}"></label>`;
+  const prepare = actsStatus === 'todo' && hallsToFind(groups).length && !hallsBusy
+    ? `<button class="btn small primary" type="button" data-act="acts-halls">${t('acts.findAll')}</button>` : '';
+  return `<div class="acts-tools">${search}<span class="acts-btns">${prepare}`
+    + `<button class="btn small" type="button" data-act="acts-copy">${t('acts.copyAll')}</button>`
+    + `<button class="btn small" type="button" data-act="acts-csv">${t('acts.csv')}</button></span>${actsStatus === 'todo' ? cc : ''}</div>`;
+}
+
+/** What the list shown holds and where it comes from, behind an ⓘ. */
+function actsListHints(every) {
+  const hint = (text) => (text ? `<span class="ip">${text}</span>` : '');
+  if (actsStatus === 'received') return hint(t('acts.receivedHint'));
+  if (actsStatus === 'waiting') return hint(t('acts.waitingHint'));
+  const rows = every.flatMap((g) => g.rows);
+  const archives = every.filter((g) => g.archives);
+  const death = actsType === 'death';
+  return hint(t(death ? 'acts.whyDeath' : 'acts.whyCivil.' + actsType, FREE_AFTER))
+    + (death && rows.some((r) => r.act.record) ? hint(t('acts.oldHint', rows.filter((r) => r.act.record).length)) : '')
+    + (archives.length ? hint(t(death ? 'acts.archivesHint' : 'acts.archivesHintCivil', archives.reduce((n, g) => n + g.rows.length, 0), archives.length)) : '')
+    + hint(t('acts.ccHint'));
+}
+
+/**
+ * The certificates to request, as one summary and one list: for each type, how many are still to
+ * request, waiting for an answer or received; a click on a number shows that list below.
+ */
 function actsView() {
   if (!communeChangesLoaded()) loadCommuneChanges().then(renderAnalysis); // today's communes, then redraw
   if (!communesLoaded()) loadCommunes().then(renderAnalysis); // departments of places written without one
-  // The type alone in the filters' panel when there is nothing else to filter
-  const types = `<div class="filter-panel">${actsTypes()}</div>` + tasksLink();
-  if (actsType === 'death' && !inseeAvailable()) return types + inseeLocal();
-  const death = actsType === 'death';
-  const every = actGroups();
-  const obtained = obtainedCount();
-  const obtainedHint = obtained ? `<p class="hint an-hint">${t(death ? 'acts.obtained' : 'acts.obtainedCivil', obtained)}</p>` : '';
-  if (!every.length) return `${types}<p class="nofocus">${t(death ? 'acts.none' : 'acts.noneCivil.' + actsType, FREE_AFTER)}</p>${obtainedHint}`;
-  const total = every.reduce((n, g) => n + g.rows.length, 0);
-  const old = death ? every.reduce((n, g) => n + g.rows.filter((r) => r.act.record).length, 0) : 0;
-  const archives = every.filter((g) => g.archives);
-  const groups = shownActGroups(every);
-  // The explanations behind an ⓘ, shown on hover or focus: one short line stays in sight
-  const hint = (text) => `<span class="ip">${text}</span>`;
-  const asked = requestedActs();
-  const askedN = every.flatMap((g) => g.rows).filter((r) => asked[r.id]).length;
-  const info = hint(death ? t('acts.hint', total, every.length - archives.length) : t('acts.hintCivil.' + actsType, total, every.length - archives.length, FREE_AFTER))
-    + (old ? hint(t('acts.oldHint', old)) : '')
-    + (obtained ? hint(t(death ? 'acts.obtained' : 'acts.obtainedCivil', obtained)) : '')
-    + (archives.length ? hint(t(death ? 'acts.archivesHint' : 'acts.archivesHintCivil', archives.reduce((n, g) => n + g.rows.length, 0), archives.length)) : '')
-    + (askedN ? hint(t('acts.askedCount', askedN, total)) : '')
-    + hint(t('acts.ccHint'));
-  // The address copied on the requests: small, at the end of the buttons that send them
-  const cc = `<label class="acts-cc"><span>${t('acts.ccShort')}</span><input type="email" id="actsCc" autocomplete="email" value="${esc(ccEmail())}" placeholder="${t('acts.ccPlaceholder')}" title="${esc(t('acts.ccHint'))}"></label>`;
-  return tasksLink() + `<div class="hint an-hint acts-summary">${t('acts.summary', total, every.length, askedN)} ${infoTip('actsInfo', info)}</div>`
-    + actsFilters(every, actsTypes())
-    + `<div class="row-btns reg-tools"><button class="btn small" type="button" data-act="acts-copy">${t('acts.copyAll')}</button>`
-    + (hallsToFind(groups).length && !hallsBusy ? `<button class="btn small primary" type="button" data-act="acts-halls">${t('acts.findAll')}</button>` : '')
-    + `<button class="btn small" type="button" data-act="acts-csv">${t('acts.csv')}</button>${cc}</div>`
-    + (hallsBusy ? `<p class="hint an-hint">${t('acts.hallsProgress', hallsBusy.done, hallsBusy.total)}</p>` : '')
-    + readyBlock(groups)
-    + (groups.length ? '' : `<p class="nofocus">${t(queryWords(actsQuery).length ? 'acts.noneFound' : 'acts.noneShown')}</p>`)
-    + groups.map(actsTown).join('');
+  const groupsOf = Object.fromEntries(ACT_TYPES.map((type) => [type, actGroups(type)]));
+  const tallies = Object.fromEntries(ACT_TYPES.map((type) => [type, actsTally(type, groupsOf[type])]));
+  const every = groupsOf[actsType];
+  const n = tallies[actsType];
+  const count = actsStatus === 'todo' ? n.todo : actsStatus === 'waiting' ? n.waiting : n.received;
+  const sub = actsStatus === 'todo' && n.todo ? `<span class="acts-sub">${t('acts.towns', n.towns)}</span>` : '';
+  const head = `<div class="acts-head"><h3>${t(`acts.title.${actsStatus}.${actsType}`)} <span class="n">${count}</span></h3>${sub}${infoTip('actsInfo', actsListHints(every))}</div>`;
+  let body;
+  if (actsStatus === 'received') body = actsTools([]) + receivedList();
+  else if (actsType === 'death' && !inseeAvailable()) body = inseeLocal();
+  else {
+    const groups = shownActGroups(every);
+    const empty = actsStatus === 'todo' ? `<div class="empty-state ok"><h3>${t('acts.emptyTodo')}</h3><p>${t(actsType === 'death' ? 'acts.whyDeath' : 'acts.whyCivil.' + actsType, FREE_AFTER)}</p></div>`
+      : `<p class="nofocus">${t('acts.emptyWaiting')}</p>`;
+    body = actsTools(groups)
+      + (hallsBusy ? `<p class="hint an-hint">${t('acts.hallsProgress', hallsBusy.done, hallsBusy.total)}</p>` : '')
+      + (actsStatus === 'todo' ? readyBlock(groups) : '')
+      + (groups.length ? groups.map(actsTown).join('') : count ? `<p class="nofocus">${t('acts.noneFound')}</p>` : empty);
+  }
+  return actsRecap(tallies) + `<section class="acts-list">${head}${body}</section>` + tasksLink();
 }
 
 const ICON_HALL = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6.5 8 3l6 3.5M3 13.5h10M4 7.5v4.5M6.7 7.5v4.5M9.3 7.5v4.5M12 7.5v4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -718,7 +731,7 @@ function actsTown(g, i) {
   const asked = requestedActs();
   const done = isRequested(g, asked);
   const weeks = lateWeeks(g, asked);
-  const rows = g.rows.map(({ id, act, former, people }, r) => `<li><div class="at-who">${(people || [id]).map(personLink).join(' & ')}<small>${actRowText(act, former)}</small></div>`
+  const rows = g.rows.map(({ id, act, former, people }, r) => `<li><div class="at-who"><span class="at-names">${(people || [id]).map(personLink).join(' & ')}</span><small>${actRowText(act, former)}</small></div>`
     + '<div class="at-side">'
     + (asked[id] ? `<small class="acts-asked">✓ ${t('acts.askedOn', esc(longDate(asked[id].on)))}`
       + (asked[id].reminded ? t('acts.remindedOn', esc(longDate(asked[id].reminded))) : '') + '</small>' : '')
@@ -954,9 +967,9 @@ function readyBlock(groups) {
 export const resetActsHalls = () => {
   halls.clear();
   hallsBusy = null;
-  actsKind = 'all';
-  actsStatus = 'all';
+  actsStatus = 'todo';
   actsType = 'death';
+  actsQuery = '';
 };
 
 /** A town's list: its town hall, then one line per certificate. */
