@@ -20,16 +20,36 @@ const sortable = (d) => String(d.y) + String(d.m || 0).padStart(2, '0') + String
 const birthName = (p) => (p.sex === 'F' && String(p.maidenName || '').trim()) || String(p.surname || '').trim();
 const firstNames = (p) => String(p.given || '').trim().split(/\s+/).filter(Boolean);
 
-/** Date and place of a certificate to request, or null: exact enough, in France, old enough to be delivered. */
-function when(dateText, placeText, deptOf, now) {
+/**
+ * Date and place of a certificate to request, or null: exact enough, in France, old enough to be
+ * delivered to anyone, or else (`family`) to the user, as a direct descendant: then `recent` is set.
+ */
+function when(dateText, placeText, deptOf, now, family = false) {
   const d = dateParts(dateText);
   if (!d || d.q) return null;
   // Over FREE_AFTER years to the day; a month or a day unknown counts as the latest one
   const limit = (now.getFullYear() - FREE_AFTER) * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
-  if (d.y * 10000 + (d.m || 12) * 100 + (d.d || 31) > limit) return null;
+  const recent = d.y * 10000 + (d.m || 12) * 100 + (d.d || 31) > limit;
+  if (recent && !family) return null;
   const place = parsePlace(placeText);
   if (!place.city || !isFrance(place.country)) return null;
-  return { date: sortable(d), dateText: String(dateText).trim(), place: { city: place.city, dept: place.dept || deptOf(place.city) || '', country: '' } };
+  return { date: sortable(d), dateText: String(dateText).trim(), place: { city: place.city, dept: place.dept || deptOf(place.city) || '', country: '' }, ...(recent ? { recent: true } : {}) };
+}
+
+/**
+ * Person `me` and their direct ancestors: whose recent birth and marriage certificates (under
+ * FREE_AFTER years) the user may ask for, as themselves or a descendant. Empty without `me`.
+ */
+export function directLine(me) {
+  const line = new Set();
+  const stack = P(me) ? [me] : [];
+  while (stack.length) {
+    const id = stack.pop();
+    if (line.has(id) || !P(id)) continue;
+    line.add(id);
+    stack.push(...[P(id).fatherId, P(id).motherId].filter(Boolean));
+  }
+  return line;
 }
 
 /** The picture of `p`'s own birth or baptism certificate among their sources (isOwnRecord), or null. */
@@ -81,18 +101,21 @@ export function passesTreeFilter(id, filter) {
   return acts[filter.slice(5)] === true;
 }
 
-/** Birth certificate of `p` to request, or null. */
-export function recordBirthAct(p, deptOf = () => '', now = new Date()) {
-  const at = p && when(p.birthDate, p.birthPlace, deptOf, now);
+/** Birth certificate of `p` to request, or null; `family`: the user may ask for it even if recent. */
+export function recordBirthAct(p, deptOf = () => '', now = new Date(), family = false) {
+  const at = p && when(p.birthDate, p.birthPlace, deptOf, now, family);
   if (!at) return null;
   const surname = String(p.surname || '').trim();
   return { type: 'birth', first: firstNames(p), last: birthName(p), married: birthName(p) !== surname ? surname : '', sex: p.sex || '', ...at, certificate: '', record: true };
 }
 
-/** Marriage certificate of union `u` to request, or null: both spouses in the tree, a marriage (not a civil union). */
-export function recordMarriageAct(u, deptOf = () => '', now = new Date()) {
+/**
+ * Marriage certificate of union `u` to request, or null: both spouses in the tree, a marriage (not a
+ * civil union); `family`: the user may ask for it even if recent.
+ */
+export function recordMarriageAct(u, deptOf = () => '', now = new Date(), family = false) {
   if (!u || !P(u.a) || !P(u.b) || (u.type && u.type !== 'married' && u.type !== 'remarried')) return null;
-  const at = when(u.date, u.place, deptOf, now);
+  const at = when(u.date, u.place, deptOf, now, family);
   if (!at) return null;
   const [a, b] = [P(u.a), P(u.b)];
   return {
@@ -101,21 +124,29 @@ export function recordMarriageAct(u, deptOf = () => '', now = new Date()) {
   };
 }
 
-/** Birth certificates to request: [{ id, act, people }], those already in hand left out. */
-export function birthActRows(deptOf, now) {
+/**
+ * Birth certificates to request: [{ id, act, people }], those already in hand left out; `line`: the
+ * user and their ancestors (directLine), whose recent ones count too.
+ */
+export function birthActRows(deptOf, now, line = new Set()) {
   const rows = [];
   for (const [id, p] of S.people) {
-    const act = !hasBirthDocument(p) && recordBirthAct(p, deptOf, now);
+    const act = !hasBirthDocument(p) && recordBirthAct(p, deptOf, now, line.has(id));
     if (act) rows.push({ id, act, people: [id] });
   }
   return rows;
 }
 
-/** Marriage certificates to request: [{ id: union, act, people: [spouses] }], those already in hand left out. */
-export function marriageActRows(deptOf, now) {
+/**
+ * Marriage certificates to request: [{ id: union, act, people: [spouses] }], those already in hand
+ * left out. A recent one (under FREE_AFTER years) too: the user's right when a spouse is in `line`
+ * (directLine), else asked for as genealogy (`wider`), which the town hall may refuse.
+ */
+export function marriageActRows(deptOf, now, line = new Set()) {
   const rows = [];
   for (const [uid, u] of S.unions) {
-    const act = !hasMarriageDocument(uid) && recordMarriageAct(u, deptOf, now);
+    let act = !hasMarriageDocument(uid) && recordMarriageAct(u, deptOf, now, true);
+    if (act && act.recent && !line.has(u.a) && !line.has(u.b)) act = { ...act, wider: true };
     if (act) rows.push({ id: uid, act, people: [u.a, u.b] });
   }
   return rows;

@@ -5257,3 +5257,40 @@ a.ins-count:hover {
     margin-left: 0;
   }
 }
+
+/* "You in the tree": the record whose direct line's recent certificates can be requested */
+.acts-me {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 10px 0 14px;
+  padding: 10px 12px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+}
+.acts-me .fld.pick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.acts-me label { font-weight: 600; white-space: nowrap; }
+.acts-me input { min-width: 18em; }
+.acts-me .hint { flex: 1 1 260px; margin: 0; }
+.at-recent {
+  display: inline-block;
+  align-self: flex-start;
+  width: fit-content;
+  margin-top: 2px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  font-size: .6875rem;
+}
+.at-recent.wider {
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+  color: var(--warn);
+}

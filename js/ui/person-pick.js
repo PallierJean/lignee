@@ -20,6 +20,8 @@ const FIELDS = {
   } },
   kinA: { opt: 'kinA-opt-', act: 'kin-pick', exclude: () => new Set() },
   kinB: { opt: 'kinB-opt-', act: 'kin-pick', exclude: () => new Set() },
+  // The user's own record, in the certificates to request
+  actsMe: { opt: 'actsMe-opt-', act: 'acts-me', exclude: () => new Set() },
 };
 
 // Per field: suggested ids, total found, suggestion selected with the keyboard
