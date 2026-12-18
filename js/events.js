@@ -266,6 +266,7 @@ const CLICK_ACTIONS = {
   'dup-ignore': (el) => A.ignoreDuplicate(el.dataset.key),
   'chk-ignore': (el) => A.ignoreCheck(el.dataset.key),
   'chk-occupation': once((el) => A.fixOccupation(el.dataset.id, el.dataset.value)),
+  'check-done': once((el) => A.markChecked(el.dataset.id, +el.dataset.i)),
   'chk-restore': () => A.restoreChecks(),
   'time-scope': (el) => A.setTimeScope(el.dataset.family === 'true'),
   'map-locate': () => startLocate(),

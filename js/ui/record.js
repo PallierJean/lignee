@@ -120,13 +120,14 @@ export function actsHTML(id) {
 export function toCheckHTML(id) {
   const items = toCheckOf(id);
   if (!items.length) return '';
-  const lis = items.map((x) => {
+  const lis = items.map((x, i) => {
     const src = x.source && S.sources.get(x.source);
     const label = x.title || (src && src.title) || t('sources');
     const doc = src && photoSrc(src.photo)
       ? ` <button class="link rc-doc" type="button" data-act="read-open" data-source="${esc(x.source)}" data-back="${readSide(src) === 1 ? 1 : 0}">${esc(label)}</button>`
       : x.title ? ` <small class="rc-doc">${esc(x.title)}</small>` : '';
-    return `<li>${esc(x.text)}${doc}</li>`;
+    const done = S.canWrite ? ` <button class="btn small quiet rc-done" type="button" data-act="check-done" data-id="${esc(id)}" data-i="${i}" title="${esc(t('rec.checkedTitle'))}">✓ ${t('rec.checked')}</button>` : '';
+    return `<li>${esc(x.text)}${doc}${done}</li>`;
   }).join('');
   return `<aside class="rec-check" aria-label="${esc(t('rec.check'))}"><h3><span class="rc-ico" aria-hidden="true">!</span>${t('rec.check')} <span class="n">${items.length}</span></h3>`
     + `<ul>${lis}</ul><p class="hint">${t('rec.checkHint')}</p></aside>`;
