@@ -3,9 +3,10 @@ import { test, describe, beforeEach } from 'node:test';
 import { S } from '../js/state.js';
 import * as A from '../js/actions.js';
 import { resetHistory } from '../js/services/history.js';
-import { recordBirthAct, recordMarriageAct, hasBirthDocument, hasMarriageDocument } from '../js/model/civil-acts.js';
-import { renderAnalysis, copyActs, resetActsHalls, pickActs, askedPatches } from '../js/ui/analysis.js';
+import { recordBirthAct, recordMarriageAct, hasBirthDocument, hasMarriageDocument, directLine } from '../js/model/civil-acts.js';
+import { renderAnalysis, copyActs, resetActsHalls, pickActs, askedPatches, setActsMe, actsMe, findActsHall } from '../js/ui/analysis.js';
 import { loadCommuneChanges } from '../js/model/communes.js';
+import { resetTownHalls } from '../js/services/town-hall.js';
 import { hasDeathDocument } from '../js/model/people.js';
 import { loadTree, person, resetApp, html } from './helpers.js';
 
@@ -86,6 +87,78 @@ describe('actes de naissance et de mariage à demander', () => {
     assert.equal(hasBirthDocument(P('seul')), true, 'un baptême sans fait cité, dont il est le seul sujet');
     assert.equal(hasDeathDocument(P('enfant')), true);
     assert.equal(hasDeathDocument(P('pere')), false, 'cité comme père sur le décès de son fils');
+  });
+
+  test('moins de 75 ans : seulement votre fiche et vos ancêtres directs, et leurs mariages', async () => {
+    S.mode = 'local';
+    const tree = () => loadTree([
+      person('g1', { given: 'Jean', surname: 'Roux', sex: 'M', birthDate: '10/05/1920', birthPlace: 'Tulle (19)' }),
+      person('g2', { given: 'Anne', surname: 'Roux', maidenName: 'Petit', sex: 'F', birthDate: '11/11/1956', birthPlace: 'Tulle (19)' }),
+      person('c', { given: 'Marc', surname: 'Roux', sex: 'M', birthDate: '03/02/1961', birthPlace: 'Limoges (87)', fatherId: 'g1', motherId: 'g2' }),
+      person('o', { given: 'Luc', surname: 'Roux', sex: 'M', birthDate: '1958', birthPlace: 'Limoges (87)', fatherId: 'g1', motherId: 'g2' }),
+      person('m', { given: 'Léa', surname: 'Roux', sex: 'F', birthDate: '01/06/1990', birthPlace: 'Limoges (87)', fatherId: 'c' }),
+      person('w', { given: 'Zoé', surname: 'Roux', maidenName: 'Blanc', sex: 'F' }),
+    ], [
+      { id: 'u1', a: 'g1', b: 'g2', type: 'married', date: '11/05/1955', place: 'Tulle (19)' },
+      { id: 'u2', a: 'o', b: 'w', type: 'married', date: '1985', place: 'Limoges (87)' },
+    ]);
+    tree();
+    assert.deepEqual([...directLine('m')].sort(), ['c', 'g1', 'g2', 'm']);
+    assert.equal(directLine('inconnu').size, 0);
+    assert.equal(recordMarriageAct(S.unions.get('u1'), () => '', NOW), null, 'moins de 75 ans : personne');
+    assert.equal(recordMarriageAct(S.unions.get('u1'), () => '', NOW, true).recent, true, 'pour la famille : marqué récent');
+    assert.equal(recordBirthAct(S.people.get('g1'), () => '', NOW, true).recent, undefined, 'plus de 75 ans : pas marqué');
+
+    A.setTab('analysis');
+    A.setAnalysisView('acts');
+    await loadCommuneChanges();
+    pickActs('birth', 'todo');
+    let out = html('paneAnalysis');
+    assert.match(out, /<label for="actsMe">Vous dans l’arbre<\/label>/);
+    assert.match(out, /Choisissez votre fiche/);
+    assert.doesNotMatch(out, /Marc ROUX|réservé à la famille/, 'sans votre fiche : rien de récent');
+
+    setActsMe('m');
+    assert.equal(actsMe(), 'm');
+    assert.deepEqual(JSON.parse(localStorage.getItem('lignee.me.v1')), { [S.tree]: 'm' }, 'gardée pour cet arbre');
+    out = html('paneAnalysis');
+    assert.match(out, /id="actsMe"[^>]*value="Léa ROUX"/);
+    assert.match(out, /de votre fiche et de vos 3 ancêtres directs/);
+    assert.match(out, /Marc ROUX<\/button><\/span><small>naissance le 03 Février 1961<\/small><small class="at-recent"[^>]*>moins de 75 ans · réservé à la famille/);
+    assert.match(out, /Léa ROUX/, 'votre propre acte');
+    assert.match(out, /Anne ROUX/, 'grand-mère née en 1956');
+    assert.doesNotMatch(out, /Luc ROUX/, 'un oncle : pas votre ancêtre');
+
+    pickActs('marriage', 'todo');
+    out = html('paneAnalysis');
+    assert.match(out, /mariage le 11 Mai 1955<\/small><small class="at-recent"/, 'le mariage de vos grands-parents');
+    assert.match(out, /mariage en 1985<\/small><small class="at-recent wider"[^>]*>moins de 75 ans · hors famille directe : la mairie peut refuser/, 'le mariage d’un oncle : proposé, refus possible');
+
+    // Le courriel préparé dit que vous en descendez
+    const fetchWas = globalThis.fetch;
+    globalThis.fetch = async () => ({ ok: true, json: async () => ({ results: [{ nom: 'Mairie - Tulle', adresse_courriel: 'etat-civil@tulle.fr' }] }) });
+    try {
+      resetTownHalls();
+      await findActsHall(0);
+      const mail = decodeURIComponent(html('paneAnalysis').match(/href="(mailto:[^"]+)"/)[1].replace(/&amp;/g, '&'));
+      assert.match(mail, /Certains de ces actes ont moins de 75 ans : je descends directement des personnes concernées/);
+      assert.doesNotMatch(mail, /ne concernent pas ma famille directe/, 'Tulle : seulement la lignée directe');
+
+      // Hors lignée directe : le lien de parenté, et le refus possible avec un extrait sans filiation
+      await findActsHall(1);
+      const other = decodeURIComponent([...html('paneAnalysis').matchAll(/href="(mailto:[^"]+)"/g)].at(-1)[1].replace(/&amp;/g, '&'));
+      assert.match(other, /ne concernent pas ma famille directe\. Je les demande dans le cadre de recherches généalogiques, pour retracer l’histoire de ma famille \(je suis Léa ROUX\)/);
+      assert.match(other, /- Mariage de Roux Luc et de Blanc Zoé : Luc ROUX est l’oncle de Léa ROUX\./);
+      assert.match(other, /vous pouvez donc refuser ma demande\. Dans ce cas, un extrait sans filiation/);
+      assert.doesNotMatch(other, /je descends directement/);
+    } finally {
+      globalThis.fetch = fetchWas;
+      resetTownHalls();
+    }
+
+    setActsMe('');
+    assert.equal(actsMe(), '');
+    assert.match(html('paneAnalysis'), /11 Mai 1955<\/small><small class="at-recent wider"/, 'fiche retirée : le lien n’est plus connu, refus possible');
   });
 
   test('vue Actes : naissances et mariages par mairie, copiés, suivis dans la fiche ou l’union', async () => {

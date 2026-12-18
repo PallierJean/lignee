@@ -29,8 +29,8 @@ import { downloadBlob, fileBase } from './transfer.js';
 import { buildActsCsv } from '../services/csv.js';
 import { findTownHall, townHallSearchUrl, townHallPage, findArchives, archivesSearchUrl } from '../services/town-hall.js';
 import { departmentName } from '../model/departments.js';
-import { birthActRows, marriageActRows, birthDocument, marriageDocument, FREE_AFTER } from '../model/civil-acts.js';
-import { CC_KEY, narrow } from '../config.js';
+import { birthActRows, marriageActRows, birthDocument, marriageDocument, directLine, FREE_AFTER } from '../model/civil-acts.js';
+import { CC_KEY, ME_KEY, narrow } from '../config.js';
 import { sleep, norm, isOffline } from '../utils/helpers.js';
 import { longDate, dateParts } from '../utils/dates.js';
 import {
@@ -67,6 +67,20 @@ function kinPath(r) {
   return `<ol class="kin-path" aria-label="${t('kin.pathLabel')}">${r.path.filter((id) => P(id)).map(node).join('<li class="kp-link" aria-hidden="true"></li>')}</ol>`;
 }
 
+/** How `a` is related to `b` (r: relationship(a, b)) in one sentence, '' if not at all; `nm`: a person's name. */
+function kinSentence(r, a, b, nm = name) {
+  const sex = P(a).sex;
+  if (r.type === 'same') return t('kin.same');
+  if (r.type === 'spouse') return t('kin.spouse', nm(a), nm(b), sex);
+  if (r.type === 'blood') return t('kin.is', nm(a), t('kin.term', r.da, r.db, sex, r.half), nm(b), sex);
+  if (r.type !== 'alliance') return '';
+  const viaSex = P(r.via).sex;
+  const { da, db, half } = r.blood;
+  return r.viaSide === 'a'
+    ? t('kin.viaA', nm(a), nm(r.via), nm(b), t('kin.term', da, db, viaSex, half), sex, viaSex)
+    : t('kin.viaB', nm(a), nm(r.via), nm(b), t('kin.term', da, db, sex, half), sex, viaSex);
+}
+
 function kinResult() {
   const { kinA: a, kinB: b } = S;
   if (!P(a) || !P(b)) {
@@ -75,25 +89,14 @@ function kinResult() {
       + `<p>${t('kin.hint')}</p></div>`;
   }
   const r = relationship(a, b);
-  const sex = P(a).sex;
-  let text = t('kin.none');
+  const text = kinSentence(r, a, b) || t('kin.none');
   let extra = '';
-  if (r.type === 'same') text = t('kin.same');
-  if (r.type === 'spouse') text = t('kin.spouse', name(a), name(b), sex);
   if (r.type === 'blood') {
-    text = t('kin.is', name(a), t('kin.term', r.da, r.db, sex, r.half), name(b), sex);
     const names = r.ancestors.map(name).join(' × ');
     extra = `<p class="kin-sub">${t('kin.ancestors', names, r.ancestors.length)}`
       + (r.da && r.db ? ` · ${t('kin.gens', r.da, r.db)}` : '') + '</p>';
   }
-  if (r.type === 'alliance') {
-    const viaSex = P(r.via).sex;
-    const { da, db, half } = r.blood;
-    text = r.viaSide === 'a'
-      ? t('kin.viaA', name(a), name(r.via), name(b), t('kin.term', da, db, viaSex, half), sex, viaSex)
-      : t('kin.viaB', name(a), name(r.via), name(b), t('kin.term', da, db, sex, half), sex, viaSex);
-    extra = `<p class="kin-sub">${t('kin.alliance')}</p>`;
-  }
+  if (r.type === 'alliance') extra = `<p class="kin-sub">${t('kin.alliance')}</p>`;
   const button = r.path.length > 1 && !S.kinShow
     ? `<button class="btn small primary" type="button" data-act="kin-show">${t('kin.show')}</button>` : '';
   const hide = S.kinShow ? `<button class="btn small" type="button" data-act="kin-hide">${t('kin.hide')}</button>` : '';
@@ -375,8 +378,9 @@ const todayCommune = (where) => currentCommune(where.city, where.dept);
 
 /** Certificates of type `type` to request, grouped by the town hall that holds them. */
 function actGroups(type = actsType) {
-  if (type === 'birth') return deathActsByCommune(birthActRows(uniqueDept), todayCommune);
-  if (type === 'marriage') return deathActsByCommune(marriageActRows(uniqueDept), todayCommune);
+  const line = directLine(actsMe());
+  if (type === 'birth') return deathActsByCommune(birthActRows(uniqueDept, undefined, line), todayCommune);
+  if (type === 'marriage') return deathActsByCommune(marriageActRows(uniqueDept, undefined, line), todayCommune);
   return deathGroups();
 }
 
@@ -680,6 +684,41 @@ function actsTools(groups) {
     + `<button class="btn small" type="button" data-act="acts-csv">${t('acts.csv')}</button></span>${actsStatus === 'todo' ? cc : ''}</div>`;
 }
 
+/** The user's own record in this tree, kept in this browser: '' if none or no longer in the tree. */
+export function actsMe() {
+  try {
+    const id = (JSON.parse(localStorage.getItem(ME_KEY) || '{}') || {})[S.tree];
+    return typeof id === 'string' && P(id) ? id : '';
+  } catch (e) {
+    return '';
+  }
+}
+
+/** Chooses the user's own record in this tree (`id` empty: none), then redraws the list. */
+export function setActsMe(id) {
+  try {
+    const all = JSON.parse(localStorage.getItem(ME_KEY) || '{}') || {};
+    if (id && P(id)) all[S.tree] = id;
+    else delete all[S.tree];
+    localStorage.setItem(ME_KEY, JSON.stringify(all));
+  } catch (e) {
+    /* storage unavailable: nothing kept */
+  }
+  renderAnalysis();
+}
+
+/** "You in the tree": the record whose direct line's recent certificates (under FREE_AFTER years) the user may ask for. */
+function actsMeField() {
+  const me = P(actsMe());
+  const what = me ? t('acts.meSet', directLine(actsMe()).size - 1, FREE_AFTER) : t('acts.meUnset', FREE_AFTER);
+  const clear = me ? `<button class="btn small quiet" type="button" data-act="acts-me" data-id="">${t('acts.meClear')}</button>` : '';
+  return `<div class="acts-me"><div class="fld pick"><label for="actsMe">${t('acts.me')}</label>`
+    + `<input id="actsMe" type="search" value="${esc(me ? longName(me) : '')}" placeholder="${t('kin.pick')}"`
+    + ` autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="actsMeList">`
+    + `<ul class="find-list" id="actsMeList" role="listbox" aria-label="${t('find.list')}" hidden></ul></div>`
+    + `<p class="hint">${what}</p>${clear}</div>`;
+}
+
 /** What the list shown holds and where it comes from, behind an ⓘ. */
 function actsListHints(every) {
   const hint = (text) => (text ? `<span class="ip">${text}</span>` : '');
@@ -689,6 +728,7 @@ function actsListHints(every) {
   const archives = every.filter((g) => g.archives);
   const death = actsType === 'death';
   return hint(t(death ? 'acts.whyDeath' : 'acts.whyCivil.' + actsType, FREE_AFTER))
+    + (death ? '' : hint(t('acts.recentHint', FREE_AFTER)))
     + (death && rows.some((r) => r.act.record) ? hint(t('acts.oldHint', rows.filter((r) => r.act.record).length)) : '')
     + (archives.length ? hint(t(death ? 'acts.archivesHint' : 'acts.archivesHintCivil', archives.reduce((n, g) => n + g.rows.length, 0), archives.length)) : '')
     + hint(t('acts.ccHint'));
@@ -716,6 +756,7 @@ function actsView() {
     const empty = actsStatus === 'todo' ? `<div class="empty-state ok"><h3>${t('acts.emptyTodo')}</h3><p>${t(actsType === 'death' ? 'acts.whyDeath' : 'acts.whyCivil.' + actsType, FREE_AFTER)}</p></div>`
       : `<p class="nofocus">${t('acts.emptyWaiting')}</p>`;
     body = actsTools(groups)
+      + (actsType !== 'death' && actsStatus === 'todo' ? actsMeField() : '')
       + (hallsBusy ? `<p class="hint an-hint">${t('acts.hallsProgress', hallsBusy.done, hallsBusy.total)}</p>` : '')
       + (actsStatus === 'todo' ? readyBlock(groups) : '')
       + (groups.length ? groups.map(actsTown).join('') : count ? `<p class="nofocus">${t('acts.noneFound')}</p>` : empty);
@@ -731,7 +772,8 @@ function actsTown(g, i) {
   const asked = requestedActs();
   const done = isRequested(g, asked);
   const weeks = lateWeeks(g, asked);
-  const rows = g.rows.map(({ id, act, former, people }, r) => `<li><div class="at-who"><span class="at-names">${(people || [id]).map(personLink).join(' & ')}</span><small>${actRowText(act, former)}</small></div>`
+  const rows = g.rows.map(({ id, act, former, people }, r) => `<li><div class="at-who"><span class="at-names">${(people || [id]).map(personLink).join(' & ')}</span><small>${actRowText(act, former)}</small>`
+    + (act.recent ? `<small class="at-recent${act.wider ? ' wider' : ''}" title="${esc(t(act.wider ? 'acts.widerTitle' : 'acts.recentTitle', FREE_AFTER))}">${t(act.wider ? 'acts.wider' : 'acts.recent', FREE_AFTER)}</small>` : '') + '</div>'
     + '<div class="at-side">'
     + (asked[id] ? `<small class="acts-asked">✓ ${t('acts.askedOn', esc(longDate(asked[id].on)))}`
       + (asked[id].reminded ? t('acts.remindedOn', esc(longDate(asked[id].reminded))) : '') + '</small>' : '')
@@ -859,12 +901,32 @@ function mailTo(email, g) {
   const lines = g.rows.map(({ act, former }) => '- ' + actRequestLine(act, former)).join('\n');
   const civil = actsType !== 'death';
   const body = (g.archives ? t(civil ? 'acts.mailBodyArchivesCivil' : 'acts.mailBodyArchives', g.place, lines, t('acts.nounArchives.' + actsType))
-    : civil ? t('acts.mailBodyCivil', g.place, lines, t('acts.noun.' + actsType))
+    : civil ? t('acts.mailBodyCivil', g.place, lines, t('acts.noun.' + actsType), recentParagraphs(g))
       : t('acts.mailBody', g.place, lines, g.rows.some((r) => r.act.record))).replace(/\n/g, '\r\n');
   const subject = civil ? t('acts.mailSubjectCivil', t(g.archives ? 'acts.nounArchives.' + actsType : 'acts.noun.' + actsType))
     : t(g.archives ? 'acts.mailSubjectArchives' : 'acts.mailSubject');
   const cc = ccEmail();
   return `mailto:${email}?subject=${encodeURIComponent(subject)}${cc ? '&cc=' + encodeURIComponent(cc) : ''}&body=${encodeURIComponent(body)}`;
+}
+
+/**
+ * What a request says of group `g`'s recent certificates (under FREE_AFTER years): the user descends
+ * from the people of their direct line; for the others, their link to them, and that the town hall
+ * may refuse (an extract without parents can still be delivered to anyone).
+ */
+function recentParagraphs(g) {
+  const recent = g.rows.filter((r) => r.act.recent);
+  if (!recent.length) return '';
+  const wider = recent.filter((r) => r.act.wider);
+  const me = actsMe();
+  const plain = (id) => fullName(P(id));
+  const link = ({ act, people }) => {
+    const couple = t('acts.lineCouple', `${act.last} ${act.first.join(' ')}`, `${act.spouseLast} ${act.spouseFirst.join(' ')}`);
+    const kin = me ? (people || []).map((id) => kinSentence(relationship(id, me), id, me, plain)).find(Boolean) : '';
+    return '- ' + couple + ' : ' + (kin || t('acts.mailWiderNoLink'));
+  };
+  return (recent.length > wider.length ? t('acts.mailDirect', FREE_AFTER) : '')
+    + (wider.length ? t('acts.mailWider', FREE_AFTER, wider.map(link).join('\n'), me ? plain(me) : '') : '');
 }
 
 /** Prefilled reminder to the town hall or archives of group `g`, for a request sent on `on`. */

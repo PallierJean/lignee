@@ -17,7 +17,7 @@ import {
 } from './ui/transfer.js';
 import { renderRegister } from './ui/register.js';
 import {
-  startLocate, placeRowValue, togglePlaceDept, setPlaceDepts, startInsee, restartInsee, inseeSendCode, inseeSendAuth, inseeOtherEmail, copyActs, exportActsCsv, findActsHall, findAllActsHalls, setActsCc, pickActs, setActsQuery, askedPatches, remindPatches, setLibraryFilter, setLibraryLetter, renderAnalysis, VIEWS, actTask, setTasksFilter,
+  startLocate, placeRowValue, togglePlaceDept, setPlaceDepts, startInsee, restartInsee, inseeSendCode, inseeSendAuth, inseeOtherEmail, copyActs, exportActsCsv, findActsHall, findAllActsHalls, setActsCc, setActsMe, actsMe, pickActs, setActsQuery, askedPatches, remindPatches, setLibraryFilter, setLibraryLetter, renderAnalysis, VIEWS, actTask, setTasksFilter,
 } from './ui/analysis.js';
 import { setGallery } from './ui/gallery.js';
 import { departmentHint, departmentFromCity } from './ui/form.js';
@@ -284,6 +284,7 @@ const CLICK_ACTIONS = {
   'acts-copy': (el) => copyActs(el.dataset.i === undefined ? undefined : Number(el.dataset.i)),
   'acts-csv': () => exportActsCsv(),
   'acts-hall': (el) => findActsHall(Number(el.dataset.i)),
+  'acts-me': (el) => setActsMe(el.dataset.id),
   'acts-pick': (el) => pickActs(el.dataset.type, el.dataset.status),
   'acts-asked': once((el) => A.setActRequests(askedPatches(Number(el.dataset.i)))),
   'acts-remind': once((el) => {
@@ -637,7 +638,7 @@ export function bindEvents() {
 
   // Add-a-union field: the form is recreated on every render, hence the delegation
   document.addEventListener('mousedown', (ev) => {
-    if (ev.target.closest('#f-spouseList, #kinAList, #kinBList')) ev.preventDefault();
+    if (ev.target.closest('#f-spouseList, #kinAList, #kinBList, #actsMeList')) ev.preventDefault();
   });
   // Viewer: hovering an identified name lights up the person on the photo
   document.addEventListener('mouseover', (ev) => {
@@ -693,14 +694,14 @@ export function bindEvents() {
     fanHover(ev.target, true);
     if (ev.target.id === 'f-spouse') onPickInput('f-spouse');
     // A person of the kinship view: typing replaces the name shown
-    if (ev.target.id === 'kinA' || ev.target.id === 'kinB') ev.target.select();
+    if (['kinA', 'kinB', 'actsMe'].includes(ev.target.id)) ev.target.select();
   });
   document.addEventListener('focusout', (ev) => {
     if (!isPersonPick(ev.target.id)) return;
     closePick(ev.target.id);
     // Left without choosing: the person chosen before, by name
-    if (ev.target.id === 'kinA' || ev.target.id === 'kinB') {
-      const p = S.people.get(S[ev.target.id]);
+    if (['kinA', 'kinB', 'actsMe'].includes(ev.target.id)) {
+      const p = S.people.get(ev.target.id === 'actsMe' ? actsMe() : S[ev.target.id]);
       ev.target.value = p ? longName(p) : '';
     }
   });
@@ -864,7 +865,7 @@ export function bindEvents() {
     }
     if (isPersonPick(ev.target.id)) {
       const id = ev.target.id;
-      if (onPickKey(ev, id, (pid) => (id === 'f-spouse' ? A.addDraftUnion(pid) : A.setKin(id, pid)))) {
+      if (onPickKey(ev, id, (pid) => (id === 'f-spouse' ? A.addDraftUnion(pid) : id === 'actsMe' ? setActsMe(pid) : A.setKin(id, pid)))) {
         ev.preventDefault();
         return;
       }

@@ -63,6 +63,7 @@ export const DUP_KEY = 'lignee.dups.v1';     // "Not a duplicate" pairs, per tre
 export const CHK_KEY = 'lignee.checks.v1';   // consistency warnings dismissed, per tree
 export const REQ_KEY = 'lignee.requested.v1'; // death certificates already requested: { [tree]: { [record]: day } }
 export const EXPORT_KEY = 'lignee.exported.v1'; // time of each tree's last export
+export const ME_KEY = 'lignee.me.v1';       // the user's own record per tree (recent certificates of their line): { [tree]: id }
 export const CC_KEY = 'lignee.cc.v1';       // the user's e-mail, copied on requests to town halls
 export const EXPORT_STALE = 30;               // days after which the local banner reminds to export
 export const BANNER_SNOOZE = 7;               // days the local banner stays closed
