@@ -1,5 +1,25 @@
 # Changelog
 
+## [4.19.0](https://github.com/PallierJean/lignee/compare/v4.18.1...v4.19.0) (2026-12-18)
+
+### Features
+
+* When the service-public directory is down, a link to the town hall's own page ([d1971f6](https://github.com/PallierJean/lignee/commit/d1971f652be8d1f84c742394f8f5c9858e415d39))
+
+### Bug Fixes
+
+* No town hall page link for Paris, which has one town hall per arrondissement ([0d68f2d](https://github.com/PallierJean/lignee/commit/0d68f2d8ea4805d3df8b606cddf22edde2327c2d))
+
+---
+
+### Nouveautés
+
+* Quand l'annuaire de service-public.fr est en panne, un bouton ouvre directement la fiche de la mairie sur leur site ([d1971f6](https://github.com/PallierJean/lignee/commit/d1971f652be8d1f84c742394f8f5c9858e415d39))
+
+### Corrections
+
+* Paris n'ouvre plus une page introuvable : la recherche sur service-public.fr à la place (une mairie par arrondissement) ([0d68f2d](https://github.com/PallierJean/lignee/commit/0d68f2d8ea4805d3df8b606cddf22edde2327c2d))
+
 ## [4.18.1](https://github.com/PallierJean/lignee/compare/v4.18.0...v4.18.1) (2026-12-18)
 
 ### Performance Improvements
