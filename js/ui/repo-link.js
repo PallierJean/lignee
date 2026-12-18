@@ -5,13 +5,13 @@
 import { S, treeName } from '../state.js';
 import { REPO_KEY } from '../config.js';
 import { $, esc } from '../utils/dom.js';
-import { norm, isOffline } from '../utils/helpers.js';
+import { norm, isOffline, pool } from '../utils/helpers.js';
 import {
-  buildPortableBackup, convertPhotos, opSet, opDelete, inBatch, storePhotos, saveLocal, beginAction, commitAction, mapOf,
+  buildPortableBackup, convertPhotos, opSet, opDelete, inBatch, storePhotos, saveLocal, beginAction, commitAction, mapOf, photoData,
 } from '../services/storage.js';
 import { pushBackup, attachPhotos, readLatest, knownImages, SENT_NAME } from '../services/github.js';
 import { mergeRecords, backupRecords, canonical, diffRecords, imagesOf } from '../services/merge.js';
-import { fullName, isPhotoData } from '../model/people.js';
+import { fullName, isPhotoData, isPhotoFile } from '../model/people.js';
 import { afterData } from './render.js';
 import { toast } from './toast.js';
 import { markExported } from '../services/exported.js';
@@ -60,10 +60,22 @@ export function linkRepo(repo, backup, photos, base) {
   S.repoLink = { tree: S.tree, name: repo.name, path: backup.path };
 }
 
-/** Images of the open tree (data URLs): photos, backs, documents, gallery. */
-const openTreeImages = () => COLLECTIONS.filter((c) => c !== 'unions')
-  .flatMap((c) => [...mapOf(c).values()].flatMap((x) => [x.photo, x.back]))
-  .filter(isPhotoData);
+/**
+ * Images of the open tree as data URLs: photos, backs, documents, gallery. With the local server
+ * they are files on the disk, read here (quickly, without the network) so that the repository's
+ * copies of them are recognised and not downloaded again.
+ */
+async function openTreeImages() {
+  const all = COLLECTIONS.filter((c) => c !== 'unions').flatMap((c) => [...mapOf(c).values()].flatMap((x) => [x.photo, x.back]));
+  const files = S.mode === 'file' ? [...new Set(all.filter(isPhotoFile))] : [];
+  const read = [];
+  await pool(files, LOCAL_READS, async (photo) => {
+    const data = await photoData(photo).catch(() => ''); // file missing: it will be downloaded
+    if (data) read.push(data);
+  });
+  return [...all.filter(isPhotoData), ...read];
+}
+const LOCAL_READS = 8;
 
 /** Files of the open tree in this repository: the one already tracked, the one bearing its name. */
 function treePaths(repo) {
@@ -88,7 +100,7 @@ export async function connectTree(repo, onProgress = null) {
     || (repo.backups.length === 1 ? repo.backups[0] : null);
   const path = backup ? backup.path : paths[0] || paths[1];
   const { photos, base } = backup
-    ? await attachPhotos(repo, backup, { known: await knownImages(openTreeImages()), onProgress })
+    ? await attachPhotos(repo, backup, { known: await knownImages(await openTreeImages()), onProgress })
     : { photos: new Map() };
   setLink(repo, path, photos, !!backup && !(known && known.head === repo.head), base);
   renderRepoBanner();
