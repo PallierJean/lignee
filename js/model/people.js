@@ -414,8 +414,6 @@ export const hasDeathDocument = (p) => Boolean(deathDocument(p));
 /** Whether `p` passes tree filter `filter` ('' lets everyone through). */
 export function passesFilter(p, filter) {
   if (filter === 'living') return !isDead(p);
-  // A parish burial has no number: the picture of the certificate counts as much as its number
-  if (filter === 'certificate') return hasDeathNumber(p) || hasDeathDocument(p);
   return true;
 }
 

@@ -24,7 +24,7 @@ export const S = {
   fan: false,            // fan chart instead of the tree
   line: true,            // halo on the focus person's direct line
   photos: false,         // photo mode: round photos only, the name on hover
-  filter: '',            // tree filter: '' | 'living' | 'certificate' (other cards faded)
+  filter: '',            // tree filter: '' | 'living' | 'acts' or one of its choices (other cards faded)
   panel: true,           // record/register panel shown
   sideW: 0,              // computer: width chosen for the side panel (px), 0 = the default
   wideW: 0,              // computer: width chosen for the wide panel (register, analysis, wide record)
@@ -107,7 +107,9 @@ export function loadPrefs() {
     S.fan = v.fan === true;
     S.line = v.line !== false;
     S.photos = v.photos === true;
-    S.filter = TREE_FILTERS.includes(v.filter) ? v.filter : '';
+    // The former "death certificate" filter is now that of the acts, deaths chosen
+    const filter = v.filter === 'certificate' ? 'acts-death' : v.filter;
+    S.filter = TREE_FILTERS.includes(filter) ? filter : '';
     S.panel = v.panel !== false;
     if (Number.isFinite(v.sideW) && v.sideW >= 0) S.sideW = v.sideW;
     if (Number.isFinite(v.wideW) && v.wideW >= 0) S.wideW = v.wideW;

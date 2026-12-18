@@ -218,9 +218,15 @@ export function togglePhotos() {
   renderTree();
 }
 
-/** Turns tree filter `kind` on ('living', 'certificate'), or off if it is already on: the other cards fade. */
+/**
+ * Turns tree filter `kind` on ('living', 'acts' and its choices), or off if it is already on: the other
+ * cards fade. "Acts" again turns them all off; a choice of theirs again goes back to the signs alone.
+ */
 export function toggleFilter(kind) {
-  S.filter = S.filter === kind ? '' : kind;
+  const acts = (f) => f === 'acts' || String(f).startsWith('acts-');
+  if (kind === 'acts') S.filter = acts(S.filter) ? '' : 'acts';
+  else if (acts(kind)) S.filter = S.filter === kind ? 'acts' : kind;
+  else S.filter = S.filter === kind ? '' : kind;
   savePrefs();
   renderControls();
   renderTree();

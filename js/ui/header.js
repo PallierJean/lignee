@@ -47,7 +47,11 @@ export function renderControls() {
   $('#btnLine').title = t(S.fan ? 'ctl.lineFanTitle' : 'ctl.lineTitle');
   $('#btnPhotos').setAttribute('aria-pressed', String(S.photos));
   $('#btnLiving').setAttribute('aria-pressed', String(S.filter === 'living'));
-  $('#btnCertificate').setAttribute('aria-pressed', String(S.filter === 'certificate'));
+  // The acts: the button, then its choices while it is on
+  const acts = S.filter === 'acts' || String(S.filter || '').startsWith('acts-');
+  $('#btnActs').setAttribute('aria-pressed', String(acts));
+  $('#actsChoice').hidden = !acts;
+  for (const b of $('#actsChoice').querySelectorAll('button')) b.setAttribute('aria-pressed', String(S.filter === b.dataset.filter));
   // Filters menu: how many are on
   const on = (S.line && !S.fan ? 1 : 0) + (S.photos ? 1 : 0) + (S.filter ? 1 : 0);
   $('#filtersCount').textContent = on ? String(on) : '';
