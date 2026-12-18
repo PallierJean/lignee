@@ -1,5 +1,31 @@
 # Changelog
 
+## [4.18.0](https://github.com/PallierJean/lignee/compare/v4.17.1...v4.18.0) (2026-12-18)
+
+### Features
+
+* An "Acts" filter on the tree and the fan, each record's certificates as signs ([2fc14a6](https://github.com/PallierJean/lignee/commit/2fc14a6f23051d9205f868b0c16a4a342acb590b))
+* A summary of the certificate requests, and the list chosen from it ([38c51c3](https://github.com/PallierJean/lignee/commit/38c51c3624d85c80c0d67faf7aa7ccbe8e58bbf5))
+
+### Bug Fixes
+
+* The town hall directory out of order said as such, not as a connection problem ([d1cc23d](https://github.com/PallierJean/lignee/commit/d1cc23d9b9a1ac2cedfa7247ec23eb7aa53c08fd))
+* A birth or death certificate cited for a marriage no longer counts as its certificate ([0ac836a](https://github.com/PallierJean/lignee/commit/0ac836aae94b07c74f914cde154658eab82aaf62))
+* Only a person's own record counts as their birth or death certificate in hand ([9073d0d](https://github.com/PallierJean/lignee/commit/9073d0d243db2ef7e8195988f24069deca51136e))
+
+---
+
+### Nouveautés
+
+* Un filtre « Actes » sur l'arbre et l'éventail : naissance, mariage et décès de chaque personne, allumés quand l'acte est en main ([2fc14a6](https://github.com/PallierJean/lignee/commit/2fc14a6f23051d9205f868b0c16a4a342acb590b))
+* Un récapitulatif des demandes d'actes (à demander, en attente, reçus) et la liste choisie en dessous ([38c51c3](https://github.com/PallierJean/lignee/commit/38c51c3624d85c80c0d67faf7aa7ccbe8e58bbf5))
+
+### Corrections
+
+* Dire que l'annuaire de service-public.fr est en panne, plutôt que d'accuser la connexion ([d1cc23d](https://github.com/PallierJean/lignee/commit/d1cc23d9b9a1ac2cedfa7247ec23eb7aa53c08fd))
+* Un acte de naissance ou de décès cité pour un mariage ne compte plus comme acte de mariage ([0ac836a](https://github.com/PallierJean/lignee/commit/0ac836aae94b07c74f914cde154658eab82aaf62))
+* Ne compter comme acte obtenu que l'acte de la personne elle-même, pas celui d'un enfant où elle est citée ([9073d0d](https://github.com/PallierJean/lignee/commit/9073d0d243db2ef7e8195988f24069deca51136e))
+
 ## [4.17.1](https://github.com/PallierJean/lignee/compare/v4.17.0...v4.17.1) (2026-12-18)
 
 ### Bug Fixes
