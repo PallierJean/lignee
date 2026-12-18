@@ -1018,6 +1018,7 @@ export const EN = {
   'acts.remindBody': (on, lines, noun) => `Dear Sir or Madam,\n\nOn ${on}, I asked you for a full copy of the following ${noun}:\n\n${lines}\n\nUnless I am mistaken, I have not received an answer yet. Could you tell me how my request is progressing?\n\nAn answer by e-mail is fine.\n\nThank you in advance. Yours faithfully,\n\n`,
   'acts.hallBusy': 'Searching the service-public.fr directory…',
   'acts.hallNone': 'Town hall not found in the directory.',
+  'acts.hallDown': 'The service-public.fr directory is out of order for now (an error on their side): try again later, or look the town hall up on the site.',
   'acts.hallError': 'The service-public.fr directory could not be reached. Check your connection; after updating Lignée, restart <code>npm start</code>.',
   'acts.hallSearch': 'Search on service-public.fr',
   'acts.hallSource': 'source: service-public.fr directory',
