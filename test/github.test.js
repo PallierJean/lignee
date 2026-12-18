@@ -716,7 +716,7 @@ describe('connecter l’arbre ouvert', () => {
     renderRepoBanner();
     assert.ok(html('repoBanner').includes('data-act="repo-reconnect"'));
     openTransfer();
-    assert.equal(el('repoUrl').value, 'compte/depot');
+    assert.equal(el('repoUrl').value, 'https://github.com/compte/depot'); // l’adresse complète
     await connect({ 'agathe-famille.json': backup({ photo: '' }) });
     assert.equal(S.repoLink.mustConfirm, false);
   });

@@ -43,8 +43,8 @@ export function openTransfer(mode) {
   $('#repoToken').value = '';
   const known = savedRepo();
   const url = $('#repoUrl');
-  // Without a known repository, the start of the address is already written
-  if (known) url.value = known.name;
+  // The known repository is shown by its full address; without one, the start of it is already written
+  if (known) url.value = GITHUB + known.name;
   else if (!url.value.trim()) url.value = GITHUB;
   setTimeout(() => {
     const close = $('#transfer .icon-btn');
