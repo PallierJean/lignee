@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.19.1](https://github.com/PallierJean/lignee/compare/v4.19.0...v4.19.1) (2026-12-18)
+
+### Bug Fixes
+
+* Hovering a fan sector shows one tip, not the person's card on top of it ([ca8cf19](https://github.com/PallierJean/lignee/commit/ca8cf1945288e6bd15bc42ecfeb76eaf40056b2d))
+
+---
+
+### Corrections
+
+* Au survol de l'éventail, une seule bulle au lieu de deux ([ca8cf19](https://github.com/PallierJean/lignee/commit/ca8cf1945288e6bd15bc42ecfeb76eaf40056b2d))
+
 ## [4.19.0](https://github.com/PallierJean/lignee/compare/v4.18.1...v4.19.0) (2026-12-18)
 
 ### Features
