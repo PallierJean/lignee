@@ -1020,6 +1020,8 @@ export const EN = {
   'acts.hallNone': 'Town hall not found in the directory.',
   'acts.hallDown': 'The service-public.fr directory is out of order for now (an error on their side): try again later, or look the town hall up on the site.',
   'acts.hallError': 'The service-public.fr directory could not be reached. Check your connection; after updating Lignée, restart <code>npm start</code>.',
+  'acts.hallDownPage': 'The service-public.fr directory is out of order for now (an error on their side): open the town hall’s page on their site to copy its e-mail address.',
+  'acts.hallPage': 'Open the town hall’s page',
   'acts.hallSearch': 'Search on service-public.fr',
   'acts.hallSource': 'source: service-public.fr directory',
   'acts.hallForm': 'contact form',

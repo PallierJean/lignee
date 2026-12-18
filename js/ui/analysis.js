@@ -27,7 +27,7 @@ import { readLink, readSide, readText, unread, batchState } from './reading.js';
 import { toast } from './toast.js';
 import { downloadBlob, fileBase } from './transfer.js';
 import { buildActsCsv } from '../services/csv.js';
-import { findTownHall, townHallSearchUrl, findArchives, archivesSearchUrl } from '../services/town-hall.js';
+import { findTownHall, townHallSearchUrl, townHallPage, findArchives, archivesSearchUrl } from '../services/town-hall.js';
 import { departmentName } from '../model/departments.js';
 import { birthActRows, marriageActRows, birthDocument, marriageDocument, FREE_AFTER } from '../model/civil-acts.js';
 import { CC_KEY, narrow } from '../config.js';
@@ -881,6 +881,10 @@ function hallBlock(g) {
   if (!found) return '';
   if (found.busy) return `<p class="hint an-hint">${t('acts.hallBusy')}</p>`;
   const search = `<a href="${esc(searchUrl(g, found))}" target="_blank" rel="noopener noreferrer">${t('acts.hallSearch')}</a>`;
+  if (found.error && found.page) {
+    return `<div class="at-hall"><p class="hint">${t('acts.hallDownPage')}</p>`
+      + `<a class="btn small primary" href="${esc(found.page)}" target="_blank" rel="noopener noreferrer">${t('acts.hallPage')}</a></div>`;
+  }
   if (found.error) return `<p class="hint an-hint">${t(found.offline ? 'net.offline' : found.down ? 'acts.hallDown' : 'acts.hallError')} ${search}</p>`;
   if (found.none) return `<p class="hint an-hint">${t(g.archives ? 'acts.archivesNone' : 'acts.hallNone')} ${search}</p>`;
   const { hall } = found;
@@ -901,7 +905,10 @@ async function lookUpHall(g) {
     halls.set(hallKey(g), hall ? { hall } : { none: true, city });
   } catch (e) {
     // An answer 5xx: the directory itself is out of order, not the connection
-    halls.set(hallKey(g), { error: true, offline: isOffline(), down: /^5\d\d$/.test(e.message), city });
+    const down = /^5\d\d$/.test(e.message);
+    // Directory out of order: the town hall's own page on the site, which still works
+    const page = down && !g.archives ? await townHallPage(city, g.dept).catch(() => null) : null;
+    halls.set(hallKey(g), { error: true, offline: isOffline(), down, city, page });
   }
 }
 
@@ -953,7 +960,7 @@ function readyBlock(groups) {
       // No e-mail: the town's contact form, its website, or else a search of the directory
       const hall = found.hall || {};
       const [url, label] = hall.form ? [hall.form, t('acts.hallForm')] : hall.site ? [hall.site, t('acts.hallSite')]
-        : [searchUrl(g, found), t('acts.hallSearch')];
+        : found.page ? [found.page, t('acts.hallPage')] : [searchUrl(g, found), t('acts.hallSearch')];
       manual.push(`<li>${esc(groupTitle(g))} : <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a> <small>${t('acts.count', g.rows.length)}</small></li>`);
     }
   }

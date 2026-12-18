@@ -1053,6 +1053,8 @@ export const FR = {
   'acts.hallNone': 'Mairie introuvable dans l’annuaire.',
   'acts.hallDown': 'L’annuaire de service-public.fr est en panne pour le moment (erreur de leur côté) : réessayez plus tard, ou cherchez la mairie sur le site.',
   'acts.hallError': 'L’annuaire de service-public.fr n’a pas pu être joint. Vérifiez votre connexion ; après une mise à jour de Lignée, relancez <code>npm start</code>.',
+  'acts.hallDownPage': 'L’annuaire de service-public.fr est en panne pour le moment (erreur de leur côté) : ouvrez la fiche de la mairie sur leur site pour y copier son adresse e-mail.',
+  'acts.hallPage': 'Ouvrir la fiche de la mairie',
   'acts.hallSearch': 'Chercher sur service-public.fr',
   'acts.hallSource': 'source : annuaire de service-public.fr',
   'acts.hallForm': 'formulaire de contact',
