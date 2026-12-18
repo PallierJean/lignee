@@ -36,12 +36,15 @@ function when(dateText, placeText, deptOf, now) {
 export const birthDocument = (p) => sourcesOf(p).find((src) => isOwnRecord(p, src, 'birth', ['birth', 'baptism'])) || null;
 export const hasBirthDocument = (p) => Boolean(birthDocument(p));
 
+/** Certificates of another event: cited for a union (a marriage noted in a birth's margin), they aren't its certificate. */
+const OTHER_EVENTS = ['birth', 'baptism', 'death', 'burial'];
+
 /** The picture of the marriage certificate of union `uid` among its sources or its spouses', or null. */
 export function marriageDocument(uid) {
   const u = S.unions.get(uid);
   if (!u) return null;
   const docs = [...sourcesOf(u), ...[u.a, u.b].flatMap((id) => sourcesOf(P(id)).filter((src) => src.fact === 'union:' + uid))];
-  return docs.find((src) => src.photo) || null;
+  return docs.find((src) => src.photo && !OTHER_EVENTS.includes(src.kind)) || null;
 }
 export const hasMarriageDocument = (uid) => Boolean(marriageDocument(uid));
 

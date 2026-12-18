@@ -60,6 +60,9 @@ describe('actes de naissance et de mariage à demander', () => {
     assert.equal(hasBirthDocument(S.people.get('c')), false, 'sans photo');
     assert.equal(hasMarriageDocument('u1'), true, 'dans les sources d’un époux, pour cette union');
     assert.equal(hasMarriageDocument('u2'), false);
+    // Un acte de naissance cité pour l'union (mariage noté en marge) n'est pas l'acte de mariage
+    S.people.get('c').citations.push({ id: 'cx', source: S.people.get('a').citations[0].source, fact: 'union:u2' });
+    assert.equal(hasMarriageDocument('u2'), false, 'la naissance mentionne le mariage, sans en être l’acte');
   });
 
   test('seul l’acte de la personne compte, pas celui d’un enfant où elle est citée', () => {
