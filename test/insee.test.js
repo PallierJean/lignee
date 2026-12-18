@@ -482,6 +482,17 @@ describe('actes de décès à demander, par commune', () => {
     directory = async () => ({ ok: false, status: 503 });
     await findActsHall(0);
     assert.match(html('paneAnalysis'), /est en panne pour le moment/, 'réponse 5xx : la panne est chez eux');
+    // Annuaire en panne mais la commune connue : la fiche de la mairie sur leur site, qui marche encore
+    resetTownHalls();
+    resetActsHalls();
+    directory = async (url) => (url.startsWith('https://geo.api.gouv.fr/')
+      ? { ok: true, json: async () => [{ nom: 'Limoges', code: '87085', departement: { nom: 'Haute-Vienne' }, region: { nom: 'Nouvelle-Aquitaine' } }] }
+      : { ok: false, status: 500 });
+    await findActsHall(0);
+    out = html('paneAnalysis');
+    assert.match(out, /ouvrez la fiche de la mairie/);
+    assert.match(out, /href="https:\/\/lannuaire\.service-public\.gouv\.fr\/nouvelle-aquitaine\/haute-vienne\/mairie-87085-01"[^>]*>Ouvrir la fiche de la mairie/);
+    assert.equal(new URL(asked.at(-1)).searchParams.get('nom'), 'Limoges', 'seuls la commune et son département partent');
     resetTownHalls();
     resetActsHalls();
     directory = async () => { throw new TypeError('Failed to fetch'); };

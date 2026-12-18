@@ -85,7 +85,7 @@ const TYPES = {
 // its manifest and service worker (sw.js, which does nothing here: see js/ui/offline.js);
 // frame-ancestors: no other site can show it in a frame
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; manifest-src 'self'; worker-src 'self'; "
-  + "img-src 'self' data: blob: https://tile.openstreetmap.org; media-src 'self' blob:; connect-src 'self' https://nominatim.openstreetmap.org https://api-lannuaire.service-public.fr https://api.github.com https://raw.githubusercontent.com; "
+  + "img-src 'self' data: blob: https://tile.openstreetmap.org; media-src 'self' blob:; connect-src 'self' https://nominatim.openstreetmap.org https://api-lannuaire.service-public.fr https://geo.api.gouv.fr https://api.github.com https://raw.githubusercontent.com; "
   + "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 function send(res, status, body, type = 'text/plain; charset=utf-8', headers = {}) {

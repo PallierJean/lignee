@@ -14,6 +14,33 @@ export const archivesSearchUrl = (name) => 'https://lannuaire.service-public.fr/
 
 const cache = new Map();
 
+// Fallback when the directory's API is out of order: the commune's INSEE code, region and department
+const GEO = 'https://geo.api.gouv.fr/communes';
+
+/** A name as the directory writes it in its addresses: no accents, lowercase, words joined by "-". */
+const slug = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+const pages = new Map();
+
+/**
+ * Page of commune `city`'s town hall (department `dept`) on lannuaire.service-public.gouv.fr, found
+ * through geo.api.gouv.fr: the site works even when its API doesn't. null if the commune isn't known.
+ */
+export async function townHallPage(city, dept) {
+  if (!FRENCH_DEPT.test(dept)) return null;
+  const k = dept + '|' + city;
+  if (pages.has(k)) return pages.get(k);
+  const params = new URLSearchParams({ nom: city, codeDepartement: dept, fields: 'nom,code,departement,region', limit: '5' });
+  const res = await fetch(GEO + '?' + params);
+  if (!res.ok) throw new Error(String(res.status));
+  const list = await res.json();
+  const hit = (Array.isArray(list) ? list : []).find((c) => slug(c.nom) === slug(city));
+  const page = hit && hit.region && hit.departement && /^[0-9AB]{5}$/.test(hit.code)
+    ? `https://lannuaire.service-public.gouv.fr/${slug(hit.region.nom)}/${slug(hit.departement.nom)}/mairie-${hit.code}-01` : null;
+  pages.set(k, page);
+  return page;
+}
+
 /** First value of a directory field stored as a JSON list ([{ valeur }]), or ''. */
 function first(field) {
   try {
@@ -68,4 +95,4 @@ export async function findArchives(dept) {
 }
 
 /** Forgets the town halls already found (tests). */
-export const resetTownHalls = () => cache.clear();
+export const resetTownHalls = () => { cache.clear(); pages.clear(); };
