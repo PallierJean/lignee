@@ -405,10 +405,11 @@ export function isOwnRecord(p, src, fact, kinds) {
 }
 
 /**
- * Whether the death certificate of `p` is already in hand: their own (isOwnRecord), with its picture,
+ * The death certificate of `p` already in hand, or null: their own (isOwnRecord), with its picture,
  * of a death or a burial, or citing the death. It isn't to be requested again.
  */
-export const hasDeathDocument = (p) => sourcesOf(p).some((src) => isOwnRecord(p, src, 'death', ['death', 'burial']));
+export const deathDocument = (p) => sourcesOf(p).find((src) => isOwnRecord(p, src, 'death', ['death', 'burial'])) || null;
+export const hasDeathDocument = (p) => Boolean(deathDocument(p));
 
 /** Whether `p` passes tree filter `filter` ('' lets everyone through). */
 export function passesFilter(p, filter) {

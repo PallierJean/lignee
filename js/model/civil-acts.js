@@ -32,16 +32,21 @@ function when(dateText, placeText, deptOf, now) {
   return { date: sortable(d), dateText: String(dateText).trim(), place: { city: place.city, dept: place.dept || deptOf(place.city) || '', country: '' } };
 }
 
-/** Whether a picture of `p`'s own birth or baptism certificate is in one of their sources (isOwnRecord). */
-export const hasBirthDocument = (p) => sourcesOf(p).some((src) => isOwnRecord(p, src, 'birth', ['birth', 'baptism']));
+/** The picture of `p`'s own birth or baptism certificate among their sources (isOwnRecord), or null. */
+export const birthDocument = (p) => sourcesOf(p).find((src) => isOwnRecord(p, src, 'birth', ['birth', 'baptism'])) || null;
+export const hasBirthDocument = (p) => Boolean(birthDocument(p));
 
-/** Whether a picture of the marriage certificate of union `uid` is among its sources or its spouses'. */
-export function hasMarriageDocument(uid) {
+/** Certificates of another event: cited for a union (a marriage noted in a birth's margin), they aren't its certificate. */
+const OTHER_EVENTS = ['birth', 'baptism', 'death', 'burial'];
+
+/** The picture of the marriage certificate of union `uid` among its sources or its spouses', or null. */
+export function marriageDocument(uid) {
   const u = S.unions.get(uid);
-  if (!u) return false;
+  if (!u) return null;
   const docs = [...sourcesOf(u), ...[u.a, u.b].flatMap((id) => sourcesOf(P(id)).filter((src) => src.fact === 'union:' + uid))];
-  return docs.some((src) => src.photo);
+  return docs.find((src) => src.photo && !OTHER_EVENTS.includes(src.kind)) || null;
 }
+export const hasMarriageDocument = (uid) => Boolean(marriageDocument(uid));
 
 /** Birth certificate of `p` to request, or null. */
 export function recordBirthAct(p, deptOf = () => '', now = new Date()) {

@@ -8,7 +8,7 @@ import {
 } from '../js/model/insee.js';
 import { inseePending, checkInsee, inseeResults, inseeMatch, ignoreInsee, forgetInsee, resetInseeMemo } from '../js/services/insee.js';
 import { resetHistory } from '../js/services/history.js';
-import { renderAnalysis, startInsee, inseeSendCode, inseeSendAuth, copyActs, exportActsCsv, findActsHall, findAllActsHalls, resetActsHalls, setActsCc, setActsKind, setActsQuery, setActsLetter, setActsStatus, askedPatches, remindPatches } from '../js/ui/analysis.js';
+import { renderAnalysis, startInsee, inseeSendCode, inseeSendAuth, copyActs, exportActsCsv, findActsHall, findAllActsHalls, resetActsHalls, setActsCc, setActsQuery, setActsStatus, pickActs, askedPatches, remindPatches } from '../js/ui/analysis.js';
 import { REQ_KEY } from '../js/config.js';
 import { findTownHall, findArchives, resetTownHalls } from '../js/services/town-hall.js';
 import { setLang } from '../js/i18n.js';
@@ -367,8 +367,8 @@ describe('actes de décès à demander, par commune', () => {
     A.setTab('analysis');
     A.setAnalysisView('acts');
     const out = html('paneAnalysis');
-    assert.match(out, /2 actes de décès à demander/);
-    assert.match(out, /à 2 mairies/);
+    assert.match(out, /<h3>Décès à demander <span class="n">2<\/span><\/h3><span class="acts-sub">à 2 destinataires/);
+    assert.match(out, /aria-label="Décès, à demander : 2"/);
     assert.ok(out.indexOf('Tulle (19)') < out.indexOf('Limoges (87)'), 'par département');
     assert.match(out, /décès le 03 Février 2001, acte n° 7/);
     assert.match(out, /décès le 04 Juillet 1995, acte n° 412/);
@@ -403,7 +403,7 @@ describe('actes de décès à demander, par commune', () => {
 
     setLang('en');
     renderAnalysis();
-    assert.match(html('paneAnalysis'), /2 death certificates to request/);
+    assert.match(html('paneAnalysis'), /<h3>Deaths to request <span class="n">2<\/span><\/h3><span class="acts-sub">to 2 recipients/);
     setLang('fr');
   });
 
@@ -557,8 +557,9 @@ describe('actes de décès à demander, par commune', () => {
     renderAnalysis();
     const out = html('paneAnalysis');
     assert.match(out, /Dont 2 décès d’avant 1970/);
-    assert.match(out, /<div class="hint an-hint acts-summary">3 actes à demander à 2 destinataires <span class="info-tip">/, 'une ligne courte, le détail derrière ⓘ');
-    assert.match(out, /role="tooltip" id="actsInfo"><span class="ip">3 actes de décès à demander/);
+    assert.match(out, /<h3>Décès à demander <span class="n">3<\/span><\/h3><span class="acts-sub">à 2 destinataires<\/span><span class="info-tip">/, 'un titre court, le détail derrière ⓘ');
+    assert.match(out, /role="tooltip" id="actsInfo"><span class="ip">Les décès à demander viennent des fiches vérifiées avec l’INSEE/);
+    assert.match(out, /<p class="ar-fresh">✓ Toutes les fiches sont vérifiées avec l’INSEE/, 'INSEE à jour');
     assert.match(out, /décès le 05 Juin 1940, sans numéro \(avant 1970\)/);
     assert.match(out, /Cherbourg-en-Cotentin \(50\)/, 'commune fusionnée depuis');
     assert.match(out, /décès en 1930 à Octeville \(50\), sans numéro/);
@@ -568,27 +569,7 @@ describe('actes de décès à demander, par commune', () => {
     assert.match(copied, /Mairie de Limoges \(87\)\n- Bertrand Louis, né\(e\) le 03 Février 1870, décédé\(e\) le 05 Juin 1940 \(numéro d’acte inconnu\)\n- Bertrand Lucien Marcel, né\(e\) le 12 Mars 1920, décédé\(e\) le 04 Juillet 1995, acte n° 412/);
     assert.match(copied, /- Petit Rose, décédé\(e\) en 1930 à Octeville \(50\) \(numéro d’acte inconnu\)/);
 
-    // Le menu : avec le numéro de l'INSEE d'un côté, avant 1970 de l'autre
-    assert.match(out, /data-act="acts-kind" data-key="all" aria-pressed="true" title="Tous \(3\)">Tous <span class="n">3<\/span>/);
-    assert.match(out, /data-act="acts-kind" data-key="insee" aria-pressed="false" title="En mairie, avec le numéro de l’INSEE \(1\)">Mairie, n° INSEE <span class="n">1<\/span>/);
-    assert.match(out, /data-key="old" aria-pressed="false" title="En mairie, décès d’avant 1970 \(2\)">Avant 1970 <span class="n">2<\/span>/);
-    setActsKind('old');
-    let shown = html('paneAnalysis');
-    assert.match(shown, /data-key="old" aria-pressed="true"/);
-    assert.match(shown, /Bertrand Louis|Louis BERTRAND/);
-    assert.doesNotMatch(shown, /acte n° 412/, 'pas l’acte numéroté');
-    await copyActs();
-    assert.doesNotMatch(copied, /Lucien/);
-    assert.match(copied, /Bertrand Louis/);
-    setActsKind('insee');
-    shown = html('paneAnalysis');
-    assert.match(shown, /acte n° 412/);
-    assert.doesNotMatch(shown, /sans numéro \(avant 1970\)/);
-    assert.doesNotMatch(shown, /Octeville/, 'la mairie sans acte de ce genre disparaît');
-    await copyActs(0);
-    assert.equal(copied, 'Mairie de Limoges (87)\n- Bertrand Lucien Marcel, né(e) le 12 Mars 1920, décédé(e) le 04 Juillet 1995, acte n° 412');
-    setActsKind('all');
-
+    let shown;
     // La recherche par nom, les mots dans n'importe quel ordre
     setActsQuery('petit rose');
     shown = html('paneAnalysis');
@@ -599,16 +580,6 @@ describe('actes de décès à demander, par commune', () => {
     assert.match(html('paneAnalysis'), /Aucun acte pour cette recherche/);
     setActsQuery('');
 
-    // De A à Z sur le nom de famille
-    setActsLetter('P');
-    shown = html('paneAnalysis');
-    assert.match(shown, /Octeville/);
-    assert.doesNotMatch(shown, /Limoges/);
-    assert.match(shown, /data-act="acts-letter" data-letter="P" aria-pressed="true"/);
-    assert.match(shown, /data-letter="Z" aria-pressed="false" disabled>/);
-    setActsLetter('P'); // une seconde fois : tous
-    assert.match(html('paneAnalysis'), /Limoges/);
-
     // « Déjà demandé » : gardé dans la fiche ; un second clic l'annule
     const day = new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
     S.mode = 'local'; // enregistrement en mémoire du navigateur, sans serveur
@@ -616,38 +587,26 @@ describe('actes de décès à demander, par commune', () => {
     S.mode = 'file'; // la vue Actes, avec l'INSEE
     renderAnalysis();
     shown = html('paneAnalysis');
-    assert.match(shown, /<section class="rel acts-town done">.*?<h3>Cherbourg-en-Cotentin \(50\)<\/h3><span class="at-n">1 acte<\/span><span class="at-state ok">✓ Demandé/);
-    assert.match(shown, /data-act="acts-asked" data-i="0" aria-pressed="true">✓ Déjà demandé/);
-    assert.match(shown, /data-act="acts-asked" data-i="1" aria-pressed="false">Déjà demandé/);
-    assert.match(shown, /✓ demandé le /);
-    assert.match(shown, /1 acte sur 3 déjà demandé/);
+    assert.doesNotMatch(shown, /Octeville/, 'demandé : plus dans la liste à demander');
+    assert.match(shown, /<h3>Décès à demander <span class="n">2<\/span><\/h3>/);
+    assert.match(shown, /aria-label="Décès, en attente : 1"><span class="ar-n">1<\/span>/);
     assert.equal(S.people.get('h').actAsked, day);
     assert.equal(localStorage.getItem(REQ_KEY), '{}', 'plus rien dans le navigateur');
-    // Le menu « Demandes », combiné au menu des actes : seulement ce qui reste à demander
-    assert.match(shown, /data-act="acts-status" data-key="all" aria-pressed="true"[^>]*>Toutes <span class="n">3<\/span>/);
-    assert.match(shown, /data-key="todo" aria-pressed="false"[^>]*>À demander <span class="n">2<\/span>/);
-    assert.match(shown, /data-key="done" aria-pressed="false" title="Demandées, en attente \(1\)">En attente <span class="n">1<\/span>/);
-    setActsStatus('todo');
+    // En attente : la mairie sollicitée, sa date, et « Déjà demandé » pour annuler
+    pickActs('death', 'waiting');
     shown = html('paneAnalysis');
-    assert.doesNotMatch(shown, /Octeville/, 'la mairie déjà sollicitée disparaît');
-    assert.match(shown, /Limoges \(87\)/);
-    assert.match(shown, /data-key="all" aria-pressed="true"[^>]*>Tous <span class="n">2<\/span>.*data-key="insee"[^>]*>Mairie, n° INSEE <span class="n">1<\/span>.*data-key="old"[^>]*>Avant 1970 <span class="n">1<\/span>/s, 'le menu des actes compte ce qui reste à demander');
-    setActsKind('old');
-    shown = html('paneAnalysis');
-    assert.match(shown, /Louis BERTRAND/);
-    assert.doesNotMatch(shown, /Lucien BERTRAND|Rose PETIT/, 'les deux filtres à la fois');
-    setActsStatus('done');
-    assert.match(html('paneAnalysis'), /Rose PETIT/);
-    setActsKind('insee');
-    assert.match(html('paneAnalysis'), /Aucun acte pour ces deux choix\./);
-    setActsKind('all');
-    setActsStatus('all');
+    assert.match(shown, /<section class="rel acts-town done">.*?<h3>Cherbourg-en-Cotentin \(50\)<\/h3><span class="at-n">1 acte<\/span><span class="at-state ok">✓ Demandé/);
+    assert.match(shown, /data-act="acts-asked" data-i="0" aria-pressed="true">✓ Déjà demandé/);
+    assert.match(shown, /✓ demandé le /);
+    assert.doesNotMatch(shown, /Limoges \(87\)/, 'ce qui reste à demander est dans l’autre liste');
+    assert.doesNotMatch(shown, /data-act="acts-halls"/, 'rien à préparer pour les demandes déjà faites');
     S.mode = 'local';
     await A.setActRequests(askedPatches(0));
     S.mode = 'file';
     renderAnalysis();
-    assert.doesNotMatch(html('paneAnalysis'), /acts-town done|déjà demandé :/);
+    assert.match(html('paneAnalysis'), /Aucune demande en attente de réponse/);
     assert.equal(S.people.get('h').actAsked, '');
+    setActsStatus('todo');
   });
 
   test('suivi des demandes : celles du navigateur passent dans les fiches, relance après 6 semaines', async () => {
@@ -664,8 +623,9 @@ describe('actes de décès à demander, par commune', () => {
     await loadCommuneChanges();
     renderAnalysis();
     let out = html('paneAnalysis');
-    assert.match(out, /2 actes sur 2 déjà demandés/, 'les demandes du navigateur comptent encore');
-    assert.doesNotMatch(out, /data-act="acts-status"/, 'toutes en retard : rien à choisir');
+    assert.match(out, /aria-label="Décès, en attente : 2"><span class="ar-n">2<\/span><span class="ar-late">dont 2 à relancer<\/span>/, 'les demandes du navigateur comptent encore');
+    pickActs('death', 'waiting');
+    out = html('paneAnalysis');
     assert.match(out, /Sans réponse depuis \d+ semaines/);
     assert.match(out, /data-act="acts-remind" data-i="0">Relancer/);
     assert.doesNotMatch(out, /acts-town done/, 'une demande en retard ne s’estompe pas');
@@ -684,7 +644,7 @@ describe('actes de décès à demander, par commune', () => {
     assert.equal(localStorage.getItem(REQ_KEY), '{}');
     out = html('paneAnalysis');
     assert.match(out, /, relancé le /);
-    assert.match(out, /data-key="done"[^>]*title="Demandées, en attente \(1\)">En attente <span class="n">1<\/span><\/button><button[^>]*data-key="late"[^>]*title="Sans réponse depuis 6 semaines \(1\)">À relancer <span class="n">1<\/span>/);
+    assert.match(out, /<span class="ar-n">2<\/span><span class="ar-late">dont 1 à relancer<\/span>/, 'la relance remet l’attente à zéro');
     await A.undo();
     assert.equal(S.people.get(reminded).actReminded, undefined);
   });
@@ -700,6 +660,7 @@ describe('actes de décès à demander, par commune', () => {
     A.setTab('analysis');
     A.setAnalysisView('acts');
     await loadCommuneChanges();
+    pickActs('death', 'waiting');
     await findActsHall(0);
     const { url } = remindPatches(0);
     assert.match(url, /^mailto:etat-civil@limoges\.fr\?subject=Relance/);
@@ -802,12 +763,21 @@ describe('actes de décès à demander, par commune', () => {
     let out = html('paneAnalysis');
     assert.doesNotMatch(out, /Lucien|Louis/, 'actes déjà là : ni l’INSEE ni les fiches ne les reproposent');
     assert.match(out, /Rose/);
-    assert.match(out, /2 fiches ont déjà la photo de leur acte de décès ou d’inhumation dans une source : elles ne sont plus proposées\./);
+    assert.match(out, /aria-label="Décès, reçus : 2"/, 'comptés parmi les actes reçus');
+    pickActs('death', 'received');
+    out = html('paneAnalysis');
+    assert.match(out, /<h3>Actes de décès reçus <span class="n">2<\/span><\/h3>/);
+    assert.match(out, /Lucien BERTRAND<\/button><\/span><small>Acte n°412<\/small>/, 'date de décès inconnue de la fiche : seulement le titre');
+    assert.match(out, /Louis BERTRAND<\/button><\/span><small>Acte de décès · le 05 Juin 1940 · Limoges \(87\)/, 'sans titre : le type de l’acte');
+    setActsQuery('louis');
+    assert.doesNotMatch(html('paneAnalysis'), /Lucien/, 'la recherche vaut aussi pour les reçus');
+    setActsQuery('');
+    pickActs('death', 'todo');
     loadTree([lucien({ sources: [{ id: 's1', kind: 'death', photo }] })]);
     renderAnalysis();
     out = html('paneAnalysis');
-    assert.match(out, /Aucune fiche vérifiée/);
-    assert.match(out, /1 fiche a déjà la photo de son acte de décès ou d’inhumation dans une source : elle n’est plus proposée\./);
+    assert.match(out, /Rien à demander pour l’instant/);
+    assert.match(out, /aria-label="Décès, reçus : 1"/);
   });
 
   test('vue Actes : sans vérification, ou en ligne', () => {
@@ -815,7 +785,7 @@ describe('actes de décès à demander, par commune', () => {
     loadTree([lucien()]);
     A.setTab('analysis');
     A.setAnalysisView('acts');
-    assert.match(html('paneAnalysis'), /Aucune fiche vérifiée avec un numéro d’acte/);
+    assert.match(html('paneAnalysis'), /<div class="ar-notice"><span>1 fiche pas encore vérifiée avec l’INSEE : des décès à demander peuvent encore manquer\.<\/span><button class="btn small" type="button" data-act="analysis-view" data-view="insee">Vérifier avec l’INSEE/);
     S.mode = 'local';
     renderAnalysis();
     assert.match(html('paneAnalysis'), /Fonctionnalité de la version locale/);
