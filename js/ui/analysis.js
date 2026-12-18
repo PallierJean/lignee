@@ -881,7 +881,7 @@ function hallBlock(g) {
   if (!found) return '';
   if (found.busy) return `<p class="hint an-hint">${t('acts.hallBusy')}</p>`;
   const search = `<a href="${esc(searchUrl(g, found))}" target="_blank" rel="noopener noreferrer">${t('acts.hallSearch')}</a>`;
-  if (found.error) return `<p class="hint an-hint">${t(found.offline ? 'net.offline' : 'acts.hallError')} ${search}</p>`;
+  if (found.error) return `<p class="hint an-hint">${t(found.offline ? 'net.offline' : found.down ? 'acts.hallDown' : 'acts.hallError')} ${search}</p>`;
   if (found.none) return `<p class="hint an-hint">${t(g.archives ? 'acts.archivesNone' : 'acts.hallNone')} ${search}</p>`;
   const { hall } = found;
   const link = (url, label) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
@@ -900,7 +900,8 @@ async function lookUpHall(g) {
     const hall = await (g.archives ? findArchives(g.dept) : findTownHall(city, g.dept));
     halls.set(hallKey(g), hall ? { hall } : { none: true, city });
   } catch (e) {
-    halls.set(hallKey(g), { error: true, offline: isOffline(), city });
+    // An answer 5xx: the directory itself is out of order, not the connection
+    halls.set(hallKey(g), { error: true, offline: isOffline(), down: /^5\d\d$/.test(e.message), city });
   }
 }
 

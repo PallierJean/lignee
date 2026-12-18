@@ -1051,6 +1051,7 @@ export const FR = {
   'acts.remindBody': (on, lines, noun) => `Madame, Monsieur,\n\nLe ${on}, je vous ai demandé une copie intégrale des ${noun} suivants :\n\n${lines}\n\nSauf erreur de ma part, je n’ai pas encore reçu de réponse. Pourriez-vous me dire où en est ma demande ?\n\nUne réponse par e-mail me convient.\n\nJe vous remercie par avance et vous prie d’agréer, Madame, Monsieur, mes salutations distinguées.\n\n`,
   'acts.hallBusy': 'Recherche dans l’annuaire de service-public.fr…',
   'acts.hallNone': 'Mairie introuvable dans l’annuaire.',
+  'acts.hallDown': 'L’annuaire de service-public.fr est en panne pour le moment (erreur de leur côté) : réessayez plus tard, ou cherchez la mairie sur le site.',
   'acts.hallError': 'L’annuaire de service-public.fr n’a pas pu être joint. Vérifiez votre connexion ; après une mise à jour de Lignée, relancez <code>npm start</code>.',
   'acts.hallSearch': 'Chercher sur service-public.fr',
   'acts.hallSource': 'source : annuaire de service-public.fr',

@@ -481,7 +481,12 @@ describe('actes de décès à demander, par commune', () => {
     resetActsHalls();
     directory = async () => ({ ok: false, status: 503 });
     await findActsHall(0);
-    assert.match(html('paneAnalysis'), /n’a pas pu être joint/);
+    assert.match(html('paneAnalysis'), /est en panne pour le moment/, 'réponse 5xx : la panne est chez eux');
+    resetTownHalls();
+    resetActsHalls();
+    directory = async () => { throw new TypeError('Failed to fetch'); };
+    await findActsHall(0);
+    assert.match(html('paneAnalysis'), /n’a pas pu être joint/, 'pas de réponse : la connexion');
     resetTownHalls();
     resetActsHalls();
     directory = async () => ({ ok: true, json: async () => ({ results: [{ nom: 'Mairie - Limoges', adresse_courriel: 'pas une adresse' }] }) });
@@ -726,6 +731,13 @@ describe('actes de décès à demander, par commune', () => {
     await copyActs(0);
     assert.match(copied, /^Archives départementales : Haute-Vienne \(87\)\n- Faure Jean/);
     assert.match(document.getElementById('toast').textContent, /Liste « Archives départementales : Haute-Vienne \(87\) » copiée/);
+
+    // Annuaire en panne (erreur 500) : dit comme tel, pas comme un problème de connexion
+    resetTownHalls();
+    resetActsHalls();
+    directory = async () => ({ ok: false, status: 500 });
+    await findActsHall(0);
+    assert.match(html('paneAnalysis'), /L’annuaire de service-public\.fr est en panne pour le moment/);
 
     // Introuvables : la recherche de l'annuaire, par département
     resetTownHalls();
