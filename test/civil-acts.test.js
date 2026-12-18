@@ -6,6 +6,7 @@ import { resetHistory } from '../js/services/history.js';
 import { recordBirthAct, recordMarriageAct, hasBirthDocument, hasMarriageDocument } from '../js/model/civil-acts.js';
 import { renderAnalysis, copyActs, resetActsHalls, setActsType, askedPatches } from '../js/ui/analysis.js';
 import { loadCommuneChanges } from '../js/model/communes.js';
+import { hasDeathDocument } from '../js/model/people.js';
 import { loadTree, person, resetApp, html } from './helpers.js';
 
 const NOW = new Date(2026, 10, 20);
@@ -59,6 +60,29 @@ describe('actes de naissance et de mariage à demander', () => {
     assert.equal(hasBirthDocument(S.people.get('c')), false, 'sans photo');
     assert.equal(hasMarriageDocument('u1'), true, 'dans les sources d’un époux, pour cette union');
     assert.equal(hasMarriageDocument('u2'), false);
+  });
+
+  test('seul l’acte de la personne compte, pas celui d’un enfant où elle est citée', () => {
+    const photo = 'data:image/png;base64,A';
+    const cite = (source, fact = '', role) => ({ id: 'c' + source + fact + (role || ''), source, fact, ...(role ? { role } : {}) });
+    S.sources = new Map([
+      ['B', { id: 'B', kind: 'baptism', title: 'Baptême de Jean', photo }],
+      ['D', { id: 'D', kind: 'death', title: 'Décès de Jean', photo }],
+      ['O', { id: 'O', kind: 'baptism', title: 'Baptême ancien', photo }],
+    ]);
+    S.people = new Map([
+      ['enfant', person('enfant', { citations: [cite('B', 'birth'), cite('D', 'death')] })],
+      ['pere', person('pere', { citations: [cite('B'), cite('D', '', 'father')] })],
+      ['mere', person('mere', { citations: [cite('B', 'birth', 'mother')] })],
+      ['seul', person('seul', { citations: [cite('O')] })],
+    ]);
+    const P = (id) => S.people.get(id);
+    assert.equal(hasBirthDocument(P('enfant')), true, 'son baptême');
+    assert.equal(hasBirthDocument(P('pere')), false, 'cité sans rôle sur le baptême de son fils');
+    assert.equal(hasBirthDocument(P('mere')), false, 'citée comme mère');
+    assert.equal(hasBirthDocument(P('seul')), true, 'un baptême sans fait cité, dont il est le seul sujet');
+    assert.equal(hasDeathDocument(P('enfant')), true);
+    assert.equal(hasDeathDocument(P('pere')), false, 'cité comme père sur le décès de son fils');
   });
 
   test('vue Actes : naissances et mariages par mairie, copiés, suivis dans la fiche ou l’union', async () => {

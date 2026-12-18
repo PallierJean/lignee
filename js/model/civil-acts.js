@@ -6,7 +6,7 @@
  * family: they aren't listed.
  */
 import { S } from '../state.js';
-import { P, sourcesOf } from './people.js';
+import { P, sourcesOf, isOwnRecord } from './people.js';
 import { dateParts } from '../utils/dates.js';
 import { parsePlace } from './places.js';
 import { isFrance } from './countries.js';
@@ -32,8 +32,8 @@ function when(dateText, placeText, deptOf, now) {
   return { date: sortable(d), dateText: String(dateText).trim(), place: { city: place.city, dept: place.dept || deptOf(place.city) || '', country: '' } };
 }
 
-/** Whether a picture of `p`'s birth or baptism certificate is in one of their sources. */
-export const hasBirthDocument = (p) => sourcesOf(p).some((src) => src.photo && (['birth', 'baptism'].includes(src.kind) || src.fact === 'birth'));
+/** Whether a picture of `p`'s own birth or baptism certificate is in one of their sources (isOwnRecord). */
+export const hasBirthDocument = (p) => sourcesOf(p).some((src) => isOwnRecord(p, src, 'birth', ['birth', 'baptism']));
 
 /** Whether a picture of the marriage certificate of union `uid` is among its sources or its spouses'. */
 export function hasMarriageDocument(uid) {

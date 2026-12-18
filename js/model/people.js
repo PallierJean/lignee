@@ -391,10 +391,24 @@ export const hasDeathNumber = (p) => sourcesOf(p).some((s) => (s.kind === 'death
   && (/\d/.test(String(s.ref || '')) || /\b(n|no|num[ée]ro)\s*[°º.]?\s*\d/i.test(String(s.title || ''))));
 
 /**
- * Whether the death certificate of `p` is already in hand: a source with its picture, of a death or a
- * burial, or citing the death. It isn't to be requested again.
+ * Whether `src`, one of `p`'s sources (sourcesOf), is the picture of `p`'s own certificate of `fact`
+ * ('birth' or 'death'): `p` isn't cited in it as a relative or a witness, and it cites that fact, or it
+ * cites nothing and is of one of `kinds`, with nobody else its subject for that fact (a child's
+ * baptism cited by a parent without a role is the child's).
  */
-export const hasDeathDocument = (p) => sourcesOf(p).some((src) => src.photo && (['death', 'burial'].includes(src.kind) || src.fact === 'death'));
+export function isOwnRecord(p, src, fact, kinds) {
+  if (!src.photo || src.role) return false;
+  if (src.fact === fact) return true;
+  if (src.fact || !kinds.includes(src.kind)) return false;
+  const subject = (c) => c.source === src.source && c.fact === fact && (!c.role || c.role === 'subject');
+  return ![...S.people.values()].some((q) => q !== p && (q.citations || []).some(subject));
+}
+
+/**
+ * Whether the death certificate of `p` is already in hand: their own (isOwnRecord), with its picture,
+ * of a death or a burial, or citing the death. It isn't to be requested again.
+ */
+export const hasDeathDocument = (p) => sourcesOf(p).some((src) => isOwnRecord(p, src, 'death', ['death', 'burial']));
 
 /** Whether `p` passes tree filter `filter` ('' lets everyone through). */
 export function passesFilter(p, filter) {
