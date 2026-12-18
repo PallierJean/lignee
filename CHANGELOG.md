@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.21.0](https://github.com/PallierJean/lignee/compare/v4.20.0...v4.21.0) (2026-12-18)
+
+### Features
+
+* A "Done" button on each remark to check, and "écarté" no longer taken for a gap ([02f0ebd](https://github.com/PallierJean/lignee/commit/02f0ebdc9c12c4ba0c5cdd771acc9a015ed7c9af))
+
+---
+
+### Nouveautés
+
+* Un bouton « Traité » sur chaque remarque à vérifier (gardée dans les notes comme « Vérifié : … »), et « écarté » n'est plus pris pour un écart ([02f0ebd](https://github.com/PallierJean/lignee/commit/02f0ebdc9c12c4ba0c5cdd771acc9a015ed7c9af))
+
 ## [4.20.0](https://github.com/PallierJean/lignee/compare/v4.19.1...v4.20.0) (2026-12-18)
 
 ### Features
