@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test, describe, beforeEach } from 'node:test';
 import { S } from '../js/state.js';
 import { lifeOf } from '../js/model/timeline.js';
-import { noteFlags, notesGaps, toCheckOf } from '../js/model/sources.js';
+import { noteFlags, notesGaps, toCheckOf, checkedPatches } from '../js/model/sources.js';
 import { recordHTML, actsHTML, toCheckHTML, lifeHTML, sourcesHTML } from '../js/ui/record.js';
 import { loadTree, person, resetApp } from './helpers.js';
 
@@ -49,6 +49,21 @@ describe('fiche : vie, actes et écarts', () => {
     assert.deepEqual(noteFlags(''), []);
     assert.deepEqual(notesGaps('Gentil.\nActe de mariage : témoin oublié\nSon âge au lieu de celui du père\nÀ noter : surnom'),
       ['Son âge au lieu de celui du père', 'surnom'], 'une ligne qui cite un acte sans écart n’est pas à vérifier');
+    assert.deepEqual(notesGaps('Rapprochement INSEE écarté : homonyme.\nDeux écarts de date.\nVérifié : né le 2 et non le 3.'),
+      ['Deux écarts de date.'], '« écarté » n’est pas un écart ; une ligne vérifiée non plus');
+  });
+
+  test('traité : la ligne devient « Vérifié : … » dans l’acte et dans la fiche, et sort du cadre', () => {
+    const [copied, own] = toCheckOf('p');
+    const patches = checkedPatches('p', copied);
+    assert.deepEqual(patches.map((x) => x.collection + ':' + x.id), ['sources:S1', 'people:p']);
+    assert.equal(patches[0].patch.note, 'AD 19, vue 4\nEn français moderne : Paul est baptisé.\nVérifié : la mère y est nommée Lucie, et non Lucienne.');
+    assert.equal(patches[1].patch.notes, 'Homme de la terre.\nVérifié : Acte de baptême (1850) : la mère y est nommée Lucie, et non Lucienne.');
+    for (const { collection, id, patch } of patches) Object.assign((collection === 'people' ? S.people : S.sources).get(id), patch);
+    assert.deepEqual(toCheckOf('p'), [own], 'il ne reste que l’autre remarque');
+    assert.deepEqual(checkedPatches('p', own), [{ collection: 'sources', id: 'S2', patch: { note: 'Vérifié : âge donné de 72 ans.' } }]);
+    assert.deepEqual(checkedPatches('p', copied), [], 'déjà traitée : rien');
+    assert.deepEqual(checkedPatches('nobody', own), []);
   });
 
   test('à vérifier : les écarts de la fiche, une remarque recopiée une fois, avec son acte', () => {
@@ -62,6 +77,10 @@ describe('fiche : vie, actes et écarts', () => {
     const html = toCheckHTML('p');
     assert.match(html, /<aside class="rec-check"/);
     assert.match(html, /data-act="read-open" data-source="S1"/);
+    S.canWrite = true;
+    assert.match(toCheckHTML('p'), /data-act="check-done" data-id="p" data-i="1"[^>]*>✓ Traité<\/button>/);
+    S.canWrite = false;
+    assert.doesNotMatch(toCheckHTML('p'), /check-done/, 'arbre en lecture seule : pas de bouton');
     assert.equal(toCheckHTML('l'), '');
   });
 

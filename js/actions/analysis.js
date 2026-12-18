@@ -6,7 +6,7 @@ import { opSet, opUpdate, opDelete, inBatch, beginAction, commitAction } from '.
 import { closeUnionsAtDeath } from '../services/person-save.js';
 import { relationship } from '../model/kinship.js';
 import { mergedData } from '../model/duplicates.js';
-import { sourcesOfPerson } from '../model/sources.js';
+import { sourcesOfPerson, toCheckOf, checkedPatches } from '../model/sources.js';
 import { renamePatches } from '../model/places.js';
 import { tidyPatches } from '../model/checks.js';
 import { deathDifferences } from '../model/insee.js';
@@ -116,6 +116,35 @@ export async function setActRequests(patches) {
     S.busy = false;
     afterData();
   }
+}
+
+/**
+ * Marks item `i` of record `id`'s "To check" as dealt with: its line becomes "Vérifié : …" in the
+ * notes (Ctrl+Z undoes it).
+ */
+export async function markChecked(id, i) {
+  if (!S.canWrite || S.busy) return;
+  if (S.edit) {
+    toast(t('finishFirst'));
+    return;
+  }
+  const patches = checkedPatches(id, toCheckOf(id)[i]);
+  if (!patches.length) return;
+  S.busy = true;
+  beginAction('hist.checked');
+  try {
+    await inBatch(async () => {
+      for (const { collection, id: key, patch } of patches) await opUpdate(collection, key, patch);
+    });
+  } catch (e) {
+    reportError(e);
+    return;
+  } finally {
+    commitAction();
+    S.busy = false;
+    afterData();
+  }
+  toast(t('rec.checkedDone'));
 }
 
 /** Puts right a misspelt occupation, as suggested by the consistency check (Ctrl+Z undoes it). */

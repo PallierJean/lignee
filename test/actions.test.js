@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { sourcesOf } from '../js/model/sources.js';
-import { sourcesOfPerson } from '../js/model/sources.js';
+import { sourcesOfPerson, toCheckOf } from '../js/model/sources.js';
 import { test, describe, beforeEach } from 'node:test';
 import { fire, FakeElement } from './setup.js';
 import { S, cardEls, loadPrefs } from '../js/state.js';
@@ -1409,5 +1409,19 @@ describe('cohérence : profession mal écrite', () => {
     assert.doesNotMatch(html('paneAnalysis'), /mal écrite/);
     await A.undo();
     assert.equal(S.people.get('a').occupation, 'Enseignatne');
+  });
+});
+
+describe('fiche : remarque à vérifier traitée', () => {
+  test('« Traité » la garde dans les notes comme « Vérifié : … », Ctrl+Z la remet', async () => {
+    resetApp();
+    resetHistory();
+    loadTree([person('a', { given: 'Anne', surname: 'Roux', sex: 'F', notes: 'Née le 2 et non le 3 mai.' })]);
+    assert.equal(toCheckOf('a').length, 1);
+    await A.markChecked('a', 0);
+    assert.equal(S.people.get('a').notes, 'Vérifié : Née le 2 et non le 3 mai.');
+    assert.deepEqual(toCheckOf('a'), []);
+    await A.undo();
+    assert.equal(S.people.get('a').notes, 'Née le 2 et non le 3 mai.');
   });
 });

@@ -528,6 +528,14 @@ button.task-tick:focus-visible {
   font-size: .8125rem;
 }
 
+.rec-check .rc-done {
+  margin-left: 6px;
+  padding: 0 8px;
+  min-height: 0;
+  font-size: .75rem;
+  vertical-align: baseline;
+}
+
 .rec-check .hint {
   margin: 6px 0 0;
   font-size: .75rem;

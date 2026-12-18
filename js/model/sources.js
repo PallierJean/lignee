@@ -299,8 +299,12 @@ export const orphanSources = (candidates) => {
 
 /** A line of a note that flags something: "À noter : …" (or "To note: …"). */
 const NOTE_LINE = /^\s*(?:à noter|a noter|to note)[ \u00a0\u202f]?:(.+)$/iu;
-/** Words of a discrepancy: "et non", "au lieu de", "instead of", "écart"… */
-const GAP_WORDS = /\bet non\b|\bau lieu de\b|\bplutôt que\b|\binstead of\b|\brather than\b|écart|discordan|contradi|incohéren|inconsisten|mismatch/iu;
+/** Words of a discrepancy: "et non", "au lieu de", "instead of", "écart" (not "écarté": set aside)… */
+const GAP_WORDS = /\bet non\b|\bau lieu de\b|\bplutôt que\b|\binstead of\b|\brather than\b|écarts?(?!\p{L})|discordan|contradi|incohéren|inconsisten|mismatch/iu;
+/** A line already dealt with ("Vérifié : …", "Checked: …"): kept as information, no longer to check. */
+const DONE_LINE = /^\s*(?:vérifié|verifie|checked)[ \u00a0\u202f]?:/iu;
+/** How a line dealt with starts, in the notes. */
+const DONE_PREFIX = 'Vérifié : ';
 
 /** The lines of a document's note that start with "À noter :", without those words. */
 export function noteFlags(note) {
@@ -314,7 +318,7 @@ export function noteFlags(note) {
  */
 export function notesGaps(notes) {
   return String(notes || '').split('\n').map((l) => l.trim())
-    .filter((l) => l && (GAP_WORDS.test(l) || NOTE_LINE.test(l)))
+    .filter((l) => l && !DONE_LINE.test(l) && (GAP_WORDS.test(l) || NOTE_LINE.test(l)))
     .map((l) => (NOTE_LINE.exec(l) || [, l])[1].trim());
 }
 
@@ -340,5 +344,47 @@ export function toCheckOf(id, { people = S.people, unions = S.unions, sources = 
       } else out.push({ text, ...doc });
     }
   }
+  return out;
+}
+
+/** Line `line` dealt with: "À noter : x" becomes "Vérifié : x", any other line gets "Vérifié : " before it. */
+const doneLine = (line) => {
+  const m = NOTE_LINE.exec(line);
+  return (line.match(/^\s*/)[0]) + DONE_PREFIX + (m ? m[1].trim() : line.trim());
+};
+
+/**
+ * Patches marking item `item` of toCheckOf(id) as dealt with: its line becomes "Vérifié : …" in the
+ * document's note and in the record's notes, so it stays as information but leaves "To check".
+ * [{ collection, id, patch }], empty if the line is no longer there.
+ */
+export function checkedPatches(id, item, { people = S.people, sources = S.sources } = {}) {
+  const p = people.get(id);
+  if (!p || !item || !item.text) return [];
+  const out = [];
+  const mark = (text, isLine) => {
+    let hit = false;
+    const lines = String(text || '').split('\n').map((l) => {
+      if (DONE_LINE.test(l) || !isLine(l)) return l;
+      hit = true;
+      return doneLine(l);
+    });
+    return hit ? lines.join('\n') : null;
+  };
+  const src = item.source && sources.get(item.source);
+  if (src) {
+    // Its "À noter" line: the words shown, or those the record's notes copied with more around them
+    const note = mark(src.note, (l) => {
+      const text = (NOTE_LINE.exec(l) || [])[1]?.trim();
+      return Boolean(text) && (text === item.text || item.text.includes(text));
+    });
+    if (note !== null) out.push({ collection: 'sources', id: item.source, patch: { note } });
+  }
+  // The record's own line: the same words, or a remark copied from the document
+  const notes = mark(p.notes, (l) => {
+    const text = (NOTE_LINE.exec(l) || [, l])[1].trim();
+    return text === item.text || (src && text.includes(item.text));
+  });
+  if (notes !== null) out.push({ collection: 'people', id, patch: { notes } });
   return out;
 }
