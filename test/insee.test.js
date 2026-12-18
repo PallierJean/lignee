@@ -10,7 +10,7 @@ import { inseePending, checkInsee, inseeResults, inseeMatch, ignoreInsee, forget
 import { resetHistory } from '../js/services/history.js';
 import { renderAnalysis, startInsee, inseeSendCode, inseeSendAuth, copyActs, exportActsCsv, findActsHall, findAllActsHalls, resetActsHalls, setActsCc, setActsQuery, setActsStatus, pickActs, askedPatches, remindPatches } from '../js/ui/analysis.js';
 import { REQ_KEY } from '../js/config.js';
-import { findTownHall, findArchives, resetTownHalls } from '../js/services/town-hall.js';
+import { findTownHall, findArchives, townHallPage, resetTownHalls } from '../js/services/town-hall.js';
 import { setLang } from '../js/i18n.js';
 import { loadCommuneChanges, currentCommune } from '../js/model/communes.js';
 import { loadTree, person, resetApp, html } from './helpers.js';
@@ -493,6 +493,9 @@ describe('actes de décès à demander, par commune', () => {
     assert.match(out, /ouvrez la fiche de la mairie/);
     assert.match(out, /href="https:\/\/lannuaire\.service-public\.gouv\.fr\/nouvelle-aquitaine\/haute-vienne\/mairie-87085-01"[^>]*>Ouvrir la fiche de la mairie/);
     assert.equal(new URL(asked.at(-1)).searchParams.get('nom'), 'Limoges', 'seuls la commune et son département partent');
+    const before = asked.length;
+    assert.equal(await townHallPage('Paris', '75'), null, 'Paris : une mairie par arrondissement, pas de fiche pour la ville');
+    assert.equal(asked.length, before, 'rien demandé pour Paris');
     resetTownHalls();
     resetActsHalls();
     directory = async () => { throw new TypeError('Failed to fetch'); };
