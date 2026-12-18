@@ -6,7 +6,7 @@
  * family: they aren't listed.
  */
 import { S } from '../state.js';
-import { P, sourcesOf, isOwnRecord } from './people.js';
+import { P, sourcesOf, isOwnRecord, isDead, hasDeathDocument, passesFilter } from './people.js';
 import { dateParts } from '../utils/dates.js';
 import { parsePlace } from './places.js';
 import { isFrance } from './countries.js';
@@ -47,6 +47,39 @@ export function marriageDocument(uid) {
   return docs.find((src) => src.photo && !OTHER_EVENTS.includes(src.kind)) || null;
 }
 export const hasMarriageDocument = (uid) => Boolean(marriageDocument(uid));
+
+/** Unions that make a marriage certificate: a marriage (or without a type), not a civil union or a cohabitation. */
+const isMarriage = (u) => !u.type || u.type === 'married' || u.type === 'remarried';
+
+/**
+ * Which certificates of record `id` are in hand: { birth, marriage, death }, each true or false, or
+ * null when there is none to have (never married, still alive).
+ */
+export function personActs(id) {
+  const p = P(id);
+  if (!p) return { birth: false, marriage: null, death: null };
+  const unions = [...S.unions].filter(([, u]) => u && (u.a === id || u.b === id) && isMarriage(u)).map(([uid]) => uid);
+  return {
+    birth: hasBirthDocument(p),
+    marriage: unions.length ? unions.some(hasMarriageDocument) : null,
+    death: isDead(p) ? hasDeathDocument(p) : null,
+  };
+}
+
+/** The tree's filters with the acts on: the signs only, or one certificate in hand, or one missing. */
+export const ACT_FILTERS = ['acts', 'acts-birth', 'acts-marriage', 'acts-death', 'acts-missing'];
+
+/**
+ * Whether record `id` stays sharp under tree filter `filter`: the certificates (ACT_FILTERS) are
+ * checked here, the others by passesFilter.
+ */
+export function passesTreeFilter(id, filter) {
+  if (!filter || filter === 'acts') return true;
+  if (!filter.startsWith('acts-')) return passesFilter(P(id), filter);
+  const acts = personActs(id);
+  if (filter === 'acts-missing') return Object.values(acts).some((x) => x === false);
+  return acts[filter.slice(5)] === true;
+}
 
 /** Birth certificate of `p` to request, or null. */
 export function recordBirthAct(p, deptOf = () => '', now = new Date()) {

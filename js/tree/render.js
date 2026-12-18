@@ -7,12 +7,14 @@ import { S, cardEls, isLoading } from '../state.js';
 import { $, esc } from '../utils/dom.js';
 import { t } from '../i18n.js';
 import {
-  P, given, fullName, cardNames, longName, cardDates, situationLabel, currentSituation, passesFilter, photoOf, avatarOf,
+  P, given, fullName, cardNames, longName, cardDates, situationLabel, currentSituation, photoOf, avatarOf,
 } from '../model/people.js';
 import { buildLayout } from './layout.js';
 import { buildFullLayout } from './full-layout.js';
 import { relationship } from '../model/kinship.js';
 import { fanSVG } from './fan.js';
+import { actsShown, cardSigns, actSignsText, actSigns } from './act-signs.js';
+import { passesTreeFilter } from '../model/civil-acts.js';
 import { renderFanNav } from '../ui/fan-hover.js';
 
 const PH_LABEL = {
@@ -64,7 +66,7 @@ function fillCard(el, n, purpleSword) {
   el.className = 'card' + (p.sex === 'M' || p.sex === 'F' ? ' is-' + p.sex : '')
     + (n.focus ? ' is-focus' : '') + (n.partnerOf ? ' is-partner' : '') + (n.onPath ? ' on-path' : '')
     + (lineShown() && n.sosa && !n.focus ? ' is-line' : '') + (names.maiden ? ' has-maiden' : '')
-    + (S.filter && !passesFilter(p, S.filter) ? ' is-faded' : '');
+    + (S.filter && !passesTreeFilter(n.id, S.filter) ? ' is-faded' : '');
   el.dataset.act = 'person-open';
   el.dataset.id = n.id;
   Object.assign(el.dataset, saberOf(n.id), purpleSword ? { saber: 'purple' } : {});
@@ -74,7 +76,8 @@ function fillCard(el, n, purpleSword) {
   const wed = ['married', 'remarried'].includes(currentSituation(n.id));
   const spokenDates = (wed ? ', ' + situationLabel('married', p.sex).toLowerCase() : '') + (dates ? ', ' + dates.replace(/°/g, t('card.born')).replace(/†/g, t('card.died')) : '');
   const partnerOf = n.partnerOf ? ', ' + t('card.partnerOf', p.sex === 'F', fullName(P(n.partnerOf))) : '';
-  el.setAttribute('aria-label', longName(p) + spokenDates + (n.sosa ? ', Sosa ' + n.sosa : '') + partnerOf);
+  const signs = actsShown();
+  el.setAttribute('aria-label', longName(p) + spokenDates + (n.sosa ? ', Sosa ' + n.sosa : '') + partnerOf + (signs ? ', ' + actSignsText(actSigns(n.id)) : ''));
   const src = photoOf(p) || avatarOf(p.sex);
   const img = `<img class="ph-img" src="${esc(src)}" alt="" draggable="false" decoding="async">`;
   let html;
@@ -91,7 +94,8 @@ function fillCard(el, n, purpleSword) {
       + `<span class="g">${esc(given(p) || '—')}</span>`
       + `<span class="s">${esc(names.name || t('card.noSurname'))}</span>`
       + (names.maiden ? `<span class="s m">${esc(names.maiden)}</span>` : '')
-      + `<span class="d">${wed ? MARRIED_SVG : ''}${esc(dates || t('card.noDates'))}</span>`;
+      + `<span class="d">${wed ? MARRIED_SVG : ''}${esc(dates || t('card.noDates'))}</span>`
+      + (signs ? cardSigns(n.id) : '');
   }
   // Rewritten only when it changes: the photos aren't decoded again on every render
   const sig = html.length + ':' + html.slice(-400) + src.slice(-64);

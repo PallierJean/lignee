@@ -6,7 +6,9 @@
  */
 import { S } from '../state.js';
 import { esc } from '../utils/dom.js';
-import { P, given, surname, maiden, lifeYears, fullName, passesFilter, photoOf, avatarOf } from '../model/people.js';
+import { P, given, surname, maiden, lifeYears, fullName, photoOf, avatarOf } from '../model/people.js';
+import { passesTreeFilter } from '../model/civil-acts.js';
+import { actsShown, fanSigns } from './act-signs.js';
 
 export const MAX_FAN_GENS = 10;
 
@@ -69,12 +71,14 @@ function sectorText(id, cx, cy, r0, r1, mid, g, c) {
     : [[cut(given(p) || '—', chars), 700, size], [cut(name, chars), 400, size]];
   // Enough room for the years: every ring except the narrowest
   if (g <= 5) lines.push([cut(lifeYears(p), chars), 400, size - 1.5]);
+  // On screen, with the "Acts" filter: the signs of the certificates, lit when in hand
+  if (!c && actsShown()) lines.push([fanSigns(id), 700, size + 1, true]);
   const [x, y] = point(cx, cy, r0 + thick / 2, mid);
   const deg = (mid * 180) / Math.PI;
   const angle = radial ? (mid > Math.PI / 2 ? 180 - deg : -deg) : 90 - deg;
   const step = size * 1.2;
   const top = -((lines.length - 1) * step) / 2;
-  const spans = lines.filter(([x0]) => x0).map(([text, weight, s], i) => `<tspan x="0" y="${(top + i * step).toFixed(1)}" font-size="${s}" font-weight="${weight}">${esc(text)}</tspan>`).join('');
+  const spans = lines.filter(([x0]) => x0).map(([text, weight, s, raw], i) => `<tspan x="0" y="${(top + i * step).toFixed(1)}" font-size="${s}" font-weight="${weight}">${raw ? text : esc(text)}</tspan>`).join('');
   return `<text transform="translate(${x},${y}) rotate(${angle.toFixed(1)})" text-anchor="middle" dominant-baseline="middle" ${paint(c, 'text')}>${spans}</text>`;
 }
 
@@ -93,7 +97,7 @@ function sectorPhoto(id, x, y, r, sosa) {
 }
 
 /** Classes of a person's sector on screen: faded when the tree filter leaves them out. */
-const sectorClass = (id, c) => 'fan-s' + (!c && S.filter && !passesFilter(P(id), S.filter) ? ' is-faded' : '');
+const sectorClass = (id, c) => 'fan-s' + (!c && S.filter && !passesTreeFilter(id, S.filter) ? ' is-faded' : '');
 
 /** Drawn sector: an ancestor, or the empty slot just above a known ancestor (where to search next). */
 const drawn = (levels, g, i) => !!(levels[g][i] || levels[g - 1][i >> 1]);
@@ -163,6 +167,7 @@ export function fanSVG(c = null, scale = 1, focus = S.focus, maxGens = MAX_FAN_G
   else out += center
     + `<text x="${cx}" y="${cy - 8}" text-anchor="middle" font-size="14" font-weight="700" ${paint(c, 'text')}>${esc(cut(given(p) || '—', 16))}</text>`
     + `<text x="${cx}" y="${cy + 10}" text-anchor="middle" font-size="12" ${paint(c, 'text')}>${esc(cut(surname(p) || maiden(p), 18))}</text>`
-    + `<text x="${cx}" y="${cy + 27}" text-anchor="middle" font-size="11" ${paint(c, 'muted')}>${esc(lifeYears(p))}</text></g>`;
+    + `<text x="${cx}" y="${cy + 27}" text-anchor="middle" font-size="11" ${paint(c, 'muted')}>${esc(lifeYears(p))}</text>`
+    + (!c && actsShown() ? `<text x="${cx}" y="${cy + 46}" text-anchor="middle" font-size="15" font-weight="700" ${paint(c, 'text')}>${fanSigns(focus)}</text>` : '') + '</g>';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W * scale}" height="${H * scale}" font-family="Atkinson Hyperlegible, Segoe UI, system-ui, sans-serif">${out}</svg>`;
 }

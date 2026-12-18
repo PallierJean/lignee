@@ -220,7 +220,7 @@ describe('navigation et affichage', () => {
     assert.ok(henri.innerHTML.includes('class="pic"'), 'fiche portrait : la photo au-dessus du nom');
   });
 
-  test('filtres de l’arbre : vivants ou numéro d’acte, les autres cartes estompées', () => {
+  test('filtres de l’arbre : vivants ou actes, les autres cartes estompées', () => {
     const cards = () => el('tree').children.filter((c) => c.dataset && c.dataset.id);
     const faded = () => cards().filter((c) => c.className.includes('is-faded')).map((c) => S.people.get(c.dataset.id).given).sort();
     const henri = ex.people.find((p) => p.given === 'Henri').id;
@@ -232,15 +232,27 @@ describe('navigation et affichage', () => {
     assert.ok(!faded().includes('Camille'), 'en vie : net');
     assert.match(localStorage.getItem('lignee.view.v1'), /"filter":"living"/, 'gardé avec les préférences');
 
-    S.sources.set('S_dc', { kind: 'death', title: 'Acte n°412' });
+    S.sources.set('S_dc', { kind: 'death', title: 'Acte n°412', photo: 'photos/acte.jpg' });
     S.people.set(henri, { ...S.people.get(henri), citations: [{ id: 's1', source: 'S_dc', fact: 'death' }] });
-    A.toggleFilter('certificate'); // l'un remplace l'autre
-    assert.deepEqual([el('btnLiving').attrs['aria-pressed'], el('btnCertificate').attrs['aria-pressed']], ['false', 'true']);
-    assert.ok(!faded().includes('Henri'), 'numéro d’acte dans une source : net');
+    const card = () => cards().filter((c) => c.dataset.id === henri).at(-1); // la carte affichée, la dernière créée
+    A.toggleFilter('acts'); // l'un remplace l'autre
+    assert.deepEqual([el('btnLiving').attrs['aria-pressed'], el('btnActs').attrs['aria-pressed']], ['false', 'true']);
+    assert.equal(el('actsChoice').hidden, false, 'ses choix apparaissent');
+    assert.deepEqual(faded(), [], 'les signes seulement : rien d’estompé');
+    assert.match(card().innerHTML, /<span class="acts-signs" title="[^"]*Acte de décès : en main"><b class="as off">°<\/b>(<b class="as (on|off)">×<\/b>)?<b class="as on">†<\/b><\/span>/);
+    assert.match(card().attrs['aria-label'], /Acte de naissance : manquant/);
+    A.toggleFilter('acts-death');
+    assert.ok(!faded().includes('Henri'), 'la photo de l’acte de décès : net');
     assert.ok(faded().includes('Camille'));
-    A.toggleFilter('certificate'); // second clic : plus de filtre
+    A.toggleFilter('acts-death'); // second clic : retour aux signes seuls
+    assert.equal(S.filter, 'acts');
+    A.toggleFilter('acts-missing');
+    assert.ok(!faded().includes('Henri'), 'il lui manque l’acte de naissance');
+    A.toggleFilter('acts'); // « Actes » à nouveau : plus de filtre
     assert.equal(S.filter, '');
+    assert.equal(el('actsChoice').hidden, true);
     assert.deepEqual(faded(), []);
+    assert.doesNotMatch(card().innerHTML, /acts-signs/);
     const { citations, ...rest } = S.people.get(henri);
     S.people.set(henri, rest);
     S.sources.delete('S_dc');
@@ -258,13 +270,6 @@ describe('navigation et affichage', () => {
     assert.equal(hasDeathNumber(withDocs([{ kind: 'death', title: 'Décès en 1950' }])), false, 'une année n’est pas un numéro');
     assert.equal(hasDeathNumber(withDocs([{ kind: 'birth', title: 'Acte n°5' }])), false, 'un autre acte');
     assert.equal(hasDeathNumber({}), false);
-    // Filtre « Acte de décès » : le numéro, ou la photo de l'acte (une sépulture paroissiale n'a pas de numéro)
-    const photo = 'photos/acte.jpg';
-    assert.equal(passesFilter(withDocs([{ kind: 'death', title: 'Acte n°5' }]), 'certificate'), true);
-    assert.equal(passesFilter(withDocs([{ kind: 'death', title: 'Sépulture (1696)', photo }]), 'certificate'), true);
-    assert.equal(passesFilter(withDocs([{ kind: 'burial', title: 'Inhumation', photo }]), 'certificate'), true);
-    assert.equal(passesFilter(withDocs([{ kind: 'death', title: 'Sépulture (1696)' }]), 'certificate'), false, 'ni numéro ni photo');
-    assert.equal(passesFilter(withDocs([{ kind: 'birth', title: 'Baptême', photo }]), 'certificate'), false, 'un autre acte');
     assert.equal(passesFilter({ deceased: true }, 'living'), false);
     assert.equal(passesFilter({}, 'living'), true);
     assert.equal(passesFilter({ deceased: true }, ''), true);

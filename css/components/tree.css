@@ -552,3 +552,49 @@
     transition: none;
   }
 }
+
+/* The "Acts" filter: the signs of the certificates beside the photo, lit when in hand */
+.card > .acts-signs {
+  position: absolute;
+  top: 28px;
+  left: 6px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 14px;
+  line-height: 1.15;
+}
+
+.as.on {
+  color: var(--ok);
+  fill: var(--ok);
+  font-weight: 700;
+}
+
+.as.off {
+  color: var(--muted);
+  fill: var(--muted);
+  opacity: .45;
+}
+
+/* Its choices in the filters menu, under the button, while it is on */
+.acts-choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: -2px 0 2px 14px;
+  padding-left: 10px;
+  border-left: 2px solid var(--accent-soft);
+}
+
+.stage-bar .pop-menu .acts-choice .btn {
+  padding: 5px 8px;
+  font-size: .8125rem;
+}
+
+.acts-choice .as {
+  font-size: 1rem;
+}
