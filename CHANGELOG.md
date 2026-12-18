@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.17.1](https://github.com/PallierJean/lignee/compare/v4.17.0...v4.17.1) (2026-12-18)
+
+### Bug Fixes
+
+* The remembered repository shown by its full address when reconnecting ([dd2de5a](https://github.com/PallierJean/lignee/commit/dd2de5a18c1d11c60db82151d60c68f170248b4c))
+
+---
+
+### Corrections
+
+* Afficher l'adresse complète du dépôt retenu lors de la reconnexion ([dd2de5a](https://github.com/PallierJean/lignee/commit/dd2de5a18c1d11c60db82151d60c68f170248b4c))
+
 ## [4.17.0](https://github.com/PallierJean/lignee/compare/v4.16.0...v4.17.0) (2026-12-11)
 
 ### Features
